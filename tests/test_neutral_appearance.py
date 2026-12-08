@@ -94,7 +94,18 @@ class NeutralAppearanceTests(unittest.TestCase):
         self.assertNotIn('display: block;', block)
         self.assertNotIn('.cm-content::after', css)
         heading = re.search(r'\.markdown-source-view\.mod-cm6 \.cm-line\.HyperMD-header-1\s*\{([^}]+)\}', css)[1]
-        self.assertEqual(heading.strip(), 'position: relative;')
+        self.assertIn('position: relative;', heading)
+        self.assertIn('--editor-h1-section-gap: calc(11.25 * var(--font-text-size, 1rem));', heading)
+        self.assertIn('padding-block-start: var(--editor-h1-section-gap) !important;', heading)
+        self.assertNotRegex(heading, r'margin(?:-block(?:-start|-end)?)?\s*:')
+        self.assertIn('inset-block-start: calc(var(--editor-h1-section-gap) / 2);', block)
+        closing = re.search(r'\.markdown-source-view\.mod-cm6 \.cm-content > '
+                            r'\.cm-line:last-child::after\s*\{([^}]+)\}', css)[1]
+        for declaration in ['position: absolute;', 'height: 0;', 'margin: 0;',
+                            'padding: 0;', 'pointer-events: none;']:
+            self.assertIn(declaration, closing)
+        self.assertIn('inset-block-start: calc(100% + var(--editor-closing-gap));', closing)
+        self.assertIn('padding-block-end: calc(var(--editor-closing-gap) + 2px + var(--editor-closing-tail));', css)
         self.assertIn('.markdown-preview-view h1', css)
         self.assertIn('.markdown-preview-view > .markdown-preview-section::after', css)
         self.assertIn('--inline-title-size: 1.5em;', css)

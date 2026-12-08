@@ -54,17 +54,46 @@
   border-image: none;
 }
 
-/* Editing keeps native line geometry: no in-flow generated blocks, margins,
-   heading spacers or synthetic EOF page. The section stroke is absolute and
-   paint-only; border outsets reach the pane without increasing scroll width.
-   Pointer events pass through to the actual editable line. */
+/* Editing matches the Reading section rhythm using CodeMirror-measurable
+   padding, not generated blocks or collapsing line margins. The stroke itself
+   stays absolute/noninteractive, halfway through the 180px heading inset. */
 .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1 {
+  --editor-h1-section-gap: calc(11.25 * var(--font-text-size, 1rem));
   position: relative;
+  padding-block-start: var(--editor-h1-section-gap) !important;
 }
 .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1::before {
   content: "";
   position: absolute;
-  inset-block-start: 0;
+  inset-block-start: calc(var(--editor-h1-section-gap) / 2);
+  inset-inline: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  border-block-start: 2px solid var(--text-muted);
+  border-image-source: linear-gradient(var(--text-muted), var(--text-muted));
+  border-image-slice: 1;
+  border-image-width: 2px 0 0;
+  border-image-outset: 0 100vw;
+  pointer-events: none;
+}
+
+/* CodeMirror supports outer content padding and measures it separately from
+   document lines. Reserve room for the 90px closing gap, 2px rule and 28px tail.
+   Anchor the paint to the actual final line, not a minimum-height content box
+   or a temporarily last visible line before a virtualization gap. */
+.markdown-source-view.mod-cm6 .cm-content {
+  --editor-closing-gap: calc(5.625 * var(--font-text-size, 1rem));
+  --editor-closing-tail: calc(1.75 * var(--font-text-size, 1rem));
+  padding-block-end: calc(var(--editor-closing-gap) + 2px + var(--editor-closing-tail));
+}
+.markdown-source-view.mod-cm6 .cm-content > .cm-line:last-child {
+  position: relative;
+}
+.markdown-source-view.mod-cm6 .cm-content > .cm-line:last-child::after {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(100% + var(--editor-closing-gap));
   inset-inline: 0;
   height: 0;
   margin: 0;

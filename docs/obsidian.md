@@ -285,7 +285,7 @@ All sixteen currently enabled snippets are mapped below. Source files live in
 | `heading-decorator-levels` | Hides only Heading Decorator's H4–H6 labels. |
 | `compact-lists` | Compact interiors and 6px prose lead-ins; 1rem list-to-prose gaps, including Reading-view wrappers; larger heading breaks preserved. |
 | `comfortable-spacing` | 1.5 line height, 1.5rem prose gaps, 6px compact gaps; body-sized left-aligned tables with 1rem prose gaps / 2rem heading margin in Reading; structural/math spacing and Source blank lines remain 2rem. |
-| `h1-sections-title` | Reading H1 section rules/gaps and closing rule; separate small-caps filename title. Source/Live Preview get paint-only H1 rules with native editable line boxes, no generated page spacers or EOF block. |
+| `h1-sections-title` | Reading H1 section rules/gaps and closing rule; separate small-caps filename title. Editing restores the 180px H1 inset and 90px closing gap using measured line/content padding, with paint-only rules rather than in-flow generated blocks. |
 | `column-rails` | Paint-only continuous rails outside the readable column; hidden when too narrow. |
 
 H1 separators are Reading-view decoration, not extra note content or page boxes.
@@ -294,15 +294,21 @@ Reading view uses a **180px** pre-H1 gap at 16px body text, split around a full-
 paragraph-spacing-based fallback. Its closing rule sits **90px after the true
 document end**, not the last currently rendered section.
 
-Source/Live Preview keep **thin H1 separator lines**, but intentionally do **not**
-reproduce the large page gaps or closing rule. Each editor stroke is an absolute,
-zero-height, pointer-transparent decoration; border-image outsets paint across
-the pane without increasing scrolling width. It adds no line margins/padding or
-in-flow content. Generated block spacers/margins on CodeMirror content can
-disagree with its line measurements, making boundary lines unreachable by click
-or vertical cursor movement. Editing keeps native line boxes, normal heading
-fonts, Source blank-line spacing and paint-only column rails. Never fix editor
-geometry by inserting blank lines into research text or intercepting arrow keys.
+Editing preserves the **180px H1 inset**, with its rule halfway through at 90px,
+and the **90px closing gap**. H1 uses real line padding; the final gap is reserved
+with outer `.cm-content` padding, both measurable by CodeMirror. The EOF stroke
+is anchored to the actual final line rather than a minimum-height content box
+or a temporary last visible line before a virtualization gap. Ordinary Source
+blank lines and literal markup still remain visible, so the entire raw editor
+is not a pixel-for-pixel rendering of Reading view.
+
+Every editor stroke is absolute, zero-height and pointer-transparent;
+border-image outsets paint across the pane without increasing scrolling width.
+There are no line margins or in-flow generated blocks. Those can disagree with
+CodeMirror's line measurements and make boundary lines unreachable by click or
+vertical cursor movement; use supported padding instead. Editing keeps normal
+heading fonts, Source blank-line spacing and paint-only column rails. Never
+insert blank lines into research text or intercept arrow keys to repair geometry.
 Rails sit **90px outside either side of the text column**. These dimensions
 scale with body font size; they are not unconditional fixed pixels.
 H4–H6 run into following prose **only in Reading view**, not in Source/Live
