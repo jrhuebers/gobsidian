@@ -72,6 +72,16 @@ class NeutralAppearanceTests(unittest.TestCase):
         self.assertNotRegex(block, r'(?:font-size|line-height|border|margin|padding)\s*:')
         self.assertIn('a.internal-link:is(:hover, :focus-visible)', css)
 
+    def test_terminal_callout_math_uses_box_padding_not_a_second_gap(self):
+        css = (SNIPPETS / 'compact-display-math.css').read_text()
+        selector = '.callout-content > p:last-child[data-math-edge-end] > .math-block:last-child'
+        self.assertIn(selector, css)
+        block = re.search(re.escape(selector) + r' > mjx-container[^{}]+\{([^}]+)\}', css)[1]
+        self.assertIn('margin-block-end: 0;', block)
+        self.assertNotIn('margin-block-start:', block)
+        self.assertIn('.callout-content > .math-block:last-child', css)
+        self.assertIn('--display-math-gap-after: var(--p-spacing, 1em);', css)
+
     def test_page_rules_do_not_insert_synthetic_editor_lines(self):
         css = (SNIPPETS / 'h1-sections-title.css').read_text()
         css = re.sub(r'/\*[\s\S]*?\*/', '', css)

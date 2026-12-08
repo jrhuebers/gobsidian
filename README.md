@@ -108,7 +108,7 @@ node tests/test_math_spacing_refresh.cjs
 ```
 
 The current portable snapshot passed 23 starter safety tests, four citation-style
-checks (two use Pandoc when available), nine appearance guards, and 71 converter tests.
+checks (two use Pandoc when available), ten appearance guards, and 71 converter tests.
 Rendering/GUI verification is a separate layer; use the system guide and converter
 renderer instructions. Fira needs Obsidian's MathJax **4.1 CHTML** engine and falls
 back with a notice on incompatibility. Desktop Pandoc plugins and the renderer

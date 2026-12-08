@@ -48,6 +48,16 @@
   margin-block-end: var(--display-math-gap-after);
 }
 
+/* At a callout's true body end, its padding owns the inset. A source blank
+   line outside the quote must not add another paragraph gap inside the box.
+   Paragraph cases require the helper's text-aware end marker: :last-child
+   alone would ignore real prose text nodes after an inline display. Keep
+   internal display/prose gaps and the space above the final equation intact. */
+.markdown-rendered .callout-content > .math-block:last-child > mjx-container[jax="CHTML"][display="true"],
+.markdown-rendered .callout-content > p:last-child[data-math-edge-end] > .math-block:last-child > mjx-container[jax="CHTML"][display="true"] {
+  margin-block-end: 0;
+}
+
 /* Live Preview already shows source blank lines; reduce only widget padding. */
 .markdown-source-view.mod-cm6 .math-block > mjx-container {
   margin-block: 0;

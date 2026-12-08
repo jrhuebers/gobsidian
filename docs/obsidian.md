@@ -90,6 +90,13 @@ In Reading view, a source blank line before a display requests paragraph space
 independent. Without a blank line, the current compact gap is **6px**.
 With one, the source-aware equation gap remains **2rem (32px at 16px body
 text)**. This is separate from the tighter 24px ordinary-prose paragraph rhythm.
+When a display ends a callout body's final paragraph, or is its final standalone
+math block, the box's existing padding owns the bottom inset: its terminal math
+margin is zero, rather than adding the
+blank line outside the callout as extra space inside it. Paragraph-contained
+math requires a genuine text-aware end marker, so prose after an equation is not
+mistaken for an empty tail. Interior equation/prose gaps and the margin above the
+final display are unchanged.
 
 This avoids treating every display as a whole new paragraph. In callouts, an
 empty quoted line (`>`) also counts as a paragraph break. Fenced code,
