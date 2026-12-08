@@ -265,7 +265,7 @@ All sixteen currently enabled snippets are mapped below. Source files live in
 | `readable-width` | Sets Minimal's readable text column to 750px. |
 | `justify-reading` | Justifies Reading-view paragraphs except list paragraphs; editing unchanged. |
 | `heading-spacing-reading` | Smaller below-heading gaps; Reading-only H4–H6 run-in treatment before prose. |
-| `green-notes` | Legacy filename: neutral grey accents/chrome in both themes, white light-mode note background. Light-mode muted UI labels/icons use darker greys (#595959 / #737373), scoped to chrome/dialogs rather than note paragraphs; dark text is not darkened against a dark background. |
+| `green-notes` | Legacy filename: neutral grey accents/chrome in both themes, matching left/right sidebar backgrounds (including lower tab strips), white light-mode note background. Light-mode muted UI labels/icons use darker greys (#595959 / #737373), scoped to chrome/dialogs rather than note paragraphs; dark text is not darkened against a dark background. |
 | `theorem-callouts` | Research callout colors/icons and a visual proof-ending square. |
 | `larger-headings` | H1/H2/H3 sizes 1.35/1.25/1.125em; H4–H6 body-sized. |
 | `bold-headings` | Weight 700 for all six heading levels, editor and Reading. |

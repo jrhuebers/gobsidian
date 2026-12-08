@@ -31,6 +31,16 @@ class NeutralAppearanceTests(unittest.TestCase):
         self.assertIn('--tx3: #737373;', block)
         self.assertNotIn('body.theme-dark :is(', css)
 
+    def test_sidebar_surfaces_use_the_shared_minimal_color(self):
+        css = (SNIPPETS / 'green-notes.css').read_text()
+        block = re.search(r'body \.workspace-split\.mod-right-split\s*\{([^}]+)\}', css)[1]
+        self.assertIn('--background-secondary: var(--bg2);', block)
+        self.assertNotIn('--background-primary:', block)
+        header = re.search(
+            r'body \.workspace-split\.mod-right-split :not\(\.mod-top\) '
+            r'\.workspace-tab-header-container\s*\{([^}]+)\}', css)[1]
+        self.assertIn('--tab-container-background: var(--bg2);', header)
+
     def test_custom_callout_colors_are_grey(self):
         css = (SNIPPETS / 'theorem-callouts.css').read_text()
         colors = re.findall(r'--callout-color:\s*(\d+),\s*(\d+),\s*(\d+);', css)

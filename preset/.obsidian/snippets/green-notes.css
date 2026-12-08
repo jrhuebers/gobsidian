@@ -18,6 +18,16 @@ body.theme-dark {
   --accent-l: 64%;
 }
 
+/* Minimal otherwise makes the right sidebar use the note's primary surface.
+   Use its shared secondary surface, matching the left sidebar in either theme.
+   Keep the non-top tab strip aligned with that surface too. */
+body .workspace-split.mod-right-split {
+  --background-secondary: var(--bg2);
+}
+body .workspace-split.mod-right-split :not(.mod-top) .workspace-tab-header-container {
+  --tab-container-background: var(--bg2);
+}
+
 /* Darker muted UI labels/icons on light backgrounds, not note paragraphs.
    Rebind Minimal/native aliases locally: inherited custom-property values
    otherwise retain their body's already-resolved colors. Dark-mode text is
