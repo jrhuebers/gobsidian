@@ -101,10 +101,15 @@ leaves the compact CSS fallback rather than guessing. Live Preview already
 shows source blank lines and gets compact widget padding instead.
 
 Blank-line-only edits can leave the HTML unchanged, causing Obsidian to reuse
-old spacing markers. Helper 0.1.2 invalidates affected open previews on editor/vault
-changes and coalesces native full-preview refreshes with a cancellable 150ms
-debounce. Editing views wait until Reading mode opens; unrelated notes are not
-refreshed. It does not switch modes, move focus, save files or reload the app.
+old spacing markers. Helper 0.1.3 invalidates affected open previews on editor/vault
+changes and coalesces metadata-only refreshes with a cancellable 150ms debounce.
+Retained postprocessor contexts supply current source positions; mounted and
+cached sections update without clearing/rebuilding the preview. This avoids the
+extra height collapse/scroll clamp caused by the old forced full rerender.
+Editing views wait until Reading mode opens; embedded renderers retain their own
+markers, and unrelated notes are not refreshed. It does not set scroll positions,
+switch modes, move focus, save files or reload the app. Native mode-switch scroll
+mapping remains approximate because Source and Reading layouts differ.
 After updating the plugin code, toggle **Source-aware Math Spacing** off/on once
 in Community plugins to load it; subsequent spacing edits need no restart.
 
@@ -296,7 +301,7 @@ Preview, and only for the supported adjacent paragraph structure.
 | `local-fira-math` | 1.0.0 | Offline Fira font and matching MathJax metrics. |
 | `obsidian-latex` | 0.5.0 | Extended MathJax shared preamble. |
 | `better-pandoc-reference-list` | 3.1.4 | Desktop citation UI using Pandoc and bibliography. |
-| `local-math-paragraph-spacing` | 0.1.2 | Source-aware rendered math gaps; refreshes reused previews after edits. |
+| `local-math-paragraph-spacing` | 0.1.3 | Source-aware math gaps; updates reused sections without a scroll-disrupting DOM rebuild. |
 | `local-math-delimiters` | 0.1.0 | Explicit whole-active-note delimiter conversion. |
 
 Loupe registers extra extensions so files appear/open in its own view. The
@@ -369,7 +374,7 @@ not something Cmd+S runs, and not required for normal Obsidian editing.
 | Even `$x^2$` fails | Native syntax/view and Obsidian's MathJax; try an approved scratch note without custom macros. |
 | Plain math works, `\E` fails | Extended MathJax enabled, correct preamble path, reload after changes. |
 | Math works but font is wrong | Local Fira notice/console, 4.1 CHTML compatibility, complete local assets; refresh rendered notes. |
-| Equation gaps look wrong/stay stale after edits | Source blank lines on each side, spacing helper 0.1.2 loaded (toggle off/on once after update), both CSS snippets enabled; Reading vs Live Preview. |
+| Equation gaps look wrong/stay stale after edits | Source blank lines on each side, spacing helper 0.1.3 loaded (toggle off/on once after update), both CSS snippets enabled; Reading vs Live Preview. |
 | Cmd+S does nothing | Active Markdown editor, delimiter plugin enabled, hotkey conflict; already-dollar math needs no conversion. |
 | Cmd+S changed code examples | Expected whole-note conversion; undo once with Cmd+Z. |
 | Citekeys stay unresolved | Plugin activation, Pandoc executable, bibliography path/key, then CSL/network; diagnose separately. |

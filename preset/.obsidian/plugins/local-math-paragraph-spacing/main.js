@@ -2,7 +2,7 @@
 // Local, offline helper. Source blank lines control each display's two margins.
 // No note writes, filesystem reads, network, or renderer replacement.
 // Invalidate reused Reading sections after edits, with one cancellable debounce.
-const { Plugin } = require("obsidian");
+const { Plugin, MarkdownRenderChild } = require("obsidian");
 
 function blankLine(line) {
   return line !== undefined && line.replace(/^\s*(?:>\s*)+/, "").trim() === "";
@@ -65,9 +65,9 @@ function clearEdges(node) {
   delete node.dataset.mathSectionEdgeStart;
   delete node.dataset.mathSectionEdgeEnd;
 }
-function markEdges(element, nodes) {
-  if (element.matches(edgeSelector)) clearEdges(element);
-  element.querySelectorAll(edgeSelector).forEach(clearEdges);
+function markEdges(element, nodes, owns = () => true) {
+  if (element.matches(edgeSelector) && owns(element)) clearEdges(element);
+  element.querySelectorAll(edgeSelector).forEach(node => { if (owns(node)) clearEdges(node); });
   const paragraphs = new Set(), sections = new Set();
   for (const node of nodes) {
     const paragraph = node.closest?.("p");
@@ -94,6 +94,8 @@ function markEdges(element, nodes) {
 class MathParagraphSpacing extends Plugin {
   onload() {
     this.sources = new Map();
+    this.contexts = new WeakMap();
+    this.roots = new Map();
     this.dirtyPreviews = new WeakSet();
     this.refreshTimer = null;
     this.stopped = false;
@@ -116,6 +118,8 @@ class MathParagraphSpacing extends Plugin {
       this.refreshTimer = null;
       this.dirtyPreviews = new WeakSet();
       this.sources.clear();
+      this.contexts = new WeakMap();
+      this.roots.clear();
       const document = this.app.workspace.containerEl.ownerDocument;
       document.querySelectorAll(`[data-source-math-spacing], ${edgeSelector}`).forEach(node => {
         clearEdges(node);
@@ -144,23 +148,73 @@ class MathParagraphSpacing extends Plugin {
     for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
       const view = leaf.view;
       if (!this.dirtyPreviews.has(view) || view.getMode?.() !== "preview" ||
-          typeof view.previewMode?.rerender !== "function") continue;
-      // Do not render a hidden preview against its old source. Leave editing
-      // leaves dirty until layout/active-leaf events show their Reading view.
-      this.dirtyPreviews.delete(view);
-      view.previewMode.rerender(true);
+          typeof view.file?.path !== "string" || !view.contentEl?.contains) continue;
+      // Reused sections retain a live postprocessor context: getSectionInfo()
+      // reads the renderer's current source/coordinates, not the original text.
+      // Update datasets only. rerender(true) empties sections before rebuilding
+      // them, collapsing page height and potentially clamping the native scroll.
+      const documents = new Set();
+      for (const [element, context] of this.roots) {
+        if (context.sourcePath === view.file?.path && view.contentEl.contains(element)) documents.add(context.docId);
+      }
+      // A background/transiently detached view may have no mounted root yet.
+      // Keep it dirty for the next layout/activation event instead of losing it.
+      if (!documents.size) continue;
+      let complete = true;
+      // Include cached/offscreen sections of this rendering document, not just
+      // mounted math. Otherwise scrolling back could expose stale gap markers.
+      for (const [element, context] of this.roots) {
+        if (context.sourcePath !== view.file.path || !documents.has(context.docId)) continue;
+        const info = context.getSectionInfo(element);
+        if (!info || typeof info.text !== "string" || !this.decorate(element, context, true)) complete = false;
+      }
+      if (complete) this.dirtyPreviews.delete(view);
     }
   }
-  decorate(element, context) {
-    const nodes = [...element.querySelectorAll(".math-block")];
-    if (element.matches(".math-block")) nodes.unshift(element);
-    markEdges(element, nodes);
+  findContext(node, boundary) {
+    for (let element = node; element; element = element.parentElement) {
+      const context = this.contexts?.get(element);
+      if (context) return { element, context };
+      if (element === boundary) break;
+    }
+    return null;
+  }
+  decorate(element, context, refresh = false) {
+    if (this.stopped) return;
+    if (!refresh && this.contexts) {
+      const previous = this.contexts.get(element);
+      // Even coordinate-less embedded renders are ownership boundaries. Keep
+      // these weakly, but track native file sections only with reliable IDs.
+      this.contexts.set(element, context);
+      const track = typeof context.docId === "string" && typeof context.sourcePath === "string" && context.getSectionInfo(element);
+      if (track) this.roots.set(element, context);
+      if (track && previous !== context && typeof context.addChild === "function") {
+        const child = new MarkdownRenderChild(element);
+        child.register(() => {
+          if (this.contexts.get(element) === context) {
+            this.contexts.delete(element);
+            this.roots.delete(element);
+          }
+        });
+        context.addChild(child);
+      }
+    }
+    // Embedded renderers own their own source/markers. A retained parent
+    // section must not relabel or clear its later-rendered embedded children.
+    const owns = node => !refresh || this.findContext(node, element)?.element === element;
+    const nodes = [...element.querySelectorAll(".math-block")].filter(owns);
+    if (element.matches(".math-block") && owns(element)) nodes.unshift(element);
+    const infos = refresh ? new Map(nodes.map(node => [node, context.getSectionInfo(node)])) : null;
+    // During a renderer transition, preserve known-good markers and retry on a
+    // later layout event rather than erasing them against missing coordinates.
+    if (infos && [...infos.values()].some(info => !info || typeof info.text !== "string")) return false;
+    markEdges(element, nodes, owns);
     const groups = new Map();
     for (const node of nodes) {
       delete node.dataset.sourceMathSpacing;
       delete node.dataset.mathGapBefore;
       delete node.dataset.mathGapAfter;
-      const info = context.getSectionInfo(node);
+      const info = infos ? infos.get(node) : context.getSectionInfo(node);
       // Live Preview widgets/hover renders without source coordinates are left
       // unchanged. The native editor already displays the real blank lines.
       if (!info || typeof info.text !== "string") continue;
@@ -194,6 +248,7 @@ class MathParagraphSpacing extends Plugin {
         node.dataset.mathGapAfter = display.after;
       }
     }
+    return true;
   }
 }
 module.exports = MathParagraphSpacing;
