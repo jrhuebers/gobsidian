@@ -9,12 +9,16 @@ SNIPPETS = Path(__file__).resolve().parents[1] / 'preset/.obsidian/snippets'
 
 
 class NeutralAppearanceTests(unittest.TestCase):
-    def test_both_theme_accents_and_bases_are_achromatic(self):
+    def test_both_themes_use_subtle_warm_neutrals(self):
         css = (SNIPPETS / 'green-notes.css').read_text()
         for theme in ['light', 'dark']:
             block = re.search(r'body\.theme-' + theme + r'\s*\{([^}]+)\}', css)[1]
+            for name in ['base-h', 'accent-h']:
+                self.assertRegex(block, '--' + name + r':\s*35;')
             for name in ['base-s', 'accent-s']:
-                self.assertRegex(block, '--' + name + r':\s*0%;')
+                saturation = int(re.search('--' + name + r':\s*(\d+)%;', block)[1])
+                self.assertGreater(saturation, 0)
+                self.assertLessEqual(saturation, 8)
         self.assertNotRegex(css, r'(?:font-size|font-family|line-height|margin|padding)\s*:')
 
     def test_ui_contrast_is_scoped_and_preserves_dark_mode(self):
@@ -27,8 +31,8 @@ class NeutralAppearanceTests(unittest.TestCase):
         for alias in ['text-muted', 'text-faint', 'nav-item-color', 'icon-color',
                       'tab-text-color', 'minimal-tab-text-color', 'frame-icon-color']:
             self.assertIn('--' + alias + ':', block)
-        self.assertIn('--tx2: #595959;', block)
-        self.assertIn('--tx3: #737373;', block)
+        self.assertIn('--tx2: #5d5954;', block)
+        self.assertIn('--tx3: #77736d;', block)
         self.assertNotIn('body.theme-dark :is(', css)
 
     def test_sidebar_surfaces_use_the_shared_minimal_color(self):
@@ -49,6 +53,14 @@ class NeutralAppearanceTests(unittest.TestCase):
         self.assertIn('body .mod-root .workspace-tab-header:not(.is-active):hover', css)
         self.assertNotIn('!important', block)
 
+    def test_h2_h3_gain_eight_pixels_without_changing_h1_or_run_ins(self):
+        css = (SNIPPETS / 'heading-spacing-reading.css').read_text()
+        block = re.search(r'\.markdown-preview-view :is\(h2, h3\)\s*\{([^}]+)\}', css)[1]
+        self.assertIn('margin-block-start: calc(var(--p-spacing) + 8px);', block)
+        self.assertIn('--heading-spacing: calc(2em + 8px);', block)
+        self.assertNotIn('margin-block-end:', block)
+        self.assertIn('p:not([data-math-edge-start])', css)
+
     def test_ribbon_corner_matches_primary_without_changing_drag_geometry(self):
         css = (SNIPPETS / 'green-notes.css').read_text()
         block = re.search(r'body \.workspace-ribbon\.mod-primary::before,\s*'
@@ -58,11 +70,15 @@ class NeutralAppearanceTests(unittest.TestCase):
         self.assertNotIn('display:', block)
         self.assertNotIn('content:', block)
 
-    def test_custom_callout_colors_are_grey(self):
+    def test_custom_callout_colors_are_subtle_warm_greys(self):
         css = (SNIPPETS / 'theorem-callouts.css').read_text()
         colors = re.findall(r'--callout-color:\s*(\d+),\s*(\d+),\s*(\d+);', css)
         self.assertEqual(len(colors), 3)
-        self.assertTrue(all(r == g == b for r, g, b in colors))
+        for r, g, b in colors:
+            r, g, b = int(r), int(g), int(b)
+            self.assertGreater(r, g)
+            self.assertGreater(g, b)
+            self.assertLessEqual(r - b, 16)
         self.assertIn('background-color: transparent;', css)
         self.assertIn('content: "∎";', css)
 

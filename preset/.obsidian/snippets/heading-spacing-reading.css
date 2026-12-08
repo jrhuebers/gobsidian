@@ -1,7 +1,12 @@
 /* Reading view only: smaller gaps below lower-level headings.
    Match the next text block's top margin so margin collapsing does not
-   preserve Minimal's larger default gap. Heading top margins are unchanged,
-   except for the explicit run-in H4–H6 treatment below. */
+   preserve Minimal's larger default gap. H2/H3 get an extra 8px above;
+   H1 geometry and the run-in H4–H6 treatment stay unchanged. */
+.markdown-preview-view :is(h2, h3) {
+  margin-block-start: calc(var(--p-spacing) + 8px);
+  /* Native prose/list/table transitions use this instead of the base margin. */
+  --heading-spacing: calc(2em + 8px);
+}
 .markdown-preview-view h1 { margin-block-end: 16px; }
 .markdown-preview-view h2 { margin-block-end: 10px; }
 .markdown-preview-view h3 { margin-block-end: 6px; }

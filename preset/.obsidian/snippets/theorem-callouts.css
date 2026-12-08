@@ -1,4 +1,4 @@
-/* Native research callouts: neutral grey statements and transparent proofs. */
+/* Native research callouts: warm-grey statements and transparent proofs. */
 /* Let the body grow naturally, not act as a nested scroll container.
    flow-root retains margin containment without overflow:auto. */
 .callout > .callout-content {
@@ -21,7 +21,7 @@
   [data-callout="notation"], [data-callout="fact"], [data-callout="result"],
   [data-callout="property"], [data-callout="exercise"], [data-callout="problem"]
 ) {
-  --callout-color: 96, 96, 96;
+  --callout-color: 102, 96, 90;
   --callout-icon: lucide-sigma;
   --callout-border-width: 1px;
 }
@@ -33,13 +33,13 @@
   [data-callout="notation"], [data-callout="fact"], [data-callout="result"],
   [data-callout="property"], [data-callout="exercise"], [data-callout="problem"]
 ) {
-  --callout-color: 180, 180, 180;
+  --callout-color: 186, 180, 172;
 }
 .callout:is([data-callout="lemma"], [data-callout="definition"]) { --callout-icon: lucide-book-open; }
 .callout[data-callout="proposition"] { --callout-icon: lucide-list-checks; }
 .callout[data-callout="remark"] { --callout-icon: lucide-message-square; }
 .callout:is([data-callout="proof"], [data-callout="solution"], [data-callout="demonstration"], [data-callout="proof-sketch"], [data-callout="proofsketch"]) {
-  --callout-color: 120, 120, 120;
+  --callout-color: 124, 120, 114;
   --callout-icon: lucide-check;
   --callout-border-width: 1px;
   background-color: transparent;

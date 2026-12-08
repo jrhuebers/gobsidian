@@ -145,7 +145,7 @@ Callouts are ordinary Obsidian blockquotes, with custom styling for research:
 ```
 
 Use `theorem`, `lemma`, `proposition`, `remark` or `proof` as the callout type.
-The first four get neutral grey styling and different icons. Proofs have a
+The first four get warm-grey styling and different icons. Proofs have a
 neutral transparent style and a visual end-of-proof square. Keep `>` on blank
 lines within a callout. You can write an explicit title/number yourself; this
 CSS does **not** implement theorem counters or LaTeX cross-reference machinery.
@@ -248,7 +248,7 @@ fallback values such as 4px do not describe the current combined setup.
 
 Definitions, corollaries, claims, conjectures, examples, assumptions, axioms,
 observations, notation, facts, results, properties, exercises and problems share
-the theorem/lemma/proposition/remark neutral grey statement style. Solutions,
+the theorem/lemma/proposition/remark warm-grey statement style. Solutions,
 demonstrations and proof-sketch/proofsketch callouts share the neutral transparent
 proof style and closing square. Generic notes, tips, warnings and questions keep
 their native treatment. This is CSS for explicit callout types, not title-based
@@ -264,8 +264,8 @@ All sixteen currently enabled snippets are mapped below. Source files live in
 | `no-cursor-blink` | Requests a steady caret. |
 | `readable-width` | Sets Minimal's readable text column to 750px. |
 | `justify-reading` | Justifies Reading-view paragraphs except list paragraphs; editing unchanged. |
-| `heading-spacing-reading` | Smaller below-heading gaps; Reading-only H4–H6 run-in treatment before prose. |
-| `green-notes` | Legacy filename: neutral grey accents/chrome in both themes, matching left/right sidebar backgrounds (including lower tab strips), white light-mode note background. Inactive document tabs have a subtle 4% theme-adaptive tint (6% on hover); active tabs and sidebar icon tabs retain native surfaces. The top-left ribbon corner matches the main header's primary background, preserving its drag region and dimensions. Light-mode muted UI labels/icons use darker greys (#595959 / #737373), scoped to chrome/dialogs rather than note paragraphs; dark text is not darkened against a dark background. |
+| `heading-spacing-reading` | Smaller below-heading gaps; an extra 8px above Reading-view H2/H3 subsections; Reading-only H4–H6 run-in treatment before prose. H1 section geometry is unchanged. |
+| `green-notes` | Legacy filename: subtly warm-grey accents/chrome in both themes (35° hue, at most 8% saturation), matching left/right sidebar backgrounds (including lower tab strips), white light-mode note background. Inactive document tabs have a subtle 4% theme-adaptive tint (6% on hover); active tabs and sidebar icon tabs retain native surfaces. The top-left ribbon corner matches the main header's primary background, preserving its drag region and dimensions. Light-mode muted UI labels/icons use darker greys (#5d5954 / #77736d), scoped to chrome/dialogs rather than note paragraphs; dark text is not darkened against a dark background. |
 | `theorem-callouts` | Research callout colors/icons and a visual proof-ending square. |
 | `larger-headings` | H1/H2/H3 sizes 1.35/1.25/1.125em; H4–H6 body-sized. |
 | `bold-headings` | Weight 700 for all six heading levels, editor and Reading. |

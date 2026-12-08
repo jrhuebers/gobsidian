@@ -1,20 +1,20 @@
-/* Neutral notes/chrome. Legacy filename retained so enabled vaults hot-update
+/* Warm-neutral notes/chrome. Legacy filename retained so enabled vaults hot-update
    without changing their snippet list. Typography/spacing are untouched. */
 body.theme-light {
-  --base-h: 0;
-  --base-s: 0%;
+  --base-h: 35;
+  --base-s: 8%;
   --base-l: 96%;
-  --accent-h: 0;
-  --accent-s: 0%;
+  --accent-h: 35;
+  --accent-s: 8%;
   --accent-l: 36%;
 }
 
 body.theme-dark {
-  --base-h: 0;
-  --base-s: 0%;
+  --base-h: 35;
+  --base-s: 5%;
   --base-l: 14%;
-  --accent-h: 0;
-  --accent-s: 0%;
+  --accent-h: 35;
+  --accent-s: 8%;
   --accent-l: 64%;
 }
 
@@ -55,8 +55,8 @@ body.theme-light :is(
   .workspace-split.mod-left-split, .workspace-split.mod-right-split,
   .status-bar, .titlebar, .modal, .menu, .prompt
 ) {
-  --tx2: #595959;
-  --tx3: #737373;
+  --tx2: #5d5954;
+  --tx3: #77736d;
   --text-muted: var(--tx2);
   --text-faint: var(--tx3);
   --nav-item-color: var(--tx2);
