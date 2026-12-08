@@ -41,6 +41,14 @@ class NeutralAppearanceTests(unittest.TestCase):
             r'\.workspace-tab-header-container\s*\{([^}]+)\}', css)[1]
         self.assertIn('--tab-container-background: var(--bg2);', header)
 
+    def test_inactive_document_tabs_are_tinted_without_touching_active_tabs(self):
+        css = (SNIPPETS / 'green-notes.css').read_text()
+        block = re.search(
+            r'body \.mod-root \.workspace-tab-header:not\(\.is-active\)\s*\{([^}]+)\}', css)[1]
+        self.assertIn('background-color: color-mix(in srgb, var(--background-primary) 92%, var(--text-normal));', block)
+        self.assertIn('body .mod-root .workspace-tab-header:not(.is-active):hover', css)
+        self.assertNotIn('!important', block)
+
     def test_custom_callout_colors_are_grey(self):
         css = (SNIPPETS / 'theorem-callouts.css').read_text()
         colors = re.findall(r'--callout-color:\s*(\d+),\s*(\d+),\s*(\d+);', css)
