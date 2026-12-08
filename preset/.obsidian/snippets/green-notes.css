@@ -31,10 +31,18 @@ body .workspace-split.mod-right-split :not(.mod-top) .workspace-tab-header-conta
 /* Subtle inactive document-tab fill. Sidebar icon tabs and the active tab keep
    their native surfaces. Mixing with text adapts to light and dark backgrounds. */
 body .mod-root .workspace-tab-header:not(.is-active) {
-  background-color: color-mix(in srgb, var(--background-primary) 92%, var(--text-normal));
+  background-color: color-mix(in srgb, var(--background-primary) 96%, var(--text-normal));
 }
 body .mod-root .workspace-tab-header:not(.is-active):hover {
-  background-color: color-mix(in srgb, var(--background-primary) 88%, var(--text-normal));
+  background-color: color-mix(in srgb, var(--background-primary) 94%, var(--text-normal));
+}
+
+/* The native ribbon's top-corner pseudo-element otherwise retains the darker
+   sidebar/titlebar surface beside the white header and macOS window controls.
+   Keep its drag region, dimensions and bottom border; change only its fill. */
+body .workspace-ribbon.mod-primary::before,
+body .workspace-ribbon.mod-left::before {
+  background-color: var(--background-primary);
 }
 
 /* Darker muted UI labels/icons on light backgrounds, not note paragraphs.

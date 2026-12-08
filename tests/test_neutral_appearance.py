@@ -45,9 +45,18 @@ class NeutralAppearanceTests(unittest.TestCase):
         css = (SNIPPETS / 'green-notes.css').read_text()
         block = re.search(
             r'body \.mod-root \.workspace-tab-header:not\(\.is-active\)\s*\{([^}]+)\}', css)[1]
-        self.assertIn('background-color: color-mix(in srgb, var(--background-primary) 92%, var(--text-normal));', block)
+        self.assertIn('background-color: color-mix(in srgb, var(--background-primary) 96%, var(--text-normal));', block)
         self.assertIn('body .mod-root .workspace-tab-header:not(.is-active):hover', css)
         self.assertNotIn('!important', block)
+
+    def test_ribbon_corner_matches_primary_without_changing_drag_geometry(self):
+        css = (SNIPPETS / 'green-notes.css').read_text()
+        block = re.search(r'body \.workspace-ribbon\.mod-primary::before,\s*'
+                          r'body \.workspace-ribbon\.mod-left::before\s*\{([^}]+)\}', css)[1]
+        self.assertIn('background-color: var(--background-primary);', block)
+        self.assertNotIn('app-region:', block)
+        self.assertNotIn('display:', block)
+        self.assertNotIn('content:', block)
 
     def test_custom_callout_colors_are_grey(self):
         css = (SNIPPETS / 'theorem-callouts.css').read_text()
