@@ -1,0 +1,111 @@
+% Vault-wide MathJax notation, loaded by Extended MathJax.
+% After editing, reload the vault. No per-note imports are needed.
+% Adapted from diffusion-and-flow/macros.tex; LaTeX packages are not loaded.
+% L is the shared loss notation, matching the original LaTeX project.
+\newcommand{\Prob}{\mathbb{P}}
+
+\newcommand{\dd}{\,d}
+\newcommand{\pdata}{p_{\mathrm{data}}}
+\newcommand{\pinit}{p_{\mathrm{init}}}
+\newcommand{\uref}{u^{\mathrm{target}}}
+\newcommand{\Lmarg}{\mathcal{L}_{\mathrm{FM}}}
+\newcommand{\Lcond}{\mathcal{L}_{\mathrm{CFM}}}
+\DeclareMathOperator{\Unif}{Unif}
+\DeclareMathOperator{\Pois}{Pois}
+\DeclareMathOperator{\Cat}{Cat}
+\DeclareMathOperator{\Dir}{Dir}
+\newcommand{\dmodel}{d_{\mathrm{model}}}
+\newcommand{\dff}{d_{\mathrm{ff}}}
+\DeclareMathOperator{\Norm}{Norm}
+\DeclareMathOperator{\LN}{LN}
+\DeclareMathOperator{\MHA}{MHA}
+\DeclareMathOperator{\Attention}{Attention}
+\DeclareMathOperator{\softmax}{softmax}
+\DeclareMathOperator{\softplus}{softplus}
+\DeclareMathOperator{\sigmoid}{sigmoid}
+\DeclareMathOperator{\erf}{erf}
+\DeclareMathOperator{\ReLU}{ReLU}
+\DeclareMathOperator{\FFN}{FFN}
+\def\L{\mathcal{L}}
+% MathJax does not load LaTeX's xfrac package; preserve the fraction's value.
+\newcommand{\sfrac}[2]{\frac{#1}{#2}}
+
+
+% spaces, number domains etc.
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+
+
+\newcommand{\diag}{\mathrm{diag}}
+\newcommand{\End}{\mathrm{End}}
+\newcommand{\Hom}{\mathrm{Hom}}
+\newcommand{\Aut}{\mathrm{Aut}}
+\newcommand{\Ext}{\mathrm{Ext}}
+\newcommand{\Tor}{\mathrm{Tor}}
+
+
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator{\Id}{\id}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Tr}{\tr}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\grad}{grad}
+
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+
+% probability
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Cov}{\mathrm{Cov}}
+
+% Lie groups and algebras
+\newcommand{\Ad}{\mathrm{Ad}}
+\newcommand{\ad}{\mathrm{ad}}
+\newcommand{\g}{\mathfrak{g}}
+\newcommand{\h}{\mathfrak{h}}
+\renewcommand{\t}{\mathfrak{t}}
+\newcommand{\gl}{\mathfrak{gl}}
+\renewcommand{\u}{\mathfrak{u}}
+\newcommand{\su}{\mathfrak{su}}
+\renewcommand{\sl}{\mathfrak{sl}}
+\newcommand{\Spin}{\mathrm{Spin}}
+
+% Stochastic-process and optimal-transport notation; preserve existing commands.
+% MathJax/Fira supports a genuine double-struck digit one (U+1D7D9).
+\newcommand{\1}{\mathbb{1}}
+\DeclareMathOperator{\KL}{KL}
+\DeclareMathOperator{\Ent}{Ent}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\Ric}{Ric}
+\newcommand{\Normal}{\mathcal{N}}
+\DeclareMathOperator{\ExpDist}{Exp}
+\DeclareMathOperator{\GammaDist}{Gamma}
+\newcommand{\PathP}{\mathsf{P}}
+\newcommand{\PathR}{\mathsf{R}}
+
+% Explicitly approved conversion-plan notation.
+\newcommand{\vol}{\operatorname{vol}}
+
+% Explicitly approved conversion-plan notation.
+\newcommand{\TransformerBlock}{\operatorname{TransformerBlock}}
+\newcommand{\sg}{\operatorname{sg}}
+
+% Explicitly approved conversion-plan notation.
+\newcommand{\ELBO}{\operatorname{\mathrm{ELBO}}}
+
+% Explicitly approved conversion-plan notation.
+\newcommand{\F}{\mathcal{F}}
+
+% Explicitly approved conversion-plan notation.
+\newcommand{\PPL}{\operatorname{PPL}}
+
+% Explicitly approved conversion-plan notation.
+\newcommand{\Train}{\operatorname{Train}}

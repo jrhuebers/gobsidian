@@ -1,0 +1,4 @@
+/* Justify Reading-view paragraphs, excluding list content. Leave editing unchanged. */
+.markdown-preview-view p:not(li p) {
+  text-align: justify;
+}

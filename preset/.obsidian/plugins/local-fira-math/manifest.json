@@ -1,0 +1,9 @@
+{
+  "id": "local-fira-math",
+  "name": "Local Fira Math",
+  "version": "1.0.0",
+  "minAppVersion": "1.14.0",
+  "description": "Render maths with the proper Fira Math font and matching MathJax metrics, entirely offline.",
+  "author": "Local workstation configuration",
+  "isDesktopOnly": false
+}

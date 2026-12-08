@@ -1,0 +1,22 @@
+{
+  "cssTheme": "Minimal",
+  "enabledCssSnippets": [
+    "file-border",
+    "no-tooltip-animation",
+    "no-cursor-blink",
+    "readable-width",
+    "justify-reading",
+    "heading-spacing-reading",
+    "green-notes",
+    "theorem-callouts",
+    "larger-headings",
+    "bold-headings",
+    "compact-display-math",
+    "heading-decorator-levels",
+    "compact-lists",
+    "comfortable-spacing",
+    "h1-sections-title",
+    "column-rails"
+  ],
+  "showRibbon": true
+}

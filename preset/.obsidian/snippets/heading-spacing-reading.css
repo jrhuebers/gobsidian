@@ -1,0 +1,61 @@
+/* Reading view only: smaller gaps below lower-level headings.
+   Match the next text block's top margin so margin collapsing does not
+   preserve Minimal's larger default gap. Heading top margins are unchanged,
+   except for the explicit run-in H4–H6 treatment below. */
+.markdown-preview-view h1 { margin-block-end: 16px; }
+.markdown-preview-view h2 { margin-block-end: 10px; }
+.markdown-preview-view h3 { margin-block-end: 6px; }
+.markdown-preview-view h4 { margin-block-end: 4px; }
+.markdown-preview-view h5 { margin-block-end: 2px; }
+.markdown-preview-view h6 { margin-block-end: 2px; }
+
+.markdown-preview-view .el-h1 + div > :is(p, ul, ol, pre, table, blockquote) {
+  margin-block-start: 16px;
+}
+.markdown-preview-view .el-h2 + div > :is(p, ul, ol, pre, table, blockquote) {
+  margin-block-start: 10px;
+}
+.markdown-preview-view .el-h3 + div > :is(p, ul, ol, pre, table, blockquote) {
+  margin-block-start: 6px;
+}
+.markdown-preview-view .el-h4 + div > :is(p, ul, ol, pre, table, blockquote) {
+  margin-block-start: 4px;
+}
+.markdown-preview-view .el-h5 + div > :is(p, ul, ol, pre, table, blockquote) {
+  margin-block-start: 2px;
+}
+.markdown-preview-view .el-h6 + div > :is(p, ul, ol, pre, table, blockquote) {
+  margin-block-start: 2px;
+}
+
+/* Preserve the previous pre-heading paragraph margin independently of the
+   tighter ordinary prose rhythm. Math-ended paragraphs keep their zero outer
+   margin: their equation already owns the boundary gap. */
+.markdown-preview-view p:not([data-math-edge-end]):has(+ :is(h1, h2, h3, h4, h5, h6)),
+.markdown-preview-view .el-p:has(+ :is(.el-h1, .el-h2, .el-h3, .el-h4, .el-h5, .el-h6)) > p:not([data-math-edge-end]) {
+  margin-block-end: 2rem;
+}
+
+/* Run-in H4–H6 before prose, Reading view only. An equation-led paragraph
+   is not prose: use the helper's genuine text-aware edge marker, not :first-child
+   (which ignores preceding text nodes). A floated heading lets prose wrap
+   naturally while keeping Minimal's existing centred column.
+   No DOM moves, wider text boxes, source edits, or editor line-height tricks. */
+.markdown-preview-view .markdown-preview-section > :is(.el-h4, .el-h5, .el-h6):has(+ .el-p > p:not([data-math-edge-start])) {
+  float: left;
+  clear: both;
+  width: auto;
+  max-width: min(var(--max-width, 100%), var(--line-width, 750px));
+  margin-inline-start: max(0px, calc((100% - min(var(--max-width, 100%), var(--line-width, 750px))) / 2)) !important;
+  margin-inline-end: 0.5em !important;
+  margin-block: 0;
+}
+.markdown-preview-view .markdown-preview-section > :is(.el-h4, .el-h5, .el-h6):has(+ .el-p > p:not([data-math-edge-start])) > :is(h4, h5, h6) {
+  margin: 0;
+  padding: 0;
+  font-size: var(--font-text-size, 16px);
+  line-height: var(--line-height-normal, 1.6);
+}
+.markdown-preview-view .markdown-preview-section > :is(.el-h4, .el-h5, .el-h6) + .el-p > p:not([data-math-edge-start]) {
+  margin-block-start: 0;
+}

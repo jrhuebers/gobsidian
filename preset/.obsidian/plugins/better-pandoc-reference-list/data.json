@@ -1,0 +1,17 @@
+{
+  "pathToPandoc": "pandoc",
+  "pathToBibliography": "_bibliography/refs.bib",
+  "cslStyleURL": "https://raw.githubusercontent.com/jrhuebers/gobsidian/main/preset/_bibliography/compact-alphabetic.csl",
+  "cslLang": "en-US",
+  "tooltipDelay": 400,
+  "showCitekeyTooltips": true,
+  "hideLinks": false,
+  "enableCiteKeyCompletion": true,
+  "renderCitations": true,
+  "renderCitationsReadingMode": true,
+  "renderLinkCitations": true,
+  "referencesHeadingLevel": 2,
+  "referencesHeadingText": "References",
+  "pullFromZotero": false,
+  "zoteroGroups": []
+}

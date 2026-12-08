@@ -1,0 +1,23 @@
+/* Continuous rails, not section boxes. Same stroke as the full-pane hrules.
+   Background paint only: no layout widths, pseudo-elements, DOM hooks or
+   pointer targets. Scope to readable-column mode in this notes vault. */
+.markdown-preview-view.is-readable-line-width,
+.markdown-source-view.mod-cm6.is-readable-line-width .cm-scroller {
+  --column-rail-gap: calc(5.625 * var(--font-text-size, 1rem)); /* currently 90px */
+  --column-rail-offset: calc(var(--line-width, 750px) / 2 + var(--column-rail-gap));
+  background-image:
+    linear-gradient(var(--text-muted), var(--text-muted)),
+    linear-gradient(var(--text-muted), var(--text-muted));
+  background-repeat: no-repeat;
+  /* Follow the content center even with asymmetric editor/gutter padding. */
+  background-origin: content-box;
+  background-position:
+    calc(50% - var(--column-rail-offset)) 50%,
+    calc(50% + var(--column-rail-offset)) 50%;
+  /* Hide both strokes when the pane cannot fit the column, gaps and 6px
+     outside margin. Never narrow the text or create horizontal scrolling. */
+  /* Extend vertical paint beyond the content box's padding, then let the
+     pane clip it. Rails reach both edges without losing content centering. */
+  background-size:
+    clamp(0px, calc(100% - 2 * var(--column-rail-offset) - 12px), 2px) calc(100% + 200vh);
+}

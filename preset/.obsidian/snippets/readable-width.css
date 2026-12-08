@@ -1,0 +1,4 @@
+/* Widen Minimal's text column while keeping Readable line length enabled. */
+body {
+  --line-width: 750px;
+}

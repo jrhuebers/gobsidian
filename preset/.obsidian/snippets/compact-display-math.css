@@ -1,0 +1,55 @@
+/* Compact display maths, with source-aware paragraph breaks on each side.
+   Never infer a paragraph boundary just because it CONTAINS an equation:
+   its first/last meaningful content must actually be that equation. */
+.markdown-rendered mjx-container[jax="CHTML"][display="true"] {
+  margin-block: var(--compact-block-gap, 4px);
+}
+.markdown-rendered .math-block {
+  margin-block: 0;
+}
+
+/* The local helper marks real paragraph edges, inspecting text nodes too.
+   An equation in the middle of a paragraph changes neither outer margin. */
+.markdown-rendered p[data-math-edge-start] {
+  margin-block-start: 0;
+}
+.markdown-rendered p[data-math-edge-end] {
+  margin-block-end: 0;
+}
+.markdown-rendered p:has(+ p[data-math-edge-start], + .math-block[data-source-math-spacing]) {
+  margin-block-end: 0;
+}
+.markdown-rendered p[data-math-edge-end] + p,
+.markdown-rendered .math-block[data-source-math-spacing] + p {
+  margin-block-start: 0;
+}
+
+/* Native Reading-view section wrappers: only the edge markers matter. */
+.markdown-preview-view .el-p:has(+ [data-math-section-edge-start]) > p {
+  margin-block-end: 0;
+}
+.markdown-preview-view [data-math-section-edge-end] + .el-p > p {
+  margin-block-start: 0;
+}
+
+/* The equation itself owns the gap at a genuine equation/text boundary. */
+.markdown-rendered .math-block[data-source-math-spacing] {
+  --display-math-gap-before: var(--compact-block-gap, 4px);
+  --display-math-gap-after: var(--compact-block-gap, 4px);
+}
+.markdown-rendered .math-block[data-math-gap-before="paragraph"] {
+  --display-math-gap-before: var(--p-spacing, 1em);
+}
+.markdown-rendered .math-block[data-math-gap-after="paragraph"] {
+  --display-math-gap-after: var(--p-spacing, 1em);
+}
+.markdown-rendered .math-block[data-source-math-spacing] > mjx-container[jax="CHTML"][display="true"] {
+  margin-block-start: var(--display-math-gap-before);
+  margin-block-end: var(--display-math-gap-after);
+}
+
+/* Live Preview already shows source blank lines; reduce only widget padding. */
+.markdown-source-view.mod-cm6 .math-block > mjx-container {
+  margin-block: 0;
+  padding-block: var(--compact-block-gap, 4px);
+}

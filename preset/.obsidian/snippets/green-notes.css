@@ -1,0 +1,19 @@
+/* Notes-vault identity: muted green accents and green-tinted Minimal chrome.
+   Keep Minimal's typography, spacing, and light-mode white note background. */
+body.theme-light {
+  --base-h: 140;
+  --base-s: 18%;
+  --base-l: 96%;
+  --accent-h: 140;
+  --accent-s: 42%;
+  --accent-l: 36%;
+}
+
+body.theme-dark {
+  --base-h: 140;
+  --base-s: 12%;
+  --base-l: 14%;
+  --accent-h: 140;
+  --accent-s: 40%;
+  --accent-l: 64%;
+}

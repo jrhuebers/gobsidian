@@ -1,0 +1,42 @@
+# gobsidian maintenance
+
+This public repository owns the curated research-note setup, local plugin code,
+CSS, shared notation, compact alphabetic citation style, conservative LaTeX import
+CLI, synthetic tests and portable assistant workflow. Read README.md first.
+
+## Rules
+
+- For an existing clone, `git pull --ff-only` before edits; stop on divergence.
+- Verify changes, commit only intended files, and push to origin before reporting
+  completion. Do not include unrelated working-tree changes.
+- Never publish research notes, real bibliography records, private plans/audits,
+  credentials, accounts, workspace/history or synchronization identities.
+- Only copy explicitly reviewed setup files. Never snapshot a whole live vault
+  or `.obsidian` directory. Preserve upstream font/CSL licenses and attribution;
+  third-party plugin/theme binaries and the proprietary app are not vendored.
+- Live files are copies, not symlinks. Do not silently deploy changes or overwrite
+  current vaults. Back up affected settings and preserve current user edits.
+- Bootstrap is absent/empty-only, never migration/merge/repair. Prefer migrating
+  the complete existing vault with its established synchronization mechanism.
+- Maintain exact preset hashes in snapshot.json after reviewing changed bytes;
+  hashes do not authorize publishing a file. Keep starter community plugins off,
+  core Sync disabled, and bibliography empty.
+- Keep behavior, README, relevant docs and dependency metadata consistent. Every
+  docs/*.md file must appear in the index below. Machine-local records stay out.
+- Test synthetic fixtures/disposable vaults, never rewrite research to pass old
+  counts. Distinguish isolated browser/renderer tests from actual app GUI checks.
+- Do not force an app reload, activate the Obsidian runtime CLI, change sync,
+  install dependencies, or move focus merely to test a layout change.
+- Import boundaries and plan approvals are human decisions. No force/refresh mode,
+  semantic-equivalence inference, global notation overrides or old-note restore.
+
+## Documentation index
+
+- [docs/obsidian.md](docs/obsidian.md): system layers, daily workflow, math/font,
+  citations, appearance, trust, verification and troubleshooting.
+- [docs/latex-to-obsidian.md](docs/latex-to-obsidian.md): converter deployment,
+  approved-plan workflow, bounded features, rendering and preservation safeguards.
+- [docs/obsidian-sync.md](docs/obsidian-sync.md): generic existing-vault migration,
+  synchronization boundaries and machine-specific checks, without hub identities.
+
+See [NOTICE.md](NOTICE.md) for extraction provenance and third-party licenses.

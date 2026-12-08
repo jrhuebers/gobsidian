@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "observed_date": "2026-12-05",
+  "obsidian": "1.14.5",
+  "bundled_mathjax": "4.1.3",
+  "theme": {
+    "name": "Minimal",
+    "version": "8.0.0",
+    "repository": "kepano/obsidian-minimal",
+    "sha256": {
+      "manifest.json": "4eb46ce9c109e86b663b780f7cc8e3a6cad5e3a692b655f5689810b95a509cf4",
+      "theme.css": "3979123591c1f4bf81fc6e6de844dd0fbe50e107952b7948a0b5b95b041c5b58"
+    }
+  },
+  "community_plugins": {
+    "loupe": {
+      "name": "Loupe",
+      "version": "1.1.5",
+      "minimum_obsidian": "1.4.0",
+      "desktop_only": true,
+      "upstream_author_url": "https://github.com/casperkwok",
+      "sha256": {
+        "manifest.json": "243605c56034ebaddd1f4df6297b02c5dfec0fd82bb57b9686dfe07d02f2ff90",
+        "main.js": "30945f24808deec523cc29cd475d6c3d38f71a318552cd248427a0a601a13547",
+        "styles.css": "1b416bfa83d1f0d210e9a54796b3e205bf04cc9cf96b9027915c3bd67b5e7c99"
+      },
+      "repository": "casperkwok/obsidian-loupe",
+      "releases": "https://github.com/casperkwok/obsidian-loupe/releases",
+      "installation": "Use reviewed release assets; this plugin may require manual installation rather than the community catalog."
+    },
+    "heading-decorator": {
+      "name": "Heading Decorator",
+      "version": "3.1.2",
+      "minimum_obsidian": "1.13.0",
+      "desktop_only": false,
+      "upstream_author_url": "https://github.com/dragonish",
+      "sha256": {
+        "manifest.json": "687be5ea03b5e49489ca29dac09807636e2aefba96f431389a5af72feeb68fd0",
+        "main.js": "ead650e55c66f4bdc448cef1fb4dadc4d3a2cdc2e641fbf1b2c6a94dff94daf4",
+        "styles.css": "28f80738a67458e17b700e060e96d6d4efb5733ffb7b865a63f2adf8647fef8c"
+      },
+      "repository": "dragonish/obsidian-heading-decorator",
+      "releases": "https://github.com/dragonish/obsidian-heading-decorator/releases",
+      "installation": "Install through the community catalog or reviewed release assets. Match observed versions/hashes for exact reconstruction; review upgrades explicitly."
+    },
+    "obsidian-latex": {
+      "name": "Extended MathJax",
+      "version": "0.5.0",
+      "minimum_obsidian": "0.12.16",
+      "desktop_only": false,
+      "upstream_author_url": "https://github.com/wei2912/obsidian-latex",
+      "sha256": {
+        "manifest.json": "0ed95481818932a16f8bb70c6d6bc22e2e99bdbc2af36df5b0478c53a59b22e1",
+        "main.js": "cce32083a89902a362f3444e5235858767de805b5af99d1f80a6937c9caf272e"
+      },
+      "repository": "wei2912/obsidian-latex",
+      "releases": "https://github.com/wei2912/obsidian-latex/releases",
+      "installation": "Install through the community catalog or reviewed release assets. Match observed versions/hashes for exact reconstruction; review upgrades explicitly."
+    },
+    "better-pandoc-reference-list": {
+      "name": "Better Pandoc Reference List",
+      "version": "3.1.4",
+      "minimum_obsidian": "1.8.7",
+      "desktop_only": true,
+      "upstream_author_url": "https://github.com/JuanTejedor",
+      "sha256": {
+        "manifest.json": "97797af8c2dfbe270f7f89366d6f27352659f340915cade0619d329cbf63cef3",
+        "main.js": "bebbbfe8abbeb9408e0c768f7ede5fc812d388fd4736c18ff86d418bcd33bc09",
+        "styles.css": "91485a98429c70266ecaf28ea6be86e95ea927be2d3d1ef4ccd9c5a9ecb5220f"
+      },
+      "repository": "JuanTejedor/better-pandoc-reference-list",
+      "releases": "https://github.com/JuanTejedor/better-pandoc-reference-list/releases",
+      "installation": "Install through the community catalog or reviewed release assets. Match observed versions/hashes for exact reconstruction; review upgrades explicitly."
+    }
+  },
+  "desired_enabled_order": [
+    "loupe",
+    "heading-decorator",
+    "local-fira-math",
+    "obsidian-latex",
+    "better-pandoc-reference-list",
+    "local-math-paragraph-spacing",
+    "local-math-delimiters"
+  ],
+  "bundled_local_plugins": {
+    "local-fira-math": {
+      "id": "local-fira-math",
+      "name": "Local Fira Math",
+      "version": "1.0.0",
+      "minAppVersion": "1.14.0",
+      "description": "Render maths with the proper Fira Math font and matching MathJax metrics, entirely offline.",
+      "author": "Local workstation configuration",
+      "isDesktopOnly": false
+    },
+    "local-math-paragraph-spacing": {
+      "id": "local-math-paragraph-spacing",
+      "name": "Source-aware Math Spacing",
+      "version": "0.1.2",
+      "minAppVersion": "1.8.7",
+      "description": "Preserve source paragraph breaks independently above and below display equations.",
+      "author": "Local vault customization",
+      "isDesktopOnly": false
+    },
+    "local-math-delimiters": {
+      "id": "local-math-delimiters",
+      "name": "Local math delimiters",
+      "version": "0.1.0",
+      "minAppVersion": "1.5.0",
+      "description": "Convert parenthesized/bracketed LaTeX math delimiters to dollars in the active editor with Cmd/Ctrl+S.",
+      "author": "Local",
+      "isDesktopOnly": false
+    }
+  },
+  "font": {
+    "package": "@mathjax/mathjax-fira-font",
+    "version": "4.1.3",
+    "source": "https://registry.npmjs.org/@mathjax/mathjax-fira-font/-/mathjax-fira-font-4.1.3.tgz",
+    "runtime_network": false,
+    "licenses": [
+      "SIL OFL 1.1",
+      "Apache-2.0"
+    ]
+  },
+  "citation_style": {
+    "url": "https://raw.githubusercontent.com/jrhuebers/gobsidian/main/preset/_bibliography/compact-alphabetic.csl",
+    "style": "Compact alphabetic labels (IEEE bibliography)",
+    "file": "_bibliography/compact-alphabetic.csl",
+    "sha256": "78744e56f00a41e94b0ec03ac994fa0573beb8451560cc2fb561304bdd4d6b0e",
+    "template": "https://www.zotero.org/styles/ieee",
+    "template_sha256": "b4c7619fc16c45a31e4cc3271eab94ffe83192d3b4c7fc729470a3b459448de3",
+    "license": "CC-BY-SA-3.0",
+    "note": "Custom label style derived from IEEE; original credits/rights retained. Citeproc generates author/year trigraph labels with disambiguating suffixes. Bundled for explicit local/Pandoc use; plugin uses the URL/cache and may still need network for style/locale resolution."
+  },
+  "starter_deviations": [
+    "Community plugins initially disabled; review/install/enable explicitly in the desired order.",
+    "Obsidian Sync core feature disabled in starter to avoid configuring a second sync service. Live core availability flag was true, not proof of an active Sync account.",
+    "Pandoc path replaced by portable command; bootstrap can set an absolute local path.",
+    "Research notes, bibliography entries, workspace, graph state, third-party binaries/theme, retired snippets and machine-local audit plans excluded.",
+    "One trailing empty line removed from file-border.css for Git whitespace hygiene; CSS behavior unchanged."
+  ],
+  "tested_runtime": {
+    "pandoc": "pandoc 3.12",
+    "node": "v22.23.4",
+    "python_minimum": "3.9",
+    "portable_converter": "0.1.5"
+  }
+}

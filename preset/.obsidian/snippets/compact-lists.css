@@ -1,0 +1,43 @@
+/* Compact list interiors without removing Markdown separators.
+   Prose BEFORE a list uses the compact gap (6px here); AFTER remains 1rem.
+   Keep one source blank line after a list to end its final item. */
+.markdown-rendered :is(ul, ol) {
+  margin-block: var(--compact-block-gap, 4px);
+}
+.markdown-rendered :is(ul, ol) :is(ul, ol) {
+  margin-block: 0;
+}
+
+/* Direct siblings: embeds/callouts and non-sectioned Markdown rendering. */
+.markdown-rendered p:has(+ :is(ul, ol)) {
+  margin-block-end: var(--compact-block-gap, 4px);
+}
+
+.markdown-rendered :is(ul, ol) + p {
+  margin-block-start: 1rem;
+}
+
+/* Obsidian Reading view wraps successive blocks in .el-* containers. */
+.markdown-preview-view .el-p:has(+ :is(.el-ul, .el-ol)) > p {
+  margin-block-end: var(--compact-block-gap, 4px);
+}
+.markdown-preview-view :is(.el-ul, .el-ol) + .el-p > p {
+  margin-block-start: 1rem;
+}
+
+/* A heading starts a new topic, including run-in H4–H6. Put the minimum
+   break on the list, so a floated heading and its prose move down together.
+   Leave the special H1 section geometry alone. */
+.markdown-rendered :is(ul, ol):has(+ :is(h2, h3, h4, h5, h6)),
+.markdown-preview-view :is(.el-ul, .el-ol):has(+ :is(.el-h2, .el-h3, .el-h4, .el-h5, .el-h6)) > :is(ul, ol) {
+  margin-block-end: 2rem;
+}
+
+/* Count a list-to-paragraph/heading separator once, not again as a terminal
+   display's source-paragraph margin. Cover tight and loose list displays. */
+.markdown-rendered :is(ul, ol):has(+ :is(p, h2, h3, h4, h5, h6)) > li:last-child > .math-block[data-math-gap-after="paragraph"]:last-child,
+.markdown-rendered :is(ul, ol):has(+ :is(p, h2, h3, h4, h5, h6)) > li:last-child > p[data-math-edge-end]:last-child > .math-block[data-math-gap-after="paragraph"]:last-child,
+.markdown-preview-view :is(.el-ul, .el-ol):has(+ :is(.el-p, .el-h2, .el-h3, .el-h4, .el-h5, .el-h6)) > :is(ul, ol) > li:last-child > .math-block[data-math-gap-after="paragraph"]:last-child,
+.markdown-preview-view :is(.el-ul, .el-ol):has(+ :is(.el-p, .el-h2, .el-h3, .el-h4, .el-h5, .el-h6)) > :is(ul, ol) > li:last-child > p[data-math-edge-end]:last-child > .math-block[data-math-gap-after="paragraph"]:last-child {
+  --display-math-gap-after: 0px;
+}

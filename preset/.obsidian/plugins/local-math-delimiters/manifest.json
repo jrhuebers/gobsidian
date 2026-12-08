@@ -1,0 +1,9 @@
+{
+  "id": "local-math-delimiters",
+  "name": "Local math delimiters",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Convert parenthesized/bracketed LaTeX math delimiters to dollars in the active editor with Cmd/Ctrl+S.",
+  "author": "Local",
+  "isDesktopOnly": false
+}

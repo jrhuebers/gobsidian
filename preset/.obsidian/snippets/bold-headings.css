@@ -1,0 +1,10 @@
+/* Notes vault: all six heading levels are bold in Reading view and editor. */
+body.theme-light,
+body.theme-dark {
+  --h1-weight: 700;
+  --h2-weight: 700;
+  --h3-weight: 700;
+  --h4-weight: 700;
+  --h5-weight: 700;
+  --h6-weight: 700;
+}

@@ -1,0 +1,4 @@
+/* Editing / Live Preview */
+.markdown-source-view.mod-cm6 .cm-sizer {
+    border-right: 1px solid var(--background-modifier-border);
+}

@@ -1,0 +1,101 @@
+/* Retired page-frame prototype: suppress any still-loaded overlay until reload. */
+.local-section-pages-layer {
+  display: none !important;
+}
+.markdown-preview-view h1.local-section-page-heading {
+  border-block-start-color: var(--text-muted) !important;
+}
+
+/* Every real H1 owns its rule: no dependency on off-screen H1 siblings.
+   Split the existing top gap around an in-box border, keeping the same total
+   space before the text. Unlike a negative-position pseudo-element, the rule
+   cannot be clipped away by a rendered section's own bounds. */
+.markdown-preview-view h1 {
+  --h1-section-gap: calc(4.5 * var(--p-spacing));
+  margin-block-start: calc(var(--h1-section-gap) / 2);
+  border-block-start: 2px solid var(--text-muted);
+  padding-block-start: calc(var(--h1-section-gap) / 2 - 2px);
+}
+/* Another 50% increase: 7.5 -> 11.25 body-text em, independently of font size. */
+.markdown-preview-view :is(p, pre, table, ul, ol) + h1,
+.markdown-preview-view div:is(.el-blockquote, .el-p, .el-pre, .el-table, .el-ul, .el-ol) + div > h1 {
+  --h1-section-gap: calc(11.25 * var(--font-text-size, 1rem));
+  margin-block-start: calc(var(--h1-section-gap) / 2);
+}
+
+/* Minimal resets the first block's top margin after .mod-header. Own the
+   title-to-first-H1 gap as wrapper padding instead: it cannot collapse or be
+   zeroed by that reset. Match the editor's 180px gap, split at the 90px rule.
+   Notes beginning with prose retain their normal title-to-prose spacing. */
+.markdown-preview-view > .markdown-preview-section > .mod-header + .el-h1 {
+  padding-block-start: calc(5.625 * var(--font-text-size, 1rem));
+}
+.markdown-preview-view > .markdown-preview-section > .mod-header + .el-h1 > h1 {
+  --h1-section-gap: calc(11.25 * var(--font-text-size, 1rem));
+  margin-block-start: 0;
+}
+
+/* Full-pane rules using paint-only border outsets: no wider heading/content
+   boxes, horizontal scrolling, observers or renderer modifications. The pane's
+   native overflow clipping trims the stroke at its left/right edges. */
+.markdown-preview-view h1,
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1::before,
+.markdown-preview-view > .markdown-preview-section::after,
+.markdown-source-view.mod-cm6 .cm-content::after {
+  border-image-source: linear-gradient(var(--text-muted), var(--text-muted));
+  border-image-slice: 1;
+  border-image-width: 2px 0 0;
+  border-image-outset: 0 100vw;
+}
+
+/* The native filename title is not a section, even if it contains rich HTML. */
+.markdown-preview-view .inline-title h1 {
+  margin-block-start: 0;
+  padding-block-start: 0;
+  border-block-start: 0;
+  border-image: none;
+}
+
+/* Keep editor separators IN FLOW. A floating stroke can land over prose when
+   CodeMirror replaces a heading's padding. This prefix owns the whole gap,
+   so the border must precede its heading even when lines are recycled.
+   Do not use p-spacing here: Source mode deliberately sets it to zero. */
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1 {
+  --editor-h1-section-gap: calc(11.25 * var(--font-text-size, 1rem));
+  padding-block-start: 0 !important;
+  position: relative;
+}
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1::before {
+  content: "";
+  display: block;
+  position: static;
+  box-sizing: border-box;
+  height: calc(var(--editor-h1-section-gap) / 2 + 2px);
+  margin-block-end: calc(var(--editor-h1-section-gap) / 2 - 2px);
+  border-block-end: 2px solid var(--text-muted);
+  border-image-width: 0 0 2px;
+  pointer-events: none;
+}
+
+/* Closing rule at the true document end, after native virtualization pushers
+   or CodeMirror gaps—not after the last currently rendered paragraph/line. */
+.markdown-preview-view > .markdown-preview-section::after,
+.markdown-source-view.mod-cm6 .cm-content::after {
+  content: "";
+  display: block;
+  height: 0;
+  margin-block-start: calc(5.625 * var(--font-text-size, 1rem));
+  margin-block-end: calc(1.75 * var(--font-text-size, 1rem));
+  border-block-start: 2px solid var(--text-muted);
+  pointer-events: none;
+}
+
+/* Native filename title, separate from the note's real H1 section headings. */
+body.theme-light,
+body.theme-dark {
+  --inline-title-size: 1.5em;
+  --inline-title-variant: small-caps;
+}
+.inline-title:not([data-level]) {
+  text-decoration: none;
+}

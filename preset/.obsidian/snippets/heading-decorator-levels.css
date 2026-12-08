@@ -1,0 +1,10 @@
+/* Heading Decorator: number H1-H3; leave H4-H6 unnumbered and bold.
+   The original title headings were removed and remaining levels promoted.
+   Target only plugin labels, never the heading text or native folding controls. */
+:is(.custom-heading-decorator, .heading-decorator-gutter-marker):is(
+  [data-decorator-level="4"],
+  [data-decorator-level="5"],
+  [data-decorator-level="6"]
+) {
+  display: none !important;
+}

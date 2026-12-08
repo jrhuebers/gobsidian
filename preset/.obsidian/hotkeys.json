@@ -1,0 +1,11 @@
+{
+  "editor:save-file": [],
+  "local-math-delimiters:convert-to-dollars": [
+    {
+      "modifiers": [
+        "Mod"
+      ],
+      "key": "S"
+    }
+  ]
+}

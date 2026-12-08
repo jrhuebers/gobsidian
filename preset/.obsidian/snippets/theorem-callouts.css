@@ -1,0 +1,52 @@
+/* Native research callouts: match the notes vault's muted green identity. */
+/* Let the body grow naturally, not act as a nested scroll container.
+   flow-root retains margin containment without overflow:auto. */
+.callout > .callout-content {
+  display: flow-root;
+  overflow: visible;
+}
+/* Keep ordinary paragraph rhythm inside callouts, not at the body edges.
+   The box's existing padding supplies the bottom inset. */
+.callout > .callout-content > :first-child {
+  margin-block-start: 8px;
+}
+.callout > .callout-content > :last-child {
+  margin-block-end: 0;
+}
+.callout:is(
+  [data-callout="theorem"], [data-callout="lemma"], [data-callout="proposition"],
+  [data-callout="corollary"], [data-callout="claim"], [data-callout="conjecture"],
+  [data-callout="definition"], [data-callout="remark"], [data-callout="example"],
+  [data-callout="assumption"], [data-callout="axiom"], [data-callout="observation"],
+  [data-callout="notation"], [data-callout="fact"], [data-callout="result"],
+  [data-callout="property"], [data-callout="exercise"], [data-callout="problem"]
+) {
+  --callout-color: 53, 128, 78;
+  --callout-icon: lucide-sigma;
+  --callout-border-width: 1px;
+}
+.theme-dark .callout:is(
+  [data-callout="theorem"], [data-callout="lemma"], [data-callout="proposition"],
+  [data-callout="corollary"], [data-callout="claim"], [data-callout="conjecture"],
+  [data-callout="definition"], [data-callout="remark"], [data-callout="example"],
+  [data-callout="assumption"], [data-callout="axiom"], [data-callout="observation"],
+  [data-callout="notation"], [data-callout="fact"], [data-callout="result"],
+  [data-callout="property"], [data-callout="exercise"], [data-callout="problem"]
+) {
+  --callout-color: 123, 200, 149;
+}
+.callout:is([data-callout="lemma"], [data-callout="definition"]) { --callout-icon: lucide-book-open; }
+.callout[data-callout="proposition"] { --callout-icon: lucide-list-checks; }
+.callout[data-callout="remark"] { --callout-icon: lucide-message-square; }
+.callout:is([data-callout="proof"], [data-callout="solution"], [data-callout="demonstration"], [data-callout="proof-sketch"], [data-callout="proofsketch"]) {
+  --callout-color: 120, 130, 125;
+  --callout-icon: lucide-check;
+  --callout-border-width: 1px;
+  background-color: transparent;
+}
+.callout:is([data-callout="proof"], [data-callout="solution"], [data-callout="demonstration"], [data-callout="proof-sketch"], [data-callout="proofsketch"]) > .callout-content::after {
+  content: "∎";
+  display: block;
+  text-align: right;
+  color: var(--text-muted);
+}
