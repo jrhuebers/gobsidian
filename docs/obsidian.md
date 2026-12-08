@@ -285,7 +285,7 @@ All sixteen currently enabled snippets are mapped below. Source files live in
 | `heading-decorator-levels` | Hides only Heading Decorator's H4–H6 labels. |
 | `compact-lists` | Compact interiors and 6px prose lead-ins; 1rem list-to-prose gaps, including Reading-view wrappers; larger heading breaks preserved. |
 | `comfortable-spacing` | 1.5 line height, 1.5rem prose gaps, 6px compact gaps; body-sized left-aligned tables with 1rem prose gaps / 2rem heading margin in Reading; structural/math spacing and Source blank lines remain 2rem. |
-| `h1-sections-title` | Reading-only H1 section rules/gaps and closing rule; separate small-caps filename title. Source/Live Preview keep native editable line boxes, without generated page spacers. |
+| `h1-sections-title` | Reading H1 section rules/gaps and closing rule; separate small-caps filename title. Source/Live Preview get paint-only H1 rules with native editable line boxes, no generated page spacers or EOF block. |
 | `column-rails` | Paint-only continuous rails outside the readable column; hidden when too narrow. |
 
 H1 separators are Reading-view decoration, not extra note content or page boxes.
@@ -294,12 +294,15 @@ Reading view uses a **180px** pre-H1 gap at 16px body text, split around a full-
 paragraph-spacing-based fallback. Its closing rule sits **90px after the true
 document end**, not the last currently rendered section.
 
-Source/Live Preview intentionally do **not** reproduce those page gaps or closing
-rules: generated block pseudo-elements/margins on CodeMirror content can disagree
-with its line measurements, making real boundary lines unreachable by click or
-vertical cursor movement. Editing keeps native line boxes, normal heading fonts,
-Source blank-line spacing and paint-only column rails. Never fix editor geometry
-by inserting blank lines into research text or intercepting arrow keys.
+Source/Live Preview keep **thin H1 separator lines**, but intentionally do **not**
+reproduce the large page gaps or closing rule. Each editor stroke is an absolute,
+zero-height, pointer-transparent decoration; border-image outsets paint across
+the pane without increasing scrolling width. It adds no line margins/padding or
+in-flow content. Generated block spacers/margins on CodeMirror content can
+disagree with its line measurements, making boundary lines unreachable by click
+or vertical cursor movement. Editing keeps native line boxes, normal heading
+fonts, Source blank-line spacing and paint-only column rails. Never fix editor
+geometry by inserting blank lines into research text or intercepting arrow keys.
 Rails sit **90px outside either side of the text column**. These dimensions
 scale with body font size; they are not unconditional fixed pixels.
 H4–H6 run into following prose **only in Reading view**, not in Source/Live

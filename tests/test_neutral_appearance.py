@@ -85,8 +85,16 @@ class NeutralAppearanceTests(unittest.TestCase):
     def test_page_rules_do_not_insert_synthetic_editor_lines(self):
         css = (SNIPPETS / 'h1-sections-title.css').read_text()
         css = re.sub(r'/\*[\s\S]*?\*/', '', css)
-        for selector in ['.markdown-source-view', '.cm-line', '.cm-content']:
-            self.assertNotIn(selector, css)
+        selector = '.markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1::before'
+        block = re.search(re.escape(selector) + r'\s*\{([^}]+)\}', css)[1]
+        for declaration in ['position: absolute;', 'height: 0;', 'margin: 0;',
+                            'padding: 0;', 'pointer-events: none;']:
+            self.assertIn(declaration, block)
+        self.assertIn('border-image-outset: 0 100vw;', block)
+        self.assertNotIn('display: block;', block)
+        self.assertNotIn('.cm-content::after', css)
+        heading = re.search(r'\.markdown-source-view\.mod-cm6 \.cm-line\.HyperMD-header-1\s*\{([^}]+)\}', css)[1]
+        self.assertEqual(heading.strip(), 'position: relative;')
         self.assertIn('.markdown-preview-view h1', css)
         self.assertIn('.markdown-preview-view > .markdown-preview-section::after', css)
         self.assertIn('--inline-title-size: 1.5em;', css)

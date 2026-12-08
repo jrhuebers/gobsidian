@@ -54,10 +54,28 @@
   border-image: none;
 }
 
-/* Page-like separators are Reading-only. Generated block spacers/margins on
-   .cm-line or .cm-content can disagree with CodeMirror's measured line geometry,
-   making real lines near boundaries unreachable by click or vertical movement.
-   Editing mode keeps native editable line boxes; no synthetic heading/EOF pages. */
+/* Editing keeps native line geometry: no in-flow generated blocks, margins,
+   heading spacers or synthetic EOF page. The section stroke is absolute and
+   paint-only; border outsets reach the pane without increasing scroll width.
+   Pointer events pass through to the actual editable line. */
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1 {
+  position: relative;
+}
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  border-block-start: 2px solid var(--text-muted);
+  border-image-source: linear-gradient(var(--text-muted), var(--text-muted));
+  border-image-slice: 1;
+  border-image-width: 2px 0 0;
+  border-image-outset: 0 100vw;
+  pointer-events: none;
+}
 
 /* Reading-only closing rule at the true document end, after native pushers,
    not after the last currently rendered paragraph. */
