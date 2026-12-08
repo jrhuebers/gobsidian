@@ -61,6 +61,15 @@ class NeutralAppearanceTests(unittest.TestCase):
         self.assertNotIn('margin-block-end:', block)
         self.assertIn('p:not([data-math-edge-start])', css)
 
+    def test_page_rules_do_not_insert_synthetic_editor_lines(self):
+        css = (SNIPPETS / 'h1-sections-title.css').read_text()
+        css = re.sub(r'/\*[\s\S]*?\*/', '', css)
+        for selector in ['.markdown-source-view', '.cm-line', '.cm-content']:
+            self.assertNotIn(selector, css)
+        self.assertIn('.markdown-preview-view h1', css)
+        self.assertIn('.markdown-preview-view > .markdown-preview-section::after', css)
+        self.assertIn('--inline-title-size: 1.5em;', css)
+
     def test_ribbon_corner_matches_primary_without_changing_drag_geometry(self):
         css = (SNIPPETS / 'green-notes.css').read_text()
         block = re.search(r'body \.workspace-ribbon\.mod-primary::before,\s*'
