@@ -1,19 +1,41 @@
-/* Notes-vault identity: muted green accents and green-tinted Minimal chrome.
-   Keep Minimal's typography, spacing, and light-mode white note background. */
+/* Neutral notes/chrome. Legacy filename retained so enabled vaults hot-update
+   without changing their snippet list. Typography/spacing are untouched. */
 body.theme-light {
-  --base-h: 140;
-  --base-s: 18%;
+  --base-h: 0;
+  --base-s: 0%;
   --base-l: 96%;
-  --accent-h: 140;
-  --accent-s: 42%;
+  --accent-h: 0;
+  --accent-s: 0%;
   --accent-l: 36%;
 }
 
 body.theme-dark {
-  --base-h: 140;
-  --base-s: 12%;
+  --base-h: 0;
+  --base-s: 0%;
   --base-l: 14%;
-  --accent-h: 140;
-  --accent-s: 40%;
+  --accent-h: 0;
+  --accent-s: 0%;
   --accent-l: 64%;
+}
+
+/* Darker muted UI labels/icons on light backgrounds, not note paragraphs.
+   Rebind Minimal/native aliases locally: inherited custom-property values
+   otherwise retain their body's already-resolved colors. Dark-mode text is
+   deliberately not darkened against a dark background. */
+body.theme-light :is(
+  .workspace-ribbon, .workspace-tab-header-container,
+  .workspace-sidedock-vault-profile,
+  .workspace-split.mod-left-split, .workspace-split.mod-right-split,
+  .status-bar, .titlebar, .modal, .menu, .prompt
+) {
+  --tx2: #595959;
+  --tx3: #737373;
+  --text-muted: var(--tx2);
+  --text-faint: var(--tx3);
+  --nav-item-color: var(--tx2);
+  --icon-color: var(--tx2);
+  --tab-text-color: var(--tx2);
+  --tab-text-color-focused: var(--tx2);
+  --minimal-tab-text-color: var(--tx2);
+  --frame-icon-color: var(--tx2);
 }

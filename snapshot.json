@@ -124,7 +124,7 @@
     ".obsidian/snippets/compact-display-math.css": "00a2bdc4568d8643e237b4a11e3a0b064178e673fdfc079cbcc4dfa4c5d8e12e",
     ".obsidian/snippets/compact-lists.css": "3346eac02004f88bb6ef1b42e7641d8512017ee1a7b83bd71e84399a3cc1057f",
     ".obsidian/snippets/file-border.css": "d793615e9774ae6e027914042a58b57f8d2562bd71ed7a46b5addef1d208f6b2",
-    ".obsidian/snippets/green-notes.css": "59593585e901eeadfecde535d6176c660b0652810c3406f680451160db810947",
+    ".obsidian/snippets/green-notes.css": "606bca9361d81c652e8d95922d1b6ca8f973eb772401587bab397b973579d0eb",
     ".obsidian/snippets/h1-sections-title.css": "ce435cbabaf127254678296b15218c9efda081a8576dfc92add408c51b20dd65",
     ".obsidian/snippets/heading-decorator-levels.css": "814b623f2aa90ac9bfde7517299b20ab1a89179f27d43c662287b76a054caf14",
     ".obsidian/snippets/heading-spacing-reading.css": "7a70dd5baccccadfc118d5757dea9da6fe81feed54eca1c7dfa7502c0a1145d0",
@@ -133,7 +133,7 @@
     ".obsidian/snippets/no-cursor-blink.css": "49db3fc03c20bafae5ccde374c6d87a4ea15710eceaebfda3ef32c6aa2643284",
     ".obsidian/snippets/no-tooltip-animation.css": "e818923580f6f0d01751867307dfd23ab12edb73527f62142cdbc7673e0f8270",
     ".obsidian/snippets/readable-width.css": "2f2812b2c4cd20f130aa10bd1938633d537fbbf939005b99b5b0970a19756efe",
-    ".obsidian/snippets/theorem-callouts.css": "2ede9bd41886d45105c758d5cb4cbc58272d580272a57effa5f495693398c8a4",
+    ".obsidian/snippets/theorem-callouts.css": "c90849605311023af4fcc0d7f23cf8e3e5a070a378698b6ee0dcec07fbbf6ee1",
     "_bibliography/refs.bib": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "_math/preamble.sty": "0e30fa2619de3d38394ddb6a4025e3c9f4bf410933ab5a6f40993fa14c53f5d8",
     "_bibliography/compact-alphabetic.csl": "78744e56f00a41e94b0ec03ac994fa0573beb8451560cc2fb561304bdd4d6b0e"
