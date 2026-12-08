@@ -289,10 +289,22 @@ All sixteen currently enabled snippets are mapped below. Source files live in
 | `column-rails` | Paint-only continuous rails outside the readable column; hidden when too narrow. |
 
 H1 separators are Reading-view decoration, not extra note content or page boxes.
-Reading view uses a **180px** pre-H1 gap at 16px body text, split around a full-pane
-2px rule, for the initial H1 and H1 after ordinary content; other H1 cases use a
-paragraph-spacing-based fallback. Its closing rule sits **90px after the true
-document end**, not the last currently rendered section.
+Reading view uses a uniform **180px** pre-H1 gap at 16px body text, split around a
+full-pane 2px rule. Every native H1 wrapper owns the outer 90px as intrinsic
+padding; its heading owns the inner border/padding half with zero top margin.
+This geometry does not change when an off-screen predecessor or native title is
+detached/remounted by progressive rendering. The earlier neighbour-dependent
+144px fallback and title-dependent wrapper layout are deliberately gone.
+Predecessor end margins, including a scrolling table's inner end margin, are
+not added on top of the heading-owned gap. The native renderer normally retains
+a trailing guard section while measuring those predecessor boundaries; unusual
+folded/hidden-section transitions need separate checks. Plain rendered HTML
+keeps the equivalent split heading gap. No virtualization override, forced
+preview rebuild or scroll-position setter is introduced.
+
+The closing rule sits **90px after the true document end**, not the last currently
+rendered section. Editing rules and H4–H6 run-in behavior are unchanged by this
+Reading-divider stabilization.
 
 Editing preserves the **180px H1 inset**, with its rule halfway through at 90px,
 and the **90px closing gap**. H1 uses real line padding; the final gap is reserved

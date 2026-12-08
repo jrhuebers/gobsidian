@@ -82,6 +82,19 @@ class NeutralAppearanceTests(unittest.TestCase):
         self.assertIn('.callout-content > .math-block:last-child', css)
         self.assertIn('--display-math-gap-after: var(--p-spacing, 1em);', css)
 
+    def test_reading_divider_geometry_does_not_depend_on_mounted_predecessor(self):
+        css = (SNIPPETS / 'h1-sections-title.css').read_text()
+        css = re.sub(r'/\*[\s\S]*?\*/', '', css)
+        self.assertNotIn('--h1-section-gap: calc(4.5 * var(--p-spacing))', css)
+        self.assertNotIn('.mod-header + .el-h1', css)
+        wrapper = re.search(r'\.markdown-preview-view > \.markdown-preview-section > '
+                            r'\.el-h1\s*\{([^}]+)\}', css)[1]
+        self.assertIn('padding-block-start: calc(5.625 * var(--font-text-size, 1rem));', wrapper)
+        heading = re.search(r'\.markdown-preview-view > \.markdown-preview-section > '
+                            r'\.el-h1 > h1\s*\{([^}]+)\}', css)[1]
+        self.assertIn('margin-block-start: 0;', heading)
+        self.assertIn('--h1-section-gap: calc(11.25 * var(--font-text-size, 1rem));', css)
+
     def test_page_rules_do_not_insert_synthetic_editor_lines(self):
         css = (SNIPPETS / 'h1-sections-title.css').read_text()
         css = re.sub(r'/\*[\s\S]*?\*/', '', css)

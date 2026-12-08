@@ -6,33 +6,31 @@
   border-block-start-color: var(--text-muted) !important;
 }
 
-/* Every real H1 owns its rule: no dependency on off-screen H1 siblings.
-   Split the existing top gap around an in-box border, keeping the same total
-   space before the text. Unlike a negative-position pseudo-element, the rule
-   cannot be clipped away by a rendered section's own bounds. */
+/* Every H1 owns the same 180px gap. Native Reading sections are virtualized:
+   never choose heading geometry from whichever predecessor is mounted. */
 .markdown-preview-view h1 {
-  --h1-section-gap: calc(4.5 * var(--p-spacing));
+  --h1-section-gap: calc(11.25 * var(--font-text-size, 1rem));
   margin-block-start: calc(var(--h1-section-gap) / 2);
   border-block-start: 2px solid var(--text-muted);
   padding-block-start: calc(var(--h1-section-gap) / 2 - 2px);
 }
-/* Another 50% increase: 7.5 -> 11.25 body-text em, independently of font size. */
-.markdown-preview-view :is(p, pre, table, ul, ol) + h1,
-.markdown-preview-view div:is(.el-blockquote, .el-p, .el-pre, .el-table, .el-ul, .el-ol) + div > h1 {
-  --h1-section-gap: calc(11.25 * var(--font-text-size, 1rem));
-  margin-block-start: calc(var(--h1-section-gap) / 2);
-}
-
-/* Minimal resets the first block's top margin after .mod-header. Own the
-   title-to-first-H1 gap as wrapper padding instead: it cannot collapse or be
-   zeroed by that reset. Keep the Reading-view 180px gap, split at the 90px rule.
-   Notes beginning with prose retain their normal title-to-prose spacing. */
-.markdown-preview-view > .markdown-preview-section > .mod-header + .el-h1 {
+/* Each native H1 wrapper owns the outer half as intrinsic padding, including
+   the first heading. Its measured height is identical with a prose predecessor,
+   the native title, or only the leading virtualization pusher mounted. The inner
+   half remains the same in-box border/padding; no absolute Reading rule. */
+.markdown-preview-view > .markdown-preview-section > .el-h1 {
   padding-block-start: calc(5.625 * var(--font-text-size, 1rem));
 }
-.markdown-preview-view > .markdown-preview-section > .mod-header + .el-h1 > h1 {
-  --h1-section-gap: calc(11.25 * var(--font-text-size, 1rem));
+.markdown-preview-view > .markdown-preview-section > .el-h1 > h1 {
   margin-block-start: 0;
+}
+
+/* The heading now owns the full boundary gap. Do not add a predecessor's end
+   margin on top. The native renderer normally keeps a trailing guard, so this
+   following-neighbour rule is present while the predecessor is measured. */
+.markdown-preview-view > .markdown-preview-section > div:not(.mod-header):has(+ .el-h1) > :last-child,
+.markdown-preview-view > .markdown-preview-section > .el-table:has(+ .el-h1) table {
+  margin-block-end: 0;
 }
 
 /* Full-pane rules using paint-only border outsets: no wider heading/content
