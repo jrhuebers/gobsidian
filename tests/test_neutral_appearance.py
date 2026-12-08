@@ -61,6 +61,17 @@ class NeutralAppearanceTests(unittest.TestCase):
         self.assertNotIn('margin-block-end:', block)
         self.assertIn('p:not([data-math-edge-start])', css)
 
+    def test_reading_links_have_paint_only_non_color_affordance(self):
+        css = (SNIPPETS / 'green-notes.css').read_text()
+        block = re.search(r'\.markdown-preview-view a\.internal-link,\s*'
+                          r'\.markdown-preview-view a\.external-link\s*\{([^}]+)\}', css)[1]
+        self.assertIn('text-decoration-line: underline;', block)
+        self.assertIn('text-decoration-thickness: 1px;', block)
+        self.assertIn('text-underline-offset: 0.16em;', block)
+        self.assertIn('currentColor 65%', block)
+        self.assertNotRegex(block, r'(?:font-size|line-height|border|margin|padding)\s*:')
+        self.assertIn('a.internal-link:is(:hover, :focus-visible)', css)
+
     def test_page_rules_do_not_insert_synthetic_editor_lines(self):
         css = (SNIPPETS / 'h1-sections-title.css').read_text()
         css = re.sub(r'/\*[\s\S]*?\*/', '', css)
