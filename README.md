@@ -19,11 +19,11 @@ This is the canonical source; dotfiles now contains migration pointers only.
 
 | Path | Purpose |
 | --- | --- |
-| `preset/` | Reviewed settings, all 16 enabled CSS snippets, three custom plugins with offline Fira assets/licenses, shared notation, empty bibliography. |
+| `preset/` | Reviewed settings, all 16 enabled CSS snippets, four custom plugins with offline Fira assets/licenses, shared notation, empty bibliography. |
 | `dependencies.json` | Observed app/MathJax/theme/plugin versions, desired activation order, upstream repositories, installed-file SHA-256s and deliberate starter differences. Third-party plugin/theme binaries are **not** vendored. |
 | `snapshot.json` | SHA-256 for every preset file. A consistency check, not a signed upstream authenticity guarantee. |
 | `bootstrap.py` | Standard-library Python tool: verifies the preset, then copies into an absent or **completely empty** destination. No merge, overwrite, download, activation or reload. |
-| `tests/` | Disposable starter/no-clobber tests and synthetic plugin refresh lifecycle/cache tests, never real-vault tests. |
+| `tests/` | Disposable starter/no-clobber tests and synthetic plugin refresh/source-editor lifecycle tests, never real-vault tests. |
 | `latex-to-obsidian/` | Portable converter 0.1.6, including its bounded plan format, renderer and synthetic tests; no machine-local plans or research corpus. |
 | `skills/latex-to-obsidian/SKILL.md` | Optional assistant workflow for faithful, human-planned conversion. |
 
@@ -74,8 +74,11 @@ Before expecting the complete appearance:
 3. Compare the release files with the observed SHA-256s where exact reconstruction
    matters. A mismatch requires version/content review, not relabeling as verified.
 4. Trust and enable community plugins yourself in the desired order in the lock.
-   All seven IDs are recorded, but the starter's activation list is deliberately
-   `[]`. The three custom plugin directories are already installed locally.
+   All eight IDs are recorded, but the starter's activation list is deliberately
+   `[]`. The four custom plugin directories are already installed locally.
+   Enable **Local source editor before Loupe**: Loupe also claims `.tex` files.
+   For an existing installation, disable Loupe, enable Local source editor, then
+   re-enable Loupe; do this yourself, without replacing the current activation list.
 5. Check Extended MathJax → `_math/preamble.sty`, and Better Pandoc Reference List
    → the actual Pandoc path and `_bibliography/refs.bib`, compact alphabetic CSL,
    Zotero off.
@@ -98,6 +101,13 @@ points to that style in gobsidian and may still need network/cache for style and
 locale resolution. Font loading is offline; fully offline citation rendering is
 not claimed.
 
+**Local source editor** makes vault `.cls`, `.sty`, `.tex` and `.bib` files
+visible and editable as literal plain text in their own pane. It uses native
+autosave, not Markdown rendering or delimiter conversion; opening a file does
+not reformat it. It neither compiles LaTeX nor reloads MathJax after preamble
+edits. See the [source-file guide](docs/obsidian.md#editing-latex-and-bibliography-source-files)
+for activation, registration conflicts and editing details.
+
 ## Verify without touching research
 
 ```sh
@@ -105,10 +115,12 @@ python3 bootstrap.py --check
 python3 -m unittest discover -s tests -v
 python3 -m unittest discover -s latex-to-obsidian/tests -v
 node tests/test_math_spacing_refresh.cjs
+node tests/test_source_editor.cjs
 ```
 
 The current portable snapshot passed 23 starter safety tests, four citation-style
-checks (two use Pandoc when available), eleven appearance guards, and 80 converter tests.
+checks (two use Pandoc when available), eleven appearance guards, eight source-editor
+contract checks (including 4,000 seeded Unicode/line-ending edits), and 80 converter tests.
 Rendering/GUI verification is a separate layer; use the system guide and converter
 renderer instructions. Fira needs Obsidian's MathJax **4.1 CHTML** engine and falls
 back with a notice on incompatibility. Desktop Pandoc plugins and the renderer

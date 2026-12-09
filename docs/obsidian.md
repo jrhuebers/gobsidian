@@ -37,6 +37,41 @@ new rendered line. Obsidian's usual autosave continues to save edits. The saved 
 preset is Letter/portrait, filename included, margin `0`, downscale 100%; that
 is distinct from a source LaTeX project's page size or Pandoc export.
 
+## Editing LaTeX and bibliography source files
+
+**Local source editor** (`local-source-editor`) registers `.cls`, `.sty`, `.tex`
+and `.bib` files in the vault, so they appear in the file browser and open in an
+editable plain-text pane. These are literal source files, not Markdown notes or
+rendered LaTeX documents. Only files **inside the vault** are covered; this does
+not import or expose external LaTeX projects.
+
+Enable it manually in Settings → Community plugins. **Load it before Loupe**,
+which also registers `.tex` for read-only preview. With Loupe already running,
+disable Loupe, enable Local source editor, then re-enable Loupe. The recorded
+desired order puts the source editor first; the starter still enables nothing.
+Existing registration owners are not forcibly replaced. If a conflict remains,
+use the file's **Edit source** context-menu item or **Edit active source file**
+command to deliberately open the editable pane instead of the default viewer.
+
+The editor uses a native textarea with ordinary selection, undo/redo and
+horizontal/vertical scrolling. It is monospace plain text, **not** a syntax
+highlighter or the Markdown CodeMirror editor. Opening/refreshing does not save
+or reformat a file; existing line endings, BOM and lack of a final newline are
+preserved. Changes retain untouched line endings and use the file's existing
+newline style for inserted text. No automatic delimiter conversion, citation
+rewriting or TeX execution occurs. Markdown's delimiter-conversion hotkey does
+not apply here; Cmd/Ctrl+S within this pane requests an ordinary save.
+
+Actual edits call Obsidian's public `TextFileView.requestSave()` (two-second
+debounce). Native `TextFileView` handles saving on file unload and external-file
+updates/merging; this is not a separate sync/conflict-locking implementation.
+The plugin makes no independent vault writes, network requests or shell calls.
+Disabling it removes its registrations through the native plugin lifecycle;
+source files remain ordinary files. It does not compile `.tex`, validate BibTeX,
+or reload Extended MathJax: preamble changes still need a user-controlled
+MathJax plugin/vault reload. Test coverage is synthetic lifecycle/round-trip
+verification, not a claim of working-app GUI verification.
+
 ## Native math, shared notation, and the Fira font
 
 Inline math is `$x^2 + y^2$`. A display equation uses dollars on separate lines:
@@ -338,6 +373,7 @@ Preview, and only for the supported adjacent paragraph structure.
 | `better-pandoc-reference-list` | 3.1.4 | Desktop citation UI using Pandoc and bibliography. |
 | `local-math-paragraph-spacing` | 0.1.3 | Source-aware math gaps; updates reused sections without a scroll-disrupting DOM rebuild. |
 | `local-math-delimiters` | 0.1.0 | Explicit whole-active-note delimiter conversion. |
+| `local-source-editor` | 0.1.0 | Literal in-pane editing and file-browser registration for `.cls`, `.sty`, `.tex`, `.bib`; load before Loupe. |
 
 Loupe registers extra extensions so files appear/open in its own view. The
 source previews HTML, CSV/TSV, JSON, spreadsheets, DOCX and code/config text.
@@ -346,8 +382,10 @@ app**; the manifest's broad Office description does not mean every format has
 an in-app renderer. HTML uses a sandboxed iframe with scripts allowed and can
 inline local assets: preview trusted HTML only, not arbitrary active content.
 
-The saved community list contains all seven IDs; that is not proof that each
-plugin loaded successfully. Third-party minimums also matter: Heading Decorator
+The established community list contains seven IDs; Local source editor is an
+additional, manually activated plugin. The desired activation order records all
+eight, with the source editor before Loupe. A saved ID is not proof that a plugin
+loaded successfully. Third-party minimums also matter: Heading Decorator
 requires Obsidian 1.13.0, Better Pandoc 1.8.7, and Minimal 1.9.0.
 After installation, review/trust plugins in Settings → Community plugins and
 enable deliberately. Reopen a note after presentation changes; reload/reopen
@@ -381,7 +419,7 @@ command and the exact starter deviations. The starter passed integrity checks
 and disposable installation/refusal tests;
 that is not actual app GUI verification. Inspect `--help` before use. It must never be
 used to merge into, overwrite or “repair” an existing real vault. The starter
-contains approved configuration, snippets, preamble and the three vetted local
+contains approved configuration, snippets, preamble and the four vetted local
 plugins (including Fira assets/licenses), not research notes or bibliography
 entries. A configuration snapshot is not an instruction to force-enable plugins.
 
@@ -415,6 +453,7 @@ not something Cmd+S runs, and not required for normal Obsidian editing.
 | Citekeys stay unresolved | Plugin activation, Pandoc executable, bibliography path/key, then CSL/network; diagnose separately. |
 | Layout/rails/headings differ | Minimal installed/selected, readable width on, enabled snippet list, pane width and view mode. |
 | Numbering is absent in Source | Expected Heading Decorator default; its H4–H6 labels are intentionally hidden everywhere by CSS. |
+| `.cls`/`.sty`/`.tex`/`.bib` missing or read-only | Enable Local source editor; for `.tex`, load it before Loupe (disable Loupe → enable source editor → re-enable Loupe), or use Edit source. Files must be inside the vault. |
 | A plugin cannot enable | Installed files, manifest minimum version, Restricted Mode/trust and console error; do not enable unrelated plugins. |
 
 For rollback, disable the one relevant snippet/plugin first and reopen the

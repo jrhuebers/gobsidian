@@ -1,0 +1,9 @@
+{
+  "id": "local-source-editor",
+  "name": "Local source editor",
+  "version": "0.1.0",
+  "minAppVersion": "1.8.7",
+  "description": "Edit cls, sty, tex and bib files as literal plain text in an Obsidian pane.",
+  "author": "gobsidian contributors",
+  "isDesktopOnly": false
+}
