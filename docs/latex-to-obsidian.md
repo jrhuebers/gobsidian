@@ -25,9 +25,10 @@ There is no force, refresh, cleanup or restore-old-counts mode.
 
 ## Run it without an installer
 
-The portable copy is **0.1.5**, derived from the original 0.1.3 converter.
+The portable copy is **0.1.6**, derived from the original 0.1.3 converter.
 It includes executable/archive/browser path overrides, filename-independent
-rendering, and bounded source-proven local math-alphabet/symbol expansions. Checking out gobsidian does **not** replace
+rendering, bounded source-proven local math-alphabet/symbol expansions, and
+reviewed fractional-image/literal-spacing adaptations. Checking out gobsidian does **not** replace
 an existing locally installed version or its launcher.
 
 Requirements:
@@ -98,6 +99,10 @@ See the package README for exact schemas. Current bounded features include:
 - Literal pinned companion Markdown; no automatic import of neighboring drafts.
 - Explicit local PNG/JPEG figures, source-hash pinned and byte-preserved. No
   asset discovery, download, SVG execution, raster conversion or overwrite.
+  Literal positive decimal fractions in (0,1] of `\textwidth` are accepted
+  and explicitly recorded before normalization to native full-column images;
+  the TeX print-width fraction is discarded. Arbitrary AST percentages,
+  height/angle and combined graphics options remain unsupported.
 - Hash-pinned `covered_units` for a unit manually reviewed as already represented
   in a current existing note. This is not semantic-equivalence inference; changes
   to the existing note require review, not restoration.
@@ -106,6 +111,9 @@ See the package README for exact schemas. Current bounded features include:
   commands or accents. A separate symbol alias permits only source-declared
   `\setminus` → `\smallsetminus`. Both require exact declaration proof and
   explicit occurrence counts; neither is a general replacement hook.
+- Counted `layout_omit` entries can explicitly omit one complete literal
+  `\vspace{positive dimension}` in `pt/mm/cm/em/ex`. No macros, nested TeX,
+  suffix/prose or automatic omission: unapproved prose `\vspace` still fails.
 - Optional native anchors for top-level labeled displays, with necessary block
   separation recorded. Ambiguous unsupported labels still fail.
 
@@ -157,7 +165,7 @@ against old fixture counts. Existing-note edits after that check require rerende
 python3 -m unittest discover -s ~/gobsidian/latex-to-obsidian/tests -v
 ```
 
-The current portable release passed **71 disposable/fault-injection tests**.
+The current portable release passed **80 disposable/fault-injection tests**.
 Machine-local corpus plans and live research harnesses are deliberately absent.
 New fixtures should use synthetic text and temporary vaults. No old count or
 snapshot is authorization to rewrite the current research vault.

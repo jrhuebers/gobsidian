@@ -137,7 +137,11 @@ def remove_layout(text):
     return text
 
 def numbering_directive(literal):
-    """Only one complete numbering command, never a prefix plus deleted prose."""
+    """One complete numbering directive or literal positive vspace, never prose."""
+    m=re.fullmatch(r'\\vspace\{([0-9]+(?:\.[0-9]+)?|\.[0-9]+)(pt|mm|cm|em|ex)\}',literal)
+    if m:
+        from decimal import Decimal
+        return Decimal(m.group(1))>0
     counters={'page','part','chapter','section','subsection','subsubsection','paragraph','equation','secnumdepth','tocdepth'}
     printed={'the'+h+n for h in ('','H')for n in counters}
     if literal==r'\def\labelenumi{\arabic{enumi}.}':return True

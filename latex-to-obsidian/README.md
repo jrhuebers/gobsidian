@@ -1,6 +1,6 @@
 # latex-to-obsidian — plan-driven research-note conversion
 
-Portable gobsidian snapshot **0.1.5**, derived from the workstation's 0.1.3 converter. No existing local installation is replaced by checking out this repository. This snapshot retains renderer path overrides and filename-independent conversion from 0.1.4, and adds bounded source-proven local mathcal and setminus expansions. See the gobsidian guide `docs/latex-to-obsidian.md` for deployment/platform setup.
+Portable gobsidian snapshot **0.1.6**, derived from the workstation's 0.1.3 converter. No existing local installation is replaced by checking out this repository. This snapshot retains renderer path overrides and filename-independent conversion from 0.1.4, retains bounded source-proven local mathcal and setminus expansions from 0.1.5, and adds reviewed fractional-image and literal-spacing adaptations. See the gobsidian guide `docs/latex-to-obsidian.md` for deployment/platform setup.
 
 A local, conservative CLI. **You and the assistant decide the note boundaries and filenames.** The program does not propose splits, approve plans, update existing notes, or execute TeX.
 
@@ -92,7 +92,7 @@ A reviewed local PNG/JPEG can be copied byte-for-byte with an explicit mapping:
 "assets": [{"source": "figures/roofline_model.png", "path": "machine learning/_attachments/roofline_model.png"}]
 ```
 
-Add the source image's SHA-256 to the approved `source_hashes`; ordinary TeX inspection does not infer/copy assets. Only literal, confined local raster paths are accepted, and the output extension must match detected PNG/JPEG magic bytes. There is no downloading, SVG/executable support, image conversion, inferred copying or overwrite mode. Symlink components are rejected. Assets are source-snapshotted, hash-checked, staged and installed exclusively; a partial failure only removes unchanged files created by that attempt, never a concurrent image. Only referenced assets may be copied. Bare `includegraphics` or its exact `width=\\textwidth` option is supported; other graphics/float/layout options require review. Full-column graphics become native note-relative Markdown images without Pandoc-only attributes or implicit figure captions. Image decoding and actual app GUI rendering remain separate from byte/format-header checks.
+Add the source image's SHA-256 to the approved `source_hashes`; ordinary TeX inspection does not infer/copy assets. Only literal, confined local raster paths are accepted, and the output extension must match detected PNG/JPEG magic bytes. There is no downloading, SVG/executable support, image conversion, inferred copying or overwrite mode. Symlink components are rejected. Assets are source-snapshotted, hash-checked, staged and installed exclusively; a partial failure only removes unchanged files created by that attempt, never a concurrent image. Only referenced assets may be copied. Bare `\includegraphics` or its exact `width=\textwidth` option is supported. Version 0.1.6 also accepts a literal positive decimal fraction in (0,1] of `\textwidth`, e.g. `\includegraphics[width=0.9\textwidth]{figures/a.png}`. Fraction spellings are `0.DIGITS`, `.DIGITS`, `1` or `1.0...`; zero, signs, arithmetic, macros, other lengths, height/angle and combined options are rejected. Validated fractional literals are normalized to `width=\textwidth` **before** Pandoc (arbitrary AST percentage attributes remain rejected), with a `fractional_image_to_full_column` adaptation recording the unit, original literal, source, fraction and loss: **the TeX print-width fraction is discarded**. Other graphics/float/layout options require review. Full-column graphics become native note-relative Markdown images without Pandoc-only attributes or implicit figure captions. Image decoding and actual app GUI rendering remain separate from byte/format-header checks.
 
 When a source unit is already represented in an existing note, its explicit human-reviewed reuse may replace a new-note assignment:
 
@@ -178,7 +178,13 @@ Rough pasted plain-text lists/tables require **reviewed typed repairs**, not aut
 
 Boundaries must be unique non-math phrases, and counts/shapes must match. List repair preserves item text/paragraphs and explicitly ends the list before the outside paragraph. Table repair only accepts a simple literal tab-separated block. No generic search/replace content-rewriting hook is provided.
 
-`layout_omit` may list exact numbering-only directives with required occurrence counts. This supports reviewed counter/printed-numbering setup, not arbitrary deletion of prose. `link_rewrites` can explicitly map a legacy URL to `{"note": "topic/Overview.md"}` or a reviewed external URL. Local `file://` references remain external, not secretly copied into an unapproved new note.
+`layout_omit` may list exact numbering directives or, since 0.1.6, **one complete literal** `\vspace{DIMENSION}` per entry, with required positive integer occurrence counts. For example:
+
+```json
+"layout_omit": [{"tex": "\\vspace{0.5cm}", "count": 1}]
+```
+
+The dimension must be a positive unsigned integer or decimal (`2`, `0.5`, `.5`) immediately followed by `pt`, `mm`, `cm`, `em` or `ex`. No zero/negative spacing, star, macros, nested TeX, arithmetic, glue, extra commands or trailing prose is accepted. Duplicate entries and missing/extra active occurrences fail; protected math/code/comments do not count. Each omission is recorded as `explicit_numbering_layout_omission`, retaining its exact literal and count; source snapshots stay unchanged. Without this explicit reviewed entry, prose `\vspace` still fails conversion. This supports reviewed counter/printed-numbering and literal vertical-spacing setup, not arbitrary deletion of prose. `link_rewrites` can explicitly map a legacy URL to `{"note": "topic/Overview.md"}` or a reviewed external URL. Local `file://` references remain external, not secretly copied into an unapproved new note.
 
 Machine-local example plans, source projects and live-corpus regression harnesses are intentionally excluded from this portable snapshot. Create a new catalog and an unapproved plan for each project; obtain human decisions before approving. Never reconstruct old initial-conversion states over current notes.
 

@@ -147,6 +147,71 @@ $$ y \\[2pt] z $$'''
     def test_unused_asset_and_unreviewed_graphics_options_fail(self):
         for body in [r'\section{A} No image.',r'\section{A}\includegraphics[angle=90]{figures/a.png}']:
             with self.assertRaises(ConversionError):self.stage(self.asset_plan(body))
+    def test_fractional_graphics_normalize_with_explicit_loss_record(self):
+        for fraction in ['0.9','.5','0.001','1','1.000']:
+            with self.subTest(fraction=fraction):
+                literal=r'\includegraphics[width='+fraction+r'\textwidth]{figures/a.png}'
+                root=self.stage(self.asset_plan(r'\section{A} Before. '+literal+' After.'))
+                text=(root/'notes/Topic.md').read_text()
+                self.assertIn('![image](attachments/a.png)',text)
+                self.assertNotIn('{width',text);self.assertNotIn('<img',text)
+                records=[a for a in read_json(root/'report.json')['adaptations']if a['type']=='fractional_image_to_full_column']
+                self.assertEqual(len(records),1);self.assertEqual(records[0]['fraction'],fraction)
+                self.assertEqual(records[0]['tex'],literal);self.assertIn('discarded',records[0]['loss'])
+                self.assertIn(literal,(root/'source/main.tex').read_text())
+                self.assertEqual((root/'notes/attachments/a.png').read_bytes(),(self.project/'figures/a.png').read_bytes())
+    def test_mixed_graphics_widths_normalize_independently(self):
+        body=r'\section{A} One. \includegraphics[width=0.9\textwidth]{figures/a.png} Two. \includegraphics{figures/a.png} Three. \includegraphics[width=.5\textwidth]{figures/a.png}'
+        root=self.stage(self.asset_plan(body))
+        self.assertEqual((root/'notes/Topic.md').read_text().count('![image]'),3)
+        self.assertEqual(len([a for a in read_json(root/'report.json')['adaptations']if a['type']=='fractional_image_to_full_column']),2)
+    def test_fractional_graphics_reject_unsupported_literal_options(self):
+        for option in [r'width=0\textwidth',r'width=0.000\textwidth',r'width=-0.9\textwidth',r'width=+0.9\textwidth',r'width=1.1\textwidth',r'width=2\textwidth',r'width=90%',r'width=0.9\linewidth',r'width=\ratio\textwidth',r'width=0.9*\textwidth',r'width={0.9\textwidth}',r'width=0.9\textwidth,height=2cm',r'angle=90',r'height=2cm',r'width=1e-1\textwidth',r'width=0.9\textwidth,']:
+            with self.subTest(option=option),self.assertRaises(ConversionError):
+                self.stage(self.asset_plan(r'\section{A}\includegraphics['+option+']{figures/a.png}'))
+    def test_fractional_graphics_still_require_mapping_and_hash(self):
+        p=self.source(r'\section{A}\includegraphics[width=0.9\textwidth]{figures/a.png}')
+        with self.assertRaises(ConversionError):self.stage(self.plan(p))
+        path=self.asset_plan(r'\section{A}\includegraphics[width=0.9\textwidth]{figures/a.png}')
+        data=read_json(path);del data['source_hashes']['figures/a.png'];write_json(path,data)
+        with self.assertRaises(ConversionError):self.stage(path)
+    def test_native_image_attributes_cannot_bypass_literal_validation(self):
+        from latex_to_obsidian.engine import Engine
+        p=self.source(r'\section{A} Text.');engine=Engine(p,{'notes':[],'assets':[{'source':'figures/a.png','path':'attachments/a.png'}]})
+        for attrs in [[['width','90%']],[['width','100%']],[['height','2cm']],[['width',r'0.9\textwidth']]]:
+            with self.subTest(attrs=attrs),self.assertRaises(ConversionError):
+                engine.native_layout({'t':'Image','c':[['',[],attrs],[],['figures/a.png','']]})
+    def test_reviewed_vspace_omission_is_exact_counted_and_reported(self):
+        for dimension in ['2pt','0.5mm','1.25cm','.5em','2ex']:
+            literal=r'\vspace{'+dimension+'}'
+            self.assertTrue(numbering_directive(literal))
+            p=self.source(r'\section{A} Before. '+literal+' After. '+literal+' End.')
+            root=self.stage(self.plan(p,layout_omit=[{'tex':literal,'count':2}]))
+            text=(root/'notes/Topic.md').read_text();self.assertIn('Before. After. End.',text)
+            records=[a for a in read_json(root/'report.json')['adaptations']if a['type']=='explicit_numbering_layout_omission']
+            self.assertEqual(records[0]['tex'],literal);self.assertEqual(records[0]['count'],2)
+            self.assertIn(literal,(root/'source/main.tex').read_text())
+    def test_vspace_requires_approval_exact_count_and_positive_integer(self):
+        literal=r'\vspace{2pt}';p=self.source(r'\section{A} Before. '+literal+' After.')
+        with self.assertRaises(ConversionError):self.stage(self.plan(p))
+        for count in [0,-1,True,'1',1.0,2]:
+            with self.subTest(count=count),self.assertRaises(ConversionError):
+                self.stage(self.plan(p,layout_omit=[{'tex':literal,'count':count}]))
+        for omissions in [None,{},[{'tex':literal}],[{'tex':literal,'count':1,'extra':True}],[{'tex':literal,'count':1}]*2]:
+            with self.subTest(omissions=omissions),self.assertRaises(ConversionError):
+                self.stage(self.plan(p,layout_omit=omissions))
+        p=self.source(r'\section{A} No spacing.')
+        with self.assertRaises(ConversionError):self.stage(self.plan(p,layout_omit=[{'tex':literal,'count':1}]))
+    def test_vspace_omission_rejects_nonliteral_or_extra_content(self):
+        for literal in [r'\vspace{0pt}',r'\vspace{0.0em}',r'\vspace{-1pt}',r'\vspace{+1pt}',r'\vspace{1in}',r'\vspace{1px}',r'\vspace{\baselineskip}',r'\vspace{1+2pt}',r'\vspace{{1pt}}',r'\vspace*{1pt}',r'\vspace{1pt} prose',r'\vspace{1pt}\hfill',r'\vspace{1pt}\vspace{1pt}',r'\vspace{1pt plus 2pt}']:
+            with self.subTest(literal=literal):
+                self.assertFalse(numbering_directive(literal))
+                p=self.source(r'\section{A} Before. '+literal+' After.')
+                with self.assertRaises(ConversionError):self.stage(self.plan(p,layout_omit=[{'tex':literal,'count':1}]))
+    def test_vspace_in_protected_regions_does_not_satisfy_count(self):
+        literal=r'\vspace{2pt}'
+        p=self.source('\\section{A}\n% '+literal+'\n\\verb|'+literal+'|\n$'+literal+'$')
+        with self.assertRaises(ConversionError):self.stage(self.plan(p,layout_omit=[{'tex':literal,'count':1}]))
     def test_zero_math_install_and_reinstall_refusal(self):
         p=self.source(r'\section{A} Ordinary text.');root=self.stage(self.plan(p));render(root);self.assertEqual(install(root)['installed'],1)
         with self.assertRaises(ConversionError):install(root)
@@ -221,7 +286,7 @@ $$ y \\[2pt] z $$'''
         original=(self.project/'main.tex').read_bytes()
         root=self.stage(self.plan(p,math_alphabet_aliases=[{'name':n,'body':'\\mathcal{'+n+'}','count':1}for n in 'UQO'],math_symbol_aliases=[{'name':'setminus','body':r'\smallsetminus','count':1}]))
         text=(root/'notes/Topic.md').read_text();self.assertIn(r'$\mathcal{U} \smallsetminus \mathcal{Q}$',text);self.assertIn(r'$\mathcal{O}$',text)
-        r=read_json(root/'report.json');self.assertEqual(r['tool_version'],'0.1.5')
+        r=read_json(root/'report.json');self.assertEqual(r['tool_version'],'0.1.6')
         expansions=[a for a in r['adaptations']if a['type'].startswith('source_math_')]
         self.assertEqual(len(expansions),4);symbol=[a for a in expansions if a['type']=='source_math_symbol_expansion']
         self.assertEqual(symbol,[{'type':'source_math_symbol_expansion','unit':p.units[0]['id'],'math_id':0,'source_macro':r'\setminus','body':r'\smallsetminus','count':1}])

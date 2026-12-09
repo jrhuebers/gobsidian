@@ -7,7 +7,7 @@ from .engine import Engine
 from .markdown import metadata_mask,strip_block_ids
 from .pandoc import run,walk,signature,READER
 
-VERSION='0.1.5'
+VERSION='0.1.6'
 SHARED=['_math/preamble.sty','_bibliography/refs.bib']
 
 def under(path,root):

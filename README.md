@@ -24,7 +24,7 @@ This is the canonical source; dotfiles now contains migration pointers only.
 | `snapshot.json` | SHA-256 for every preset file. A consistency check, not a signed upstream authenticity guarantee. |
 | `bootstrap.py` | Standard-library Python tool: verifies the preset, then copies into an absent or **completely empty** destination. No merge, overwrite, download, activation or reload. |
 | `tests/` | Disposable starter/no-clobber tests and synthetic plugin refresh lifecycle/cache tests, never real-vault tests. |
-| `latex-to-obsidian/` | Portable converter 0.1.5, including its bounded plan format, renderer and synthetic tests; no machine-local plans or research corpus. |
+| `latex-to-obsidian/` | Portable converter 0.1.6, including its bounded plan format, renderer and synthetic tests; no machine-local plans or research corpus. |
 | `skills/latex-to-obsidian/SKILL.md` | Optional assistant workflow for faithful, human-planned conversion. |
 
 ## Migration: choose ONE route
@@ -108,7 +108,7 @@ node tests/test_math_spacing_refresh.cjs
 ```
 
 The current portable snapshot passed 23 starter safety tests, four citation-style
-checks (two use Pandoc when available), eleven appearance guards, and 71 converter tests.
+checks (two use Pandoc when available), eleven appearance guards, and 80 converter tests.
 Rendering/GUI verification is a separate layer; use the system guide and converter
 renderer instructions. Fira needs Obsidian's MathJax **4.1 CHTML** engine and falls
 back with a notice on incompatibility. Desktop Pandoc plugins and the renderer

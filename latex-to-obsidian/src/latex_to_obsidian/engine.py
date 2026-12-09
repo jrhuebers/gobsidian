@@ -25,7 +25,13 @@ class Engine:
         self.paths=[n['path']for n in plan['notes']]
         self.api=None
         self.diagnostics=[]
-        self.layout_counts=[0 for _ in plan.get('layout_omit',[])]
+        omissions=plan.get('layout_omit',[])
+        require(isinstance(omissions,list),'layout_omit must be an explicit list')
+        for spec in omissions:
+            require(isinstance(spec,dict)and set(spec)=={'tex','count'}and isinstance(spec['tex'],str)and type(spec['count'])is int and spec['count']>0,'Layout omissions require exact tex and a positive integer count')
+            require(numbering_directive(spec['tex']),'Only one complete reviewed numbering/layout directive may be omitted; never prose')
+        require(len({s['tex']for s in omissions})==len(omissions),'Duplicate layout omission')
+        self.layout_counts=[0 for _ in omissions]
         self.alphabet_aliases=plan.get('math_alphabet_aliases',[])
         self.symbol_aliases=plan.get('math_symbol_aliases',[])
         self.math_aliases=[]
@@ -93,11 +99,19 @@ class Engine:
         for a,b,value in reversed(replacements):text=text[:a]+value+text[b:]
         return text
 
-    def check_commands(self,text):
-        visible=mask(text)
+    def check_commands(self,text,unit=None):
+        visible=mask(text);replacements=[]
         for cm in reversed(list(re.finditer(r'\\includegraphics\b',visible))):
-            image=re.match(r'\\includegraphics(?:\[width=\\textwidth\])?\{([^{}]+)\}',visible[cm.start():])
-            require(image is not None and image.group(1)in{a['source']for a in self.plan.get('assets',[])},'Only explicitly pinned local raster images with no options or width=textwidth are supported')
+            image=re.match(r'\\includegraphics(?:\[width=((?:0?\.[0-9]+|1(?:\.0+)?)?)\\textwidth\])?\{([^{}]+)\}',visible[cm.start():])
+            require(image is not None and image.group(2)in{a['source']for a in self.plan.get('assets',[])},'Only explicitly pinned local raster images with no options or literal width=(0,1] textwidth are supported')
+            fraction=image.group(1)
+            if fraction:
+                from decimal import Decimal
+                require(0<Decimal(fraction)<=1,'Image textwidth fraction must be positive and at most one')
+                # Normalize validated source, not arbitrary Pandoc percentages.
+                # This also avoids reader-version-specific percentage rounding.
+                replacements.append((cm.start(),cm.start()+image.end(),r'\includegraphics[width=\textwidth]{'+image.group(2)+'}'))
+                self.adaptations.append({'type':'fractional_image_to_full_column','unit':unit,'source':image.group(2),'tex':image.group(),'fraction':fraction,'loss':'TeX print-width fraction discarded; native full-column image'})
             end=cm.start()+image.end();visible=visible[:cm.start()]+''.join('\n'if c=='\n'else' 'for c in visible[cm.start():end])+visible[end:]
         unknown=set()
         for m in re.finditer(r'\\([A-Za-z]+)',visible):
@@ -107,6 +121,9 @@ class Engine:
             require(m.group(1)in BASE_ENVS or m.group(1)in self.envs,'Unsupported environment: '+m.group(1))
         require(not re.search(r'\\(?:write|newcommand|def|renewcommand|newenvironment)\b',visible),'Unsupported executable/definition/asset construct in body')
         require(not re.search(r'LTOB(?:MATH|HEAD|STAT|LABEL|ANCHOR)\d+TOKEN',text),'Reserved converter token appears in source')
+
+        for start,end,value in replacements:text=text[:start]+value+text[end:]
+        return text
 
     def prepare_headers(self,text,unit):
         replacements=[]
@@ -302,12 +319,11 @@ class Engine:
             original=unit['text']
             for j,spec in enumerate(self.plan.get('layout_omit',[])):
                 literal=spec['tex']
-                require(numbering_directive(literal),'Only one complete numbering/layout directive may be omitted; never prose')
-                visible=mask(original);starts=[m.start()for m in re.finditer(re.escape(literal),visible)]
+                visible=mask(original);starts=[m.start()for m in re.finditer(re.escape(literal),visible)if not escaped(visible,m.start())]
                 self.layout_counts[j]+=len(starts)
                 for pos in reversed(starts):original=original[:pos]+original[pos+len(literal):]
                 if starts:self.adaptations.append({'type':'explicit_numbering_layout_omission','unit':unit['id'],'tex':literal,'count':len(starts)})
-            self.check_commands(original)
+            original=self.check_commands(original,unit['id'])
             repaired,records,removed=apply(original,repairs_by_unit.get(unit['id'],[]))
             self.adaptations.extend(dict(record,unit=unit['id'])for record in records)
             # Typed repairs may change only list markers/table structure.
