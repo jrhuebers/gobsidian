@@ -1,6 +1,18 @@
 /* Heading Decorator: number H1-H3; leave H4-H6 unnumbered and bold.
    The original title headings were removed and remaining levels promoted.
    Target only plugin labels, never the heading text or native folding controls. */
+
+/* Keep labels secondary but legible (upstream defaults to 20% opacity).
+   The body/attribute specificity also beats upstream per-opacity selectors. */
+body .custom-heading-decorator:is(
+  .reading-custom-heading-decorator,
+  .preview-custom-heading-decorator,
+  .source-custom-heading-decorator
+)[data-decorator-opacity] {
+  color: var(--text-normal);
+  opacity: 0.65;
+}
+
 :is(.custom-heading-decorator, .heading-decorator-gutter-marker):is(
   [data-decorator-level="4"],
   [data-decorator-level="5"],

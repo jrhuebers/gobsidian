@@ -61,6 +61,20 @@ class NeutralAppearanceTests(unittest.TestCase):
         self.assertNotIn('margin-block-end:', block)
         self.assertIn('p:not([data-math-edge-start])', css)
 
+    def test_heading_numbers_are_darker_without_numbering_or_layout_changes(self):
+        css = (SNIPPETS / 'heading-decorator-levels.css').read_text()
+        selector, block = re.search(
+            r'(body \.custom-heading-decorator:is\([^}]+\)\[data-decorator-opacity\])'
+            r'\s*\{([^}]+)\}', css).groups()
+        for mode in ['reading', 'preview', 'source']:
+            self.assertIn('.' + mode + '-custom-heading-decorator', selector)
+        self.assertIn('color: var(--text-normal);', block)
+        self.assertIn('opacity: 0.65;', block)
+        self.assertNotRegex(block, r'(?:display|font|margin|padding|width|height|transform|content)\s*:')
+        for level in [4, 5, 6]:
+            self.assertIn('[data-decorator-level="' + str(level) + '"]', css)
+        self.assertIn('display: none !important;', css)
+
     def test_reading_links_have_paint_only_non_color_affordance(self):
         css = (SNIPPETS / 'green-notes.css').read_text()
         block = re.search(r'\.markdown-preview-view a\.internal-link,\s*'
