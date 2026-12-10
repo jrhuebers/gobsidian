@@ -2,7 +2,7 @@
 const { Plugin, TextFileView, Notice } = require('obsidian');
 
 const VIEW_TYPE = 'local-source-editor';
-const EXTENSIONS = ['cls', 'sty', 'tex', 'bib'];
+const EXTENSIONS = ['csl', 'sty', 'tex', 'bib'];
 const normalize = (text) => text.replace(/\r\n?|\n/g, '\n');
 
 // Textarea offsets are UTF-16 offsets with every line separator represented by LF.

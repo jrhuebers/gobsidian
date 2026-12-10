@@ -101,8 +101,8 @@ points to that style in gobsidian and may still need network/cache for style and
 locale resolution. Font loading is offline; fully offline citation rendering is
 not claimed.
 
-**Local source editor** makes vault `.cls`, `.sty`, `.tex` and `.bib` files
-visible and editable as literal plain text in their own pane. It uses native
+**Local source editor** makes vault `.csl`, `.sty`, `.tex` and `.bib` files
+visible and editable as literal plain text in their own pane, using 14px monospace. It uses native
 autosave, not Markdown rendering or delimiter conversion; opening a file does
 not reformat it. It neither compiles LaTeX nor reloads MathJax after preamble
 edits. See the [source-file guide](docs/obsidian.md#editing-latex-and-bibliography-source-files)
@@ -119,7 +119,7 @@ node tests/test_source_editor.cjs
 ```
 
 The current portable snapshot passed 23 starter safety tests, four citation-style
-checks (two use Pandoc when available), eleven appearance guards, eight source-editor
+checks (two use Pandoc when available), eleven appearance guards, nine source-editor
 contract checks (including 4,000 seeded Unicode/line-ending edits), and 80 converter tests.
 Rendering/GUI verification is a separate layer; use the system guide and converter
 renderer instructions. Fira needs Obsidian's MathJax **4.1 CHTML** engine and falls

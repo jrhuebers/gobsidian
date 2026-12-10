@@ -39,7 +39,7 @@ is distinct from a source LaTeX project's page size or Pandoc export.
 
 ## Editing LaTeX and bibliography source files
 
-**Local source editor** (`local-source-editor`) registers `.cls`, `.sty`, `.tex`
+**Local source editor** (`local-source-editor`) registers `.csl`, `.sty`, `.tex`
 and `.bib` files in the vault, so they appear in the file browser and open in an
 editable plain-text pane. These are literal source files, not Markdown notes or
 rendered LaTeX documents. Only files **inside the vault** are covered; this does
@@ -53,8 +53,14 @@ Existing registration owners are not forcibly replaced. If a conflict remains,
 use the file's **Edit source** context-menu item or **Edit active source file**
 command to deliberately open the editable pane instead of the default viewer.
 
+A `.csl` file is a **Citation Style Language** XML document: it controls citation
+labels, bibliography formatting and sorting. The compact-alphabetic CSL is an
+intentional part of this setup and should be kept; `.bib` holds the actual
+reference records. `.cls`, by contrast, is a LaTeX document-class file and is not
+registered by this editor.
+
 The editor uses a native textarea with ordinary selection, undo/redo and
-horizontal/vertical scrolling. It is monospace plain text, **not** a syntax
+horizontal/vertical scrolling. It is **14px monospace** plain text, **not** a syntax
 highlighter or the Markdown CodeMirror editor. Opening/refreshing does not save
 or reformat a file; existing line endings, BOM and lack of a final newline are
 preserved. Changes retain untouched line endings and use the file's existing
@@ -373,7 +379,7 @@ Preview, and only for the supported adjacent paragraph structure.
 | `better-pandoc-reference-list` | 3.1.4 | Desktop citation UI using Pandoc and bibliography. |
 | `local-math-paragraph-spacing` | 0.1.3 | Source-aware math gaps; updates reused sections without a scroll-disrupting DOM rebuild. |
 | `local-math-delimiters` | 0.1.0 | Explicit whole-active-note delimiter conversion. |
-| `local-source-editor` | 0.1.0 | Literal in-pane editing and file-browser registration for `.cls`, `.sty`, `.tex`, `.bib`; load before Loupe. |
+| `local-source-editor` | 0.1.1 | Literal 14px monospace in-pane editing and file-browser registration for `.csl`, `.sty`, `.tex`, `.bib`; load before Loupe. |
 
 Loupe registers extra extensions so files appear/open in its own view. The
 source previews HTML, CSV/TSV, JSON, spreadsheets, DOCX and code/config text.
@@ -453,7 +459,7 @@ not something Cmd+S runs, and not required for normal Obsidian editing.
 | Citekeys stay unresolved | Plugin activation, Pandoc executable, bibliography path/key, then CSL/network; diagnose separately. |
 | Layout/rails/headings differ | Minimal installed/selected, readable width on, enabled snippet list, pane width and view mode. |
 | Numbering is absent in Source | Expected Heading Decorator default; its H4–H6 labels are intentionally hidden everywhere by CSS. |
-| `.cls`/`.sty`/`.tex`/`.bib` missing or read-only | Enable Local source editor; for `.tex`, load it before Loupe (disable Loupe → enable source editor → re-enable Loupe), or use Edit source. Files must be inside the vault. |
+| `.csl`/`.sty`/`.tex`/`.bib` missing or read-only | Enable Local source editor; for `.tex`, load it before Loupe (disable Loupe → enable source editor → re-enable Loupe), or use Edit source. Files must be inside the vault. |
 | A plugin cannot enable | Installed files, manifest minimum version, Restricted Mode/trust and console error; do not enable unrelated plugins. |
 
 For rollback, disable the one relevant snippet/plugin first and reopen the

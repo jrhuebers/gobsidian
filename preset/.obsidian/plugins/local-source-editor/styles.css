@@ -6,7 +6,7 @@
   overflow: hidden;
 }
 
-.local-source-editor-view > .local-source-editor-textarea {
+.workspace-leaf-content[data-type="local-source-editor"] .local-source-editor-view > .local-source-editor-textarea {
   flex: 1 1 0;
   width: 100%;
   min-width: 0;
@@ -21,7 +21,7 @@
   overflow: auto;
   tab-size: 4;
   font-family: var(--font-monospace);
-  font-size: var(--font-text-size);
+  font-size: 14px;
   line-height: 1.5;
   color: var(--text-normal);
   background: var(--background-primary);

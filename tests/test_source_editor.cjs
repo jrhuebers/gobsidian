@@ -114,7 +114,7 @@ test('deterministic mixed-EOL/Unicode edits always match displayed text', () => 
 
 test('only four extensions; collision preserves owner and warns; no automatic pane changes', () => {
   const h = setup('tex');
-  assert.deepEqual(h.attempts, ['cls', 'sty', 'tex', 'bib']);
+  assert.deepEqual(h.attempts, ['csl', 'sty', 'tex', 'bib']);
   assert.equal(h.registrations.get('tex'), 'existing-owner');
   assert.equal(h.registrations.get('bib'), 'local-source-editor');
   assert.equal(h.notices.length, 1);
@@ -122,19 +122,19 @@ test('only four extensions; collision preserves owner and warns; no automatic pa
   assert.equal(h.opened.length, 0);
   assert.equal(h.view.editor, undefined, 'do not advertise a textarea as Obsidian.Editor');
   assert.equal(h.view.getIcon(), 'file-code');
-  for (const ext of ['cls', 'sty', 'tex', 'bib', 'TEX']) assert.equal(h.view.canAcceptExtension(ext), true);
-  for (const ext of ['md', 'pdf', '']) assert.equal(h.view.canAcceptExtension(ext), false);
+  for (const ext of ['csl', 'sty', 'tex', 'bib', 'TEX', 'CSL']) assert.equal(h.view.canAcceptExtension(ext), true);
+  for (const ext of ['cls', 'md', 'pdf', '']) assert.equal(h.view.canAcceptExtension(ext), false);
 });
 
 test('explicit eligible command and menu open view; checks/unrelated files never open', () => {
   const h = setup('tex'), cmd = h.commands[0];
   assert.equal(cmd.checkCallback(true), false);
-  for (const extension of ['md', 'pdf', undefined]) {
+  for (const extension of ['cls', 'md', 'pdf', undefined]) {
     h.activate({ extension, path: 'unrelated' });
     assert.equal(cmd.checkCallback(false), false);
     h.events['file-menu']({ addItem() { assert.fail('unrelated menu item'); } }, { extension });
   }
-  for (const extension of ['cls', 'sty', 'tex', 'bib']) {
+  for (const extension of ['csl', 'sty', 'tex', 'bib']) {
     const file = { extension, path: `synthetic/file.${extension}` };
     h.activate(file);
     const before = h.opened.length;
@@ -154,9 +154,16 @@ test('explicit eligible command and menu open view; checks/unrelated files never
   }
 });
 
+test('source font is explicitly 14px and scoped to this view only', () => {
+  const css = fs.readFileSync(path.join(__dirname,
+    '../preset/.obsidian/plugins/local-source-editor/styles.css'), 'utf8');
+  assert.match(css, /\.workspace-leaf-content\[data-type="local-source-editor"\][^{]+\{[^}]*font-size: 14px;/s);
+  assert.doesNotMatch(css, /font-size: var\(--font-text-size\)/);
+});
+
 test('exact raw load/get/refresh without saves, including literals, BOM, empty and EOL variants', () => {
   const { view } = setup();
-  const fixtures = ['', 'no EOF', 'a\r\nb\r\n', 'a\rb\r', 'a\nb',
+  const fixtures = ['<?xml version="1.0" encoding="utf-8"?>\n<style xmlns="http://purl.org/net/xbiblio/csl"><text value="A &amp; B"/></style>', '', 'no EOF', 'a\r\nb\r\n', 'a\rb\r', 'a\nb',
     '\uFEFFα😀\r\nβ\rγ\nend', String.raw`\(x\) $$y$$ \input{literal} @book{fake}`];
   for (const raw of fixtures) {
     view.setViewData(raw, true);
