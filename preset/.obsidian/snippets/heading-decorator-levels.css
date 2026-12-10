@@ -33,6 +33,18 @@ body .custom-heading-decorator:is(
   margin-inline-end: 0.5em;
 }
 
+/* Match legacy Reading hover timing; animate paint-only translation, not layout.
+   Kept with the shared appearance overrides so the enabled snippet hot-updates. */
+body .reading-custom-heading-decorator[data-local-heading-number] {
+  transition: translate 0.25s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body .reading-custom-heading-decorator[data-local-heading-number] {
+    transition: none;
+  }
+}
+
 :is(.custom-heading-decorator, .heading-decorator-gutter-marker):is(
   [data-decorator-level="4"],
   [data-decorator-level="5"],

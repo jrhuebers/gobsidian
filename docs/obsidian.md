@@ -224,7 +224,10 @@ once. No activation or app reload is forced by deployment. The existing
 labels match their heading colour at **full opacity**, rather than the upstream
 20%. Reading labels inherit the heading ink; Live Preview/Source labels use the
 matching H1–H3 theme colours. Before-heading labels have a **0.5em gap** after
-them (about9–11px at the current H1–H3 sizes, up from6px). The snippet takes
+them (about9–11px at the current H1–H3 sizes, up from6px). Local Reading labels
+use the original extension's **250ms ease-out** hover-in/out timing, scoped to
+paint-only translation; heading text/layout and movement distance stay unchanged.
+The enabled appearance snippet hot-updates this rule and respects reduced motion. The snippet takes
 precedence over the plugin's per-label opacity setting. It does not hide headings
 or folding controls, change counters, or affect outline/sidebar labels. The gap
 is deliberately horizontal; ordinary wrapping remains native. This numbering is

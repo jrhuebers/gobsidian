@@ -79,6 +79,16 @@ class NeutralAppearanceTests(unittest.TestCase):
             self.assertIn('[data-decorator-level="' + str(level) + '"]', css)
         self.assertIn('display: none !important;', css)
 
+    def test_local_heading_hover_matches_legacy_timing_without_layout_animation(self):
+        css = (SNIPPETS / 'heading-decorator-levels.css').read_text()
+        selector = r'body \.reading-custom-heading-decorator\[data-local-heading-number\]'
+        block = re.search(selector + r'\s*\{([^}]+)\}', css)[1]
+        self.assertIn('transition: translate 0.25s ease-out;', block)
+        self.assertNotRegex(block, r'(?:margin|padding|width|height|color|opacity)\s*:')
+        self.assertNotIn('transition: all', block)
+        reduced = re.search(r'@media \(prefers-reduced-motion: reduce\)\s*\{\s*' + selector + r'\s*\{([^}]+)\}', css)[1]
+        self.assertIn('transition: none;', reduced)
+
     def test_reading_links_have_paint_only_non_color_affordance(self):
         css = (SNIPPETS / 'green-notes.css').read_text()
         block = re.search(r'\.markdown-preview-view a\.internal-link,\s*'
