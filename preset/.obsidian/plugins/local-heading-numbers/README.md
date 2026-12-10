@@ -1,4 +1,4 @@
-# Local heading numbers 0.3.1
+# Local heading numbers 0.4.0
 
 Original local H1–H3 numbering with two equivalent, trailing unnumbered markers:
 
@@ -43,7 +43,8 @@ and display the suffixes. Remove suffixes yourself only if that is desired.
   is hidden on inactive headings and visible when editing that heading. Native
   heading markup/folding remains; no block spacer or document transaction.
 - **Source:** actual Markdown is unchanged and visible, with no number widgets.
-- Simple `heading: false` frontmatter disables all note numbers. This is not a
+- Simple `number-headings: false` frontmatter disables all note numbers (the
+  old `heading` property no longer controls this helper). This is not a
   full reproduction of Heading Decorator's custom alphabets, per-mode settings,
   gutters or other third-party integrations.
 - **Outline:** exact plain labels are cleaned via a narrow native-outline DOM
@@ -90,7 +91,7 @@ Native PDF postprocessing has no source-line context. The helper counts the
 complete export's direct wrapped heading nodes in document order, using native
 `data-heading` raw title/marker attributes and the export's frontmatter snapshot.
 It excludes the optional direct filename H1 and nested callout/embed titles.
-All H1–H6 labels are shown; whole-note `heading: false` still works. No live source
+All H1–H6 labels are shown; whole-note `number-headings: false` still works. No live source
 reread, metadata cache mutation, file race, private print API or counter guessing.
 This is the native PDF DOM adapter, not a Pandoc/LaTeX export integration; nested
 transcluded documents/custom exporters need separate validation.
@@ -101,6 +102,11 @@ PDF layout is generated only in that temporary export tree:
    introductory content before the first H1. The title is generated even when
    native “include filename” is off; no saved setting changes. Long introductions
    paginate naturally rather than being clipped to one sheet.
+   An optional `authors` YAML list supplies a centred, wrapping row of names
+   beneath the title and above the introduction, like LaTeX author blocks. Names
+   are plain text, kept in list order; no Markdown/HTML rendering, affiliations,
+   linked-person lookup, or inferred authors. Empty/absent lists add no block.
+   Invalid shapes produce a visible PDF diagnostic instead of partial attribution.
 2. Separate **Contents**, with indented H1–H3 entries by default, section numbers
    where enabled, and real PDF destination links. Unnumbered headings still
    appear, without a number. No guessed TOC page numbers.
@@ -113,7 +119,7 @@ With no H1, the first available heading starts the body; an entirely headingless
 note has no empty TOC. Optional frontmatter `pdf-toc: false` and
 `pdf-bibliography: false` disable those generated parts. Integer
 `pdf-toc-depth: 1` through `6` changes the default TOC depth of three. These do
-not affect the independent `heading: false` numbering switch.
+not affect the independent `number-headings: false` numbering switch.
 
 The bibliography uses a **read-only, version-pinned interoperability bridge**
 to Better Pandoc Reference List **3.1.4**: `app.plugins.getPlugin`, then

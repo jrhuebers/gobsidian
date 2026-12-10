@@ -206,6 +206,14 @@ class PdfPrintCssTests(unittest.TestCase):
             if 'local-pdf-frontpage' in selector and 'local-pdf-document-title' not in selector:
                 self.assertNotRegex(body, r'(?:font-size|text-align|font-variant|color|margin-block-start)')
 
+    def test_authors_are_a_centred_wrapping_plain_name_row(self):
+        _selector, body = self.rule_for(self.h1_rules, '.markdown-rendered .local-pdf-authors')
+        for rule in ('display: flex;', 'justify-content: center;', 'flex-wrap: wrap;',
+                     'text-align: center;', 'font-weight: normal;', 'font-variant: normal;'):
+            self.assertIn(rule, body)
+        _selector, title = self.rule_for(self.h1_rules, ':has(> .local-pdf-authors)')
+        self.assertIn('margin-block-end: 6mm;', title)
+
     def test_toc_has_its_own_page_number_gap_and_no_invented_page_numbers(self):
         _selector, nav_body = self.rule_for(self.h1_rules, 'nav.local-pdf-toc')
         self.assertIn('break-after: page;', nav_body)

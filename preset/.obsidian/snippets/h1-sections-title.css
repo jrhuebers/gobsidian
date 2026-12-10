@@ -212,6 +212,28 @@ body.theme-dark {
     break-after: avoid;
   }
 
+  /* A LaTeX-like author row comes from the authors metadata list. Names keep
+     authored order/case and wrap as whole centred items on narrower pages. */
+  .print .markdown-preview-view.markdown-rendered section.local-pdf-frontpage:has(> .local-pdf-authors) > .local-pdf-document-title {
+    margin-block-end: 6mm;
+  }
+  .print .markdown-preview-view.markdown-rendered .local-pdf-authors {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5em 2em;
+    margin-block-end: 12mm;
+    font-size: 1.1em;
+    font-weight: normal;
+    font-variant: normal;
+    text-align: center;
+    break-inside: avoid;
+  }
+  .print .markdown-preview-view.markdown-rendered .local-pdf-author {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
   /* The generated TOC starts after the title sheet and can run over as many
      pages as needed. It never prints inferred page numbers; the list may use
      data-toc-level1..3 only for indentation. */

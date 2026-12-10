@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const {tocDepth,bindFooterFont}=require('../local-heading-numbers/src/pdf.cjs');
+const {tocDepth,authorNames,bindFooterFont}=require('../local-heading-numbers/src/pdf.cjs');
 test('TOC defaults to useful H1-H3 depth and accepts only levels one through six',()=>{
  assert.equal(tocDepth(undefined),3);assert.equal(tocDepth(0),3);assert.equal(tocDepth(6),6);assert.equal(tocDepth('6'),3);
 });
@@ -10,4 +10,9 @@ test('footer tracks the exact print main font before capture, then restores its 
 });
 test('footer cleanup does not overwrite another component change',()=>{
  const h=fontRoot(),cleanup=bindFooterFont(h.root);h.values.set('--local-pdf-footer-font','New owner');cleanup();assert.equal(h.values.get('--local-pdf-footer-font'),'New owner');
+});
+
+test('authors are an ordered non-mutating list of literal names, not executable markup',()=>{
+ const input=[' Alice Example ','Bob <Research>','Zoë Example'];assert.deepEqual(authorNames(input),['Alice Example','Bob <Research>','Zoë Example']);assert.equal(input[0],' Alice Example ');assert.deepEqual(authorNames(undefined),[]);assert.deepEqual(authorNames([]),[]);
+ for(const bad of ['Alice',42,['Alice',null],[''],[{name:'Alice'}]])assert.equal(authorNames(bad),null);
 });

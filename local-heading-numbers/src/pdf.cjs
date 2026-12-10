@@ -4,6 +4,11 @@ const { getBibliographySnapshot } = require('./bibliography.cjs');
 function tocDepth(value) {
   return Number.isInteger(value) && value >= 1 && value <= 6 ? value : 3;
 }
+function authorNames(value) {
+  if (value == null) return [];
+  if (!Array.isArray(value) || value.some(n => typeof n !== 'string' || !n.trim())) return null;
+  return value.map(n => n.trim());
+}
 function headingLabel(heading, anchor) {
   const copy = heading.cloneNode(true);
   copy.querySelectorAll('[data-local-heading-number],.heading-collapse-indicator').forEach(n => n.remove());
@@ -68,6 +73,13 @@ function buildPdfLayout(app, root, context, headings) {
   if (!title) title = create('h1', '', String(context.sourcePath || 'Untitled').split('/').pop().replace(/\.md$/i, ''));
   title.classList.add('local-pdf-document-title');
   const front = create('section', 'local-pdf-frontpage'); front.append(title);
+  const authors = authorNames(fm.authors);
+  if (authors === null || authors.length) {
+    const block = create('div', 'local-pdf-authors'); block.setAttribute('aria-label', 'Authors');
+    if (authors === null) block.append(create('p', 'local-pdf-author-warning', 'Invalid authors metadata: use a YAML list of nonempty plain-text names.'));
+    else authors.forEach(name => block.append(create('div', 'local-pdf-author', name)));
+    front.append(block);
+  }
   for (const node of intro) if (node !== title) front.append(node);
   root.insertBefore(front, root.firstChild); generated.push(front);
   if (fm['pdf-toc'] !== false && (headings.length || references)) {
@@ -98,4 +110,4 @@ function buildPdfLayout(app, root, context, headings) {
     generated.forEach(n => n.remove());
   };
 }
-module.exports = { tocDepth, bindFooterFont, buildPdfLayout };
+module.exports = { tocDepth, authorNames, bindFooterFont, buildPdfLayout };

@@ -28,8 +28,8 @@ test('headings nested inside list containers do not consume root counters',()=>{
 test('longer fence only closes with matching character and sufficient run',()=>{
  assert.deepEqual(hs('`````\n# X\n```\n# Y\n~~~~~\n# Z\n`````\n# Real').map(h=>h.title),['Real']);
 });
-test('whole-note heading:false suppresses labels without rewriting titles',()=>{
- const m=parseDocument('---\nheading: false\n---\n# Root\n## Aside {-}');assert.equal(m.disabled,true);assert.deepEqual(m.headings.map(h=>h.number),[null,null]);assert.equal(m.headings[1].title,'Aside');
+test('whole-note number-headings:false suppresses labels without rewriting titles',()=>{
+ const m=parseDocument('---\nnumber-headings: false\n---\n# Root\n## Aside {-}');assert.equal(m.disabled,true);assert.deepEqual(m.headings.map(h=>h.number),[null,null]);assert.equal(m.headings[1].title,'Aside');
 });
 test('single-line Setext headings and markers preserve heading source ranges',()=>{
  const s='Title\n=====\nAside {-}\n---------\nNext\n----';const h=hs(s);assert.deepEqual(h.map(h=>h.number),['1',null,'1.1']);assert.equal(h[1].line,2);assert.equal(h[1].endLine,3);assert.equal(s.slice(h[1].markerFrom,h[1].markerTo),' {-}');
@@ -45,10 +45,16 @@ test('screen and PDF share raw-title counter and simple frontmatter disable sema
  const lines=['# A','## B','### C','## Aside {-}','### Continue','## Entity &amp; name','## Literal \\{-}','## Literal `{-}`'];
  const counters=[0,0,0,0,0,0],model=parseDocument(lines.join('\n'));
  assert.deepEqual(model.headings.map(h=>h.number),model.headings.map(h=>numberHeading(h.level,h.rawTitle,counters).number));
- for(const value of ['false','OFF','no','0','"off"',"'NO'"]){assert.equal(parseDocument('---\nheading: '+value+'\n---\n# A').disabled,true)}
+ for(const value of ['false','OFF','no','0','"off"',"'NO'"]){assert.equal(parseDocument('---\nnumber-headings: '+value+'\n---\n# A').disabled,true)}
  for(const value of [false,0,'false','OFF','no','0'])assert.equal(headingDisabled(value),true);
  assert.equal(headingDisabled(true),false);
 });
 test('duplicate and mathematical titles keep distinct source positions',()=>{
  const h=hs('# $x^2$\n## Same\n## Same {-}\n## Same');assert.deepEqual(h.map(h=>h.line),[0,1,2,3]);assert.deepEqual(h.map(h=>h.number),['1','1.1',null,'1.2']);
+});
+
+test('number-headings is the renamed canonical switch; legacy heading no longer controls numbering',()=>{
+ assert.deepEqual(parseDocument('---\nnumber-headings: false\n---\n# A\n## B').headings.map(h=>h.number),[null,null]);
+ assert.deepEqual(parseDocument('---\nheading: false\n---\n# A\n## B').headings.map(h=>h.number),['1','1.1']);
+ assert.deepEqual(parseDocument('---\nheading: false\nnumber-headings: true\n---\n# A').headings.map(h=>h.number),['1']);
 });

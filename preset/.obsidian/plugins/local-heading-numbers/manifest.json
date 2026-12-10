@@ -1,7 +1,7 @@
 {
   "id": "local-heading-numbers",
   "name": "Local heading numbers",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "minAppVersion": "1.8.7",
   "description": "Heading exclusions, rendered dashes, and native PDF title/contents/references pages; Markdown stays unchanged.",
   "author": "gobsidian contributors",

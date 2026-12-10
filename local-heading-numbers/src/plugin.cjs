@@ -224,7 +224,7 @@ module.exports = class LocalHeadingNumbers extends Plugin {
     // no source reread, cache mutation, title guessing or live-file race is needed.
     if (this.stopped) return;
     const counters = [0, 0, 0, 0, 0, 0];
-    const value = record.context.frontmatter?.heading;
+    const value = record.context.frontmatter?.['number-headings'];
     const disabled = headingDisabled(value);
     // Native PDF wraps source blocks; its optional filename H1 is a direct child
     // and must not become a numbered section. Ignore nested callout/embed titles.

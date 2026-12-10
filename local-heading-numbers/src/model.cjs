@@ -52,7 +52,7 @@ function parseDocument(text, { maxLevel = 3 } = {}) {
     if (yaml) {
       if (i && /^(?:---|\.\.\.)\s*$/.test(line)) yaml = false;
       else {
-        const setting = line.match(/^heading:\s*(?:"([^"]*)"|'([^']*)'|([^#]*?))\s*(?:#.*)?$/);
+        const setting = line.match(/^number-headings:\s*(?:"([^"]*)"|'([^']*)'|([^#]*?))\s*(?:#.*)?$/);
         if (setting) disabled = headingDisabled(setting[1] ?? setting[2] ?? setting[3]);
       }
       continue;

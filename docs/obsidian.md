@@ -233,13 +233,17 @@ or folding controls, change counters, or affect outline/sidebar labels. The gap
 is deliberately horizontal; ordinary wrapping remains native. This numbering is
 presentation, not `\label`/`\ref`.
 
-Disable numbering for a **whole note** with frontmatter (supported by both):
+Disable numbering for a **whole note** in Local heading numbers with frontmatter:
 
 ```yaml
 ---
-heading: false
+number-headings: false
 ---
 ```
+
+`number-headings` replaces the old helper property `heading`; that old key no
+longer controls the local helper. The optional, unchanged legacy Heading
+Decorator still has its own original property contract.
 
 With **Local heading numbers enabled**, both Pandoc-style suffixes work:
 
@@ -276,7 +280,7 @@ span mutations are excluded to avoid refresh loops.
 
 With Local heading numbers **0.3.0+** enabled, native **Export to PDF** uses all
 six heading levels for numbers, respecting the same `{-}` / `{.unnumbered}` and
-whole-note `heading: false` exclusions. It counts the complete export's original
+whole-note `number-headings: false` exclusions. It counts the complete export's original
 heading attributes, not the currently mounted Reading fragments or a reread of
 the changing file. The optional filename heading is not a numbered section.
 Nested callout/embed headings and custom/Pandoc exporters are not included in
@@ -285,7 +289,8 @@ this top-level native-PDF adapter.
 The enabled appearance snippets remove the decorative H1 divider/end rules and
 screen-only large gaps **on paper only**. The export starts with a dedicated
 large small-caps title sheet and the original pre-first-H1 introductory text,
-then a separate indented H1–H3 **Contents** list with real PDF destination links
+with an optional centred `authors` list beneath the title, then a separate
+indented H1–H3 **Contents** list with real PDF destination links
 and no guessed TOC page numbers. Every real H1 starts a new page, including the
 first section after the TOC. H2–H6 do not force new pages. Long introductions and
 TOCs paginate naturally. Authored horizontal rules remain content. Page numbers
@@ -293,6 +298,23 @@ run continuously at bottom centre, in the main text's print typeface (9pt footer
 with 16mm reserved below the text. CSS page margin boxes need a
 recent installer/Chromium engine (131+); app updates alone do not update an old
 installer engine. Existing paper size, orientation and scaling settings stay yours.
+
+For LaTeX-like names beneath the PDF title, use a YAML list:
+
+```yaml
+---
+authors:
+  - "Alice Example"
+  - "Bob Example"
+number-headings: true
+---
+```
+
+Names are literal plain text, in authored order, centred and wrapping across
+rows as needed. The existing introductory text follows the author block.
+Absent/empty authors lists add no block. Invalid lists produce a visible PDF
+diagnostic rather than silently losing an author; affiliations and person-note
+lookups are not inferred. The PDF uses its frontmatter snapshot, not a reread.
 
 A final **References** page clones only the current note's rendered cited entries,
 in the existing CSL order/format, through a read-only compatibility bridge to
@@ -470,7 +492,7 @@ Preview, and only for the supported adjacent paragraph structure.
 | --- | --- | --- |
 | `loupe` | 1.1.5 | Desktop viewer for non-Markdown files; not a magnifier. |
 | `heading-decorator` | 3.1.2 | Optional legacy alternative; keep disabled when Local heading numbers is enabled. |
-| `local-heading-numbers` | 0.3.1 | Heading exclusions and rendered dashes; native PDF title/TOC/references pages, H1–H6 numbers and matching-typeface footers. |
+| `local-heading-numbers` | 0.4.0 | Heading exclusions and rendered dashes; native PDF title/TOC/references pages, H1–H6 numbers and matching-typeface footers. |
 | `local-fira-math` | 1.0.0 | Offline Fira font and matching MathJax metrics. |
 | `obsidian-latex` | 0.5.0 | Extended MathJax shared preamble. |
 | `better-pandoc-reference-list` | 3.1.4 | Desktop citation UI using Pandoc and bibliography. |
