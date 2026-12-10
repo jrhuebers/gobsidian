@@ -1,4 +1,4 @@
-# Local heading numbers 0.3.0
+# Local heading numbers 0.3.1
 
 Original local H1–H3 numbering with two equivalent, trailing unnumbered markers:
 
@@ -64,6 +64,16 @@ Numbers inherit heading ink at full opacity, with the existing 0.5em gap. The
 Only the local helper's spans are removed on cleanup. Changed native text/source
 is not overwritten to restore stale markers; reopen a note after disabling if
 cached presentation remains. Nothing on disk is reformatted.
+
+Reading refreshes also reconcile retained sibling sections after a new section
+is postprocessed: native progressive rendering reuses unchanged heading DOM, so
+those headings do not receive another postprocessor call after insertions. A
+coalesced microtask refresh reads each retained public section context after the
+native render stack. A shared, lifecycle-bounded observer on the public preview
+container catches native child-list/virtual-spacer style changes, including
+removals with no new postprocessor. Own number-span mutations are ignored; no
+polling, preview rebuild, source reads, scroll setters or focus changes are used.
+Observers disconnect with the last owning render child or plugin unload.
 
 ## PDF and render-only dashes
 

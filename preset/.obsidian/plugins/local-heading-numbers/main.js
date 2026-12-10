@@ -388,6 +388,7 @@ module.exports = class LocalHeadingNumbers extends Plugin {
     this.stopped = false;
     this.records = new Set(); this.models = new Map(); this.outlineObservers = new Map(); this.outlineEdits = new Map();
     this.printTitles = new WeakMap();
+    this.previewObservers = new Map(); this.pendingPaths = new Set(); this.refreshQueued = false;
     this.registerMarkdownPostProcessor((element, context) => {
       const record = { element, context, textEdits: [], attributes: [], dashEdits: [], isPrint: element.matches('.print > .markdown-preview-view') };
       const click = event => this.followCleanLink(event, context.sourcePath, element);
@@ -399,16 +400,20 @@ module.exports = class LocalHeadingNumbers extends Plugin {
         onunload() {
           restore(record); element.removeEventListener('click', click, true);
           plugin.records.delete(record);
+          plugin.releasePreview(record.previewContainer);
           if (![...plugin.records].some(r => r.context.sourcePath === context.sourcePath)) plugin.models.delete(context.sourcePath);
         }
       }
       context.addChild(new HeadingChild(element));
       if (record.isPrint) return this.decoratePrint(record);
       this.decorate(record);
+      this.watchPreview(record);
+      this.scheduleRefresh(context.sourcePath);
     }, 100);
     this.registerEvent(this.app.metadataCache.on('changed', file => {
       this.models.delete(file.path);
       for (const record of this.records) if (record.context.sourcePath === file.path && !record.isPrint) this.decorate(record);
+      this.scheduleRefresh(file.path);
       this.refreshOutlines();
     }));
     this.registerEvent(this.app.workspace.on('layout-change', () => this.refreshOutlines()));
@@ -427,6 +432,45 @@ module.exports = class LocalHeadingNumbers extends Plugin {
     this.registerEditorExtension(Prec.highest(EditorView.domEventHandlers({
       click(event, view) { return owner.followEditorLink(event, view); }
     })));
+  }
+  scheduleRefresh(path) {
+    if (this.stopped) return;
+    this.pendingPaths.add(path);
+    if (this.refreshQueued) return;
+    this.refreshQueued = true;
+    // A new section's postprocessor runs after parsing, but unchanged sections
+    // retain their DOM and never run postprocessors again. Reconcile those
+    // siblings after the native render stack has updated all public positions.
+    Promise.resolve().then(() => {
+      this.refreshQueued = false;
+      const paths = new Set(this.pendingPaths); this.pendingPaths.clear();
+      if (this.stopped) return;
+      for (const r of this.records) if (!r.isPrint && paths.has(r.context.sourcePath)) this.decorate(r);
+    });
+  }
+  watchPreview(record) {
+    const container = record.context.containerEl;
+    const Observer = container?.ownerDocument?.defaultView?.MutationObserver;
+    if (!Observer) return;
+    record.previewContainer = container;
+    if (this.previewObservers.has(container)) return;
+    const observer = new Observer(mutations => {
+      const external = mutations.some(m => {
+        const target = m.target.nodeType === 3 ? m.target.parentElement : m.target;
+        if (target?.closest?.('[data-local-heading-number]')) return false;
+        if (m.type === 'attributes') return true; // Native virtual-spacer sizing.
+        return [...m.addedNodes, ...m.removedNodes].some(n => n.dataset?.localHeadingNumber === undefined);
+      });
+      if (!external || this.stopped) return;
+      // A reused-only native render may have no new postprocessor at all.
+      for (const r of this.records) if (r.previewContainer === container) this.scheduleRefresh(r.context.sourcePath);
+    });
+    observer.observe(container, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+    this.previewObservers.set(container, observer);
+  }
+  releasePreview(container) {
+    if (!container || [...this.records].some(r => r.previewContainer === container)) return;
+    this.previewObservers.get(container)?.disconnect(); this.previewObservers.delete(container);
   }
   model(path, text) {
     let cached = this.models.get(path);
@@ -597,6 +641,9 @@ module.exports = class LocalHeadingNumbers extends Plugin {
   }
   onunload() {
     this.stopped = true;
+    this.pendingPaths.clear();
+    for (const observer of this.previewObservers.values()) observer.disconnect();
+    this.previewObservers.clear();
     for (const record of this.records) {
       restore(record);
       record.element.removeEventListener('click', record.click, true);

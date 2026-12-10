@@ -266,6 +266,12 @@ single-line Setext headings, not all complex nested/multiline Markdown.
 See the [helper README](../preset/.obsidian/plugins/local-heading-numbers/README.md)
 for exact scope, cleanup and testing limits. No native GUI verification is implied.
 
+Reading numbering reconciles retained native sections after insertions/removals,
+not just newly postprocessed headings. A coalesced, event-driven refresh and
+lifecycle-bounded public-container observer keep reused labels current without
+rebuilding the preview, reading source files or changing scroll/focus. Own number
+span mutations are excluded to avoid refresh loops.
+
 ## Native PDF export and rendered dash typography
 
 With Local heading numbers **0.3.0+** enabled, native **Export to PDF** uses all
@@ -464,7 +470,7 @@ Preview, and only for the supported adjacent paragraph structure.
 | --- | --- | --- |
 | `loupe` | 1.1.5 | Desktop viewer for non-Markdown files; not a magnifier. |
 | `heading-decorator` | 3.1.2 | Optional legacy alternative; keep disabled when Local heading numbers is enabled. |
-| `local-heading-numbers` | 0.3.0 | Heading exclusions and rendered dashes; native PDF title/TOC/references pages, H1–H6 numbers and matching-typeface footers. |
+| `local-heading-numbers` | 0.3.1 | Heading exclusions and rendered dashes; native PDF title/TOC/references pages, H1–H6 numbers and matching-typeface footers. |
 | `local-fira-math` | 1.0.0 | Offline Fira font and matching MathJax metrics. |
 | `obsidian-latex` | 0.5.0 | Extended MathJax shared preamble. |
 | `better-pandoc-reference-list` | 3.1.4 | Desktop citation UI using Pandoc and bibliography. |
