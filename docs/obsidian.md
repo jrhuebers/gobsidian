@@ -222,11 +222,14 @@ outline integrations. No `data.json` was present in the inspected installation,
 so the bundled defaults apply: decoration in Reading and Live Preview, not
 Source mode; outline integrations off. The enabled `heading-decorator-levels`
 CSS hides the plugin's H4–H6 labels, leaving H1–H3 numbered. Prose-heading
-labels use normal text colour at **65% opacity**, rather than the upstream 20%,
-in Reading/Live Preview (and Source if enabled). This paint-only snippet override
-also takes precedence over the plugin's per-label opacity setting. It does not
-hide headings or folding controls, change counters, or affect outline/sidebar
-labels. This numbering is presentation, not `\label`/`\ref`.
+labels match their heading colour at **full opacity**, rather than the upstream
+20%. Reading labels inherit the heading ink; Live Preview/Source labels use the
+matching H1–H3 theme colours. Before-heading labels have a **0.5em gap** after
+them (about9–11px at the current H1–H3 sizes, up from6px). The snippet takes
+precedence over the plugin's per-label opacity setting. It does not hide headings
+or folding controls, change counters, or affect outline/sidebar labels. The gap
+is deliberately horizontal; ordinary wrapping remains native. This numbering is
+presentation, not `\label`/`\ref`.
 
 Heading Decorator 3.1.2 can disable numbering for a **whole note** with frontmatter:
 
@@ -241,8 +244,12 @@ It has **no per-heading unnumbered directive**. A comment such as
 label with CSS would still increment/reset counters and can leave apparent gaps.
 Do not treat a proposed marker as an implemented feature. True per-heading
 exclusion needs a dedicated numbering implementation or an upstream enhancement,
-not a CSS-only change. A standalone comment immediately before a heading is a
-possible future convention that would leave the heading line/link text intact.
+not a CSS-only change. A more compact proposed convention is Pandoc's standard
+unnumbered heading attribute, e.g. `## Background {-}` (`{-}` is shorthand for
+`{.unnumbered}`). **Not implemented in Obsidian here:** without a helper the
+attribute is ordinary visible heading text and may appear in outline/link names.
+A future helper must address counters and heading metadata/navigation, not just
+hide the marker in Reading view.
 
 ## Citations: three separate pieces
 
@@ -343,7 +350,7 @@ All sixteen currently enabled snippets are mapped below. Source files live in
 | `larger-headings` | H1/H2/H3 sizes 1.35/1.25/1.125em; H4–H6 body-sized. |
 | `bold-headings` | Weight 700 for all six heading levels, editor and Reading. |
 | `compact-display-math` | Compact equations plus the spacing helper's independent source-aware gaps. |
-| `heading-decorator-levels` | Darkens prose heading labels to normal text colour at 65% opacity; still hides only H4–H6 labels, preserving heading text, counters and fold controls. |
+| `heading-decorator-levels` | Matches prose heading numbers to heading ink at full opacity, with a 0.5em gap after before-heading labels; hides only H4–H6 labels, preserving heading text, counters and fold controls. |
 | `compact-lists` | Compact interiors and 6px prose lead-ins; 1rem list-to-prose gaps, including Reading-view wrappers; larger heading breaks preserved. |
 | `comfortable-spacing` | 1.5 line height, 1.5rem prose gaps, 6px compact gaps; body-sized left-aligned tables with 1rem prose gaps / 2rem heading margin in Reading; structural/math spacing and Source blank lines remain 2rem. |
 | `h1-sections-title` | Reading H1 section rules/gaps and closing rule; separate small-caps filename title. Editing restores the 180px H1 inset and 90px closing gap using measured line/content padding, with paint-only rules rather than in-flow generated blocks. |

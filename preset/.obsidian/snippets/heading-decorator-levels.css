@@ -2,15 +2,35 @@
    The original title headings were removed and remaining levels promoted.
    Target only plugin labels, never the heading text or native folding controls. */
 
-/* Keep labels secondary but legible (upstream defaults to 20% opacity).
+/* Match the heading ink, without upstream's translucent label treatment.
    The body/attribute specificity also beats upstream per-opacity selectors. */
 body .custom-heading-decorator:is(
   .reading-custom-heading-decorator,
   .preview-custom-heading-decorator,
   .source-custom-heading-decorator
 )[data-decorator-opacity] {
-  color: var(--text-normal);
-  opacity: 0.65;
+  color: inherit;
+  opacity: 1;
+}
+
+/* Editor labels sit outside the coloured .cm-header text spans. */
+body .custom-heading-decorator:is(.preview-custom-heading-decorator, .source-custom-heading-decorator)[data-decorator-level="1"] {
+  color: var(--h1-color, inherit);
+}
+body .custom-heading-decorator:is(.preview-custom-heading-decorator, .source-custom-heading-decorator)[data-decorator-level="2"] {
+  color: var(--h2-color, inherit);
+}
+body .custom-heading-decorator:is(.preview-custom-heading-decorator, .source-custom-heading-decorator)[data-decorator-level="3"] {
+  color: var(--h3-color, inherit);
+}
+
+/* A modest gap that scales with the heading size (about 9–11px for H1–H3). */
+body .custom-heading-decorator:is(
+  .reading-custom-heading-decorator,
+  .preview-custom-heading-decorator,
+  .source-custom-heading-decorator
+)[data-decorator-opacity]:is(.before-heading-decorator, .before-inside-heading-decorator) {
+  margin-inline-end: 0.5em;
 }
 
 :is(.custom-heading-decorator, .heading-decorator-gutter-marker):is(

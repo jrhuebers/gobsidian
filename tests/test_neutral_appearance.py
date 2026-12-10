@@ -61,16 +61,20 @@ class NeutralAppearanceTests(unittest.TestCase):
         self.assertNotIn('margin-block-end:', block)
         self.assertIn('p:not([data-math-edge-start])', css)
 
-    def test_heading_numbers_are_darker_without_numbering_or_layout_changes(self):
+    def test_heading_numbers_match_heading_ink_with_a_scoped_extra_gap(self):
         css = (SNIPPETS / 'heading-decorator-levels.css').read_text()
         selector, block = re.search(
             r'(body \.custom-heading-decorator:is\([^}]+\)\[data-decorator-opacity\])'
             r'\s*\{([^}]+)\}', css).groups()
         for mode in ['reading', 'preview', 'source']:
             self.assertIn('.' + mode + '-custom-heading-decorator', selector)
-        self.assertIn('color: var(--text-normal);', block)
-        self.assertIn('opacity: 0.65;', block)
+        self.assertIn('color: inherit;', block)
+        self.assertIn('opacity: 1;', block)
         self.assertNotRegex(block, r'(?:display|font|margin|padding|width|height|transform|content)\s*:')
+        self.assertIn('margin-inline-end: 0.5em;', css)
+        self.assertIn(':is(.before-heading-decorator, .before-inside-heading-decorator)', css)
+        for level in [1, 2, 3]:
+            self.assertIn('color: var(--h' + str(level) + '-color, inherit);', css)
         for level in [4, 5, 6]:
             self.assertIn('[data-decorator-level="' + str(level) + '"]', css)
         self.assertIn('display: none !important;', css)
