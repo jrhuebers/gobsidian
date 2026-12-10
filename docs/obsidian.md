@@ -215,13 +215,12 @@ make the whole box scroll.
 For durable references, use ordinary Obsidian heading links or block IDs rather
 than assuming a displayed heading number is a permanent label.
 
-**Heading Decorator** adds display-only numbering/labels around headings; it
-is not a tool for rewriting heading text. Its source supports ordered,
-independent, spliced and custom labels, separate view settings, and optional
-outline integrations. No `data.json` was present in the inspected installation,
-so the bundled defaults apply: decoration in Reading and Live Preview, not
-Source mode; outline integrations off. The enabled `heading-decorator-levels`
-CSS hides the plugin's H4–H6 labels, leaving H1–H3 numbered. Prose-heading
+**Local heading numbers** adds display-only H1–H3 numbering in Reading and Live
+Preview, not Source. H4–H6 remain unnumbered. It replaces the optional legacy
+**Heading Decorator** for this workflow; **do not enable both**. Disable Heading
+Decorator, enable Local heading numbers yourself, then reopen an existing note
+once. No activation or app reload is forced by deployment. The existing
+`heading-decorator-levels` snippet works with both implementations. Prose-heading
 labels match their heading colour at **full opacity**, rather than the upstream
 20%. Reading labels inherit the heading ink; Live Preview/Source labels use the
 matching H1–H3 theme colours. Before-heading labels have a **0.5em gap** after
@@ -231,7 +230,7 @@ or folding controls, change counters, or affect outline/sidebar labels. The gap
 is deliberately horizontal; ordinary wrapping remains native. This numbering is
 presentation, not `\label`/`\ref`.
 
-Heading Decorator 3.1.2 can disable numbering for a **whole note** with frontmatter:
+Disable numbering for a **whole note** with frontmatter (supported by both):
 
 ```yaml
 ---
@@ -239,17 +238,30 @@ heading: false
 ---
 ```
 
-It has **no per-heading unnumbered directive**. A comment such as
-`<!-- unnumbered -->` currently does nothing to its counters; hiding an individual
-label with CSS would still increment/reset counters and can leave apparent gaps.
-Do not treat a proposed marker as an implemented feature. True per-heading
-exclusion needs a dedicated numbering implementation or an upstream enhancement,
-not a CSS-only change. A more compact proposed convention is Pandoc's standard
-unnumbered heading attribute, e.g. `## Background {-}` (`{-}` is shorthand for
-`{.unnumbered}`). **Not implemented in Obsidian here:** without a helper the
-attribute is ordinary visible heading text and may appear in outline/link names.
-A future helper must address counters and heading metadata/navigation, not just
-hide the marker in Reading view.
+With **Local heading numbers enabled**, both Pandoc-style suffixes work:
+
+```markdown
+## Background {-}
+## Details {.unnumbered}
+```
+
+These exact, whitespace-separated trailing attributes are equivalent. A marked
+heading neither increments its counter nor resets deeper counters; descendants
+continue the preceding state (it is not an unnumbered subtree). Reading hides the
+suffix without replacing heading/math/link/fold elements. Live Preview hides it
+on inactive headings and shows it for editing; Source remains literal Markdown.
+The legacy Heading Decorator does **not** recognize these attributes.
+
+The helper makes no note writes or core metadata mutations. Exact plain outline
+labels are cleaned while native line-based navigation stays intact. Rendered
+Markdown clicks and Source/Live Preview Ctrl/Cmd-clicks on native Wiki-link
+tokens can resolve clean heading links through copied metadata; native autocomplete, rich/ambiguous outline labels, hover previews, external
+Obsidian URIs and third-party tools may still show/require the authored suffix.
+Use the native marker-bearing link there. Universal clean heading-ID integration
+is not claimed. Its conservative source scanner supports top-level ATX and
+single-line Setext headings, not all complex nested/multiline Markdown.
+See the [helper README](../preset/.obsidian/plugins/local-heading-numbers/README.md)
+for exact scope, cleanup and testing limits. No native GUI verification is implied.
 
 ## Citations: three separate pieces
 
@@ -400,7 +412,8 @@ Preview, and only for the supported adjacent paragraph structure.
 | Plugin ID | Inspected version | Role |
 | --- | --- | --- |
 | `loupe` | 1.1.5 | Desktop viewer for non-Markdown files; not a magnifier. |
-| `heading-decorator` | 3.1.2 | Visual heading labels/numbering. |
+| `heading-decorator` | 3.1.2 | Optional legacy alternative; keep disabled when Local heading numbers is enabled. |
+| `local-heading-numbers` | 0.1.0 | H1–H3 numbering with `{-}` / `{.unnumbered}` exclusions; replaces legacy numbering. |
 | `local-fira-math` | 1.0.0 | Offline Fira font and matching MathJax metrics. |
 | `obsidian-latex` | 0.5.0 | Extended MathJax shared preamble. |
 | `better-pandoc-reference-list` | 3.1.4 | Desktop citation UI using Pandoc and bibliography. |
@@ -415,9 +428,9 @@ app**; the manifest's broad Office description does not mean every format has
 an in-app renderer. HTML uses a sandboxed iframe with scripts allowed and can
 inline local assets: preview trusted HTML only, not arbitrary active content.
 
-The established community list contains seven IDs; Local source editor is an
-additional, manually activated plugin. The desired activation order records all
-eight, with the source editor before Loupe. A saved ID is not proof that a plugin
+The desired activation order records eight plugins: Local heading numbers
+replaces Heading Decorator; Local source editor precedes Loupe. Installation
+alone does not change the existing live activation list. A saved ID is not proof that a plugin
 loaded successfully. Third-party minimums also matter: Heading Decorator
 requires Obsidian 1.13.0, Better Pandoc 1.8.7, and Minimal 1.9.0.
 After installation, review/trust plugins in Settings → Community plugins and
@@ -452,7 +465,7 @@ command and the exact starter deviations. The starter passed integrity checks
 and disposable installation/refusal tests;
 that is not actual app GUI verification. Inspect `--help` before use. It must never be
 used to merge into, overwrite or “repair” an existing real vault. The starter
-contains approved configuration, snippets, preamble and the four vetted local
+contains approved configuration, snippets, preamble and the five vetted local
 plugins (including Fira assets/licenses), not research notes or bibliography
 entries. A configuration snapshot is not an instruction to force-enable plugins.
 
@@ -485,7 +498,8 @@ not something Cmd+S runs, and not required for normal Obsidian editing.
 | Cmd+S changed code examples | Expected whole-note conversion; undo once with Cmd+Z. |
 | Citekeys stay unresolved | Plugin activation, Pandoc executable, bibliography path/key, then CSL/network; diagnose separately. |
 | Layout/rails/headings differ | Minimal installed/selected, readable width on, enabled snippet list, pane width and view mode. |
-| Numbering is absent in Source | Expected Heading Decorator default; its H4–H6 labels are intentionally hidden everywhere by CSS. |
+| Numbering is absent in Source | Expected: Local heading numbers decorates Reading/Live Preview, not literal Source; H4–H6 have no labels. |
+| Unnumbered attributes remain visible/count as headings | Disable legacy Heading Decorator, enable Local heading numbers, reopen the note; use exact trailing `{-}` or `{.unnumbered}`. |
 | `.csl`/`.sty`/`.tex`/`.bib` missing or read-only | Enable Local source editor; for `.tex`, load it before Loupe (disable Loupe → enable source editor → re-enable Loupe), or use Edit source. Files must be inside the vault. |
 | A plugin cannot enable | Installed files, manifest minimum version, Restricted Mode/trust and console error; do not enable unrelated plugins. |
 

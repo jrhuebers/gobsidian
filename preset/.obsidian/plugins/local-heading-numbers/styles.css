@@ -1,0 +1,21 @@
+/* Own decorations only; compatible with heading-decorator-levels colours/gaps. */
+.custom-heading-decorator[data-local-heading-number] {
+  display: inline-block;
+  font: inherit;
+  color: inherit;
+  opacity: 1;
+  margin-inline-end: 0.5em;
+  user-select: none;
+}
+.cm-focused .cm-active .preview-custom-heading-decorator[data-local-heading-number] {
+  display: none;
+}
+/* Preserve the native heading fold affordance on hover/collapse. */
+.markdown-preview-view.allow-fold-headings [data-heading]:hover .reading-custom-heading-decorator[data-local-heading-number],
+.is-collapsed .reading-custom-heading-decorator[data-local-heading-number] {
+  translate: -16px;
+}
+.markdown-preview-view.allow-fold-headings [data-heading][dir="rtl"]:hover .reading-custom-heading-decorator[data-local-heading-number],
+.is-collapsed [dir="rtl"] .reading-custom-heading-decorator[data-local-heading-number] {
+  translate: 16px;
+}

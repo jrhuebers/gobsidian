@@ -19,11 +19,12 @@ This is the canonical source; dotfiles now contains migration pointers only.
 
 | Path | Purpose |
 | --- | --- |
-| `preset/` | Reviewed settings, all 16 enabled CSS snippets, four custom plugins with offline Fira assets/licenses, shared notation, empty bibliography. |
+| `preset/` | Reviewed settings, all 16 enabled CSS snippets, five custom plugins with offline Fira assets/licenses, shared notation, empty bibliography. |
 | `dependencies.json` | Observed app/MathJax/theme/plugin versions, desired activation order, upstream repositories, installed-file SHA-256s and deliberate starter differences. Third-party plugin/theme binaries are **not** vendored. |
 | `snapshot.json` | SHA-256 for every preset file. A consistency check, not a signed upstream authenticity guarantee. |
 | `bootstrap.py` | Standard-library Python tool: verifies the preset, then copies into an absent or **completely empty** destination. No merge, overwrite, download, activation or reload. |
 | `tests/` | Disposable starter/no-clobber tests and synthetic plugin refresh/source-editor lifecycle tests, never real-vault tests. |
+| `local-heading-numbers/` | Original numbering source and dependency-free builder for `{-}` / `{.unnumbered}` heading exclusions. |
 | `latex-to-obsidian/` | Portable converter 0.1.6, including its bounded plan format, renderer and synthetic tests; no machine-local plans or research corpus. |
 | `skills/latex-to-obsidian/SKILL.md` | Optional assistant workflow for faithful, human-planned conversion. |
 
@@ -66,7 +67,10 @@ partial files for review; use another fresh target instead of forcing a retry.
 Before expecting the complete appearance:
 
 1. Install **Minimal** (observed version 8.0.0) through Appearance → Themes.
-2. Install the four third-party plugins listed in `dependencies.json`. Prefer
+2. Install the three third-party plugins in the desired activation order:
+   Loupe, Extended MathJax and Better Pandoc Reference List. Heading Decorator is
+   recorded as an optional legacy alternative, **not** a plugin to enable with
+   Local heading numbers. Prefer
    the recorded versions/reviewed release assets; current catalog releases may
    differ. Loupe may require manual release installation rather than the catalog.
    Copy only `main.js`, `manifest.json`, and `styles.css` when supplied, not whole
@@ -75,7 +79,9 @@ Before expecting the complete appearance:
    matters. A mismatch requires version/content review, not relabeling as verified.
 4. Trust and enable community plugins yourself in the desired order in the lock.
    All eight IDs are recorded, but the starter's activation list is deliberately
-   `[]`. The four custom plugin directories are already installed locally.
+   `[]`. The five custom plugin directories are already installed locally.
+   For an existing vault, disable legacy Heading Decorator before enabling
+   Local heading numbers, then reopen a note; never run both numbering plugins.
    Enable **Local source editor before Loupe**: Loupe also claims `.tex` files.
    For an existing installation, disable Loupe, enable Local source editor, then
    re-enable Loupe; do this yourself, without replacing the current activation list.
@@ -116,11 +122,14 @@ python3 -m unittest discover -s tests -v
 python3 -m unittest discover -s latex-to-obsidian/tests -v
 node tests/test_math_spacing_refresh.cjs
 node tests/test_source_editor.cjs
+node --test tests/test_heading_number_*.cjs
+node local-heading-numbers/build.cjs --check
 ```
 
 The current portable snapshot passed 23 starter safety tests, four citation-style
 checks (two use Pandoc when available), twelve appearance guards, nine source-editor
-contract checks (including 4,000 seeded Unicode/line-ending edits), and 80 converter tests.
+contract checks (including 4,000 seeded Unicode/line-ending edits), 18 heading-number
+model/API checks, and 80 converter tests.
 Rendering/GUI verification is a separate layer; use the system guide and converter
 renderer instructions. Fira needs Obsidian's MathJax **4.1 CHTML** engine and falls
 back with a notice on incompatibility. Desktop Pandoc plugins and the renderer

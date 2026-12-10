@@ -41,7 +41,8 @@
       },
       "repository": "dragonish/obsidian-heading-decorator",
       "releases": "https://github.com/dragonish/obsidian-heading-decorator/releases",
-      "installation": "Install through the community catalog or reviewed release assets. Match observed versions/hashes for exact reconstruction; review upgrades explicitly."
+      "installation": "Optional legacy alternative only. Keep disabled when Local heading numbers is enabled; the legacy plugin does not understand unnumbered attributes. Recorded hashes remain those of the unmodified upstream release.",
+      "optional_legacy_alternative": true
     },
     "obsidian-latex": {
       "name": "Extended MathJax",
@@ -76,7 +77,7 @@
   "desired_enabled_order": [
     "local-source-editor",
     "loupe",
-    "heading-decorator",
+    "local-heading-numbers",
     "local-fira-math",
     "obsidian-latex",
     "better-pandoc-reference-list",
@@ -117,6 +118,15 @@
       "version": "0.1.1",
       "minAppVersion": "1.8.7",
       "description": "Edit csl, sty, tex and bib files as literal plain text in an Obsidian pane.",
+      "author": "gobsidian contributors",
+      "isDesktopOnly": false
+    },
+    "local-heading-numbers": {
+      "id": "local-heading-numbers",
+      "name": "Local heading numbers",
+      "version": "0.1.0",
+      "minAppVersion": "1.8.7",
+      "description": "H1\u2013H3 numbering with Pandoc-style unnumbered heading attributes, without editing Markdown.",
       "author": "gobsidian contributors",
       "isDesktopOnly": false
     }
