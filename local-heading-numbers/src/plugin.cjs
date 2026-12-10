@@ -126,8 +126,10 @@ module.exports = class LocalHeadingNumbers extends Plugin {
   }
   decorate(record) {
     const { element, context } = record;
-    // Detached progressive-render sections retain their last valid decorations.
-    if (this.stopped || !element.isConnected) return;
+    // Obsidian postprocesses progressive-render sections before DOM attachment.
+    // Its public context can resolve those detached sections; connectivity is
+    // not a validity check. Missing source coordinates below still fail closed.
+    if (this.stopped) return;
     const headings = [...(element.matches(HEADINGS) ? [element] : []), ...element.querySelectorAll(HEADINGS)].filter(h => owns(element, h));
     const jobs = [];
     for (const heading of headings) {

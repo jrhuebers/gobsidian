@@ -1,4 +1,4 @@
-# Local heading numbers 0.1.0
+# Local heading numbers 0.1.1
 
 Original local H1–H3 numbering with two equivalent, trailing unnumbered markers:
 
@@ -34,7 +34,10 @@ and display the suffixes. Remove suffixes yourself only if that is desired.
 - **Reading:** numbered spans are added without replacing heading, math, link or
   fold-control nodes. Recognized suffix text is hidden; `data-heading` is cleaned.
   Source positions, not title guesses, map rendered headings. Missing coordinates
-  leave the native rendering alone. Detached cached sections retain decorations.
+  leave the native rendering alone. Progressive-render sections are decorated
+  before DOM attachment when their public context provides valid coordinates;
+  detached state alone must never suppress numbering. This fixes the 0.1.0
+  Reading-view regression. Detached cached sections retain decorations.
 - **Live Preview:** supported inline CodeMirror widgets supply numbers. The suffix
   is hidden on inactive headings and visible when editing that heading. Native
   heading markup/folding remains; no block spacer or document transaction.

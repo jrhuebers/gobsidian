@@ -413,7 +413,7 @@ Preview, and only for the supported adjacent paragraph structure.
 | --- | --- | --- |
 | `loupe` | 1.1.5 | Desktop viewer for non-Markdown files; not a magnifier. |
 | `heading-decorator` | 3.1.2 | Optional legacy alternative; keep disabled when Local heading numbers is enabled. |
-| `local-heading-numbers` | 0.1.0 | H1–H3 numbering with `{-}` / `{.unnumbered}` exclusions; replaces legacy numbering. |
+| `local-heading-numbers` | 0.1.1 | H1–H3 numbering with `{-}` / `{.unnumbered}` exclusions; replaces legacy numbering. |
 | `local-fira-math` | 1.0.0 | Offline Fira font and matching MathJax metrics. |
 | `obsidian-latex` | 0.5.0 | Extended MathJax shared preamble. |
 | `better-pandoc-reference-list` | 3.1.4 | Desktop citation UI using Pandoc and bibliography. |
@@ -499,6 +499,7 @@ not something Cmd+S runs, and not required for normal Obsidian editing.
 | Citekeys stay unresolved | Plugin activation, Pandoc executable, bibliography path/key, then CSL/network; diagnose separately. |
 | Layout/rails/headings differ | Minimal installed/selected, readable width on, enabled snippet list, pane width and view mode. |
 | Numbering is absent in Source | Expected: Local heading numbers decorates Reading/Live Preview, not literal Source; H4–H6 have no labels. |
+| Ordinary H1–H3 numbers missing in Reading | Use Local heading numbers 0.1.1+: 0.1.0 incorrectly skipped progressive-render sections while detached. Toggle this plugin off/on after copying the update, then reopen the note; no app-wide reload required. |
 | Unnumbered attributes remain visible/count as headings | Disable legacy Heading Decorator, enable Local heading numbers, reopen the note; use exact trailing `{-}` or `{.unnumbered}`. |
 | `.csl`/`.sty`/`.tex`/`.bib` missing or read-only | Enable Local source editor; for `.tex`, load it before Loupe (disable Loupe → enable source editor → re-enable Loupe), or use Edit source. Files must be inside the vault. |
 | A plugin cannot enable | Installed files, manifest minimum version, Restricted Mode/trust and console error; do not enable unrelated plugins. |

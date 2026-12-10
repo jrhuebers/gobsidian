@@ -48,6 +48,17 @@ test('Source Ctrl/Cmd Wiki-heading clicks resolve clean titles but literal code 
  assert.equal(h.plugin.followEditorLink({...event,defaultPrevented:false,target:{closest:()=>null}},view),false);assert.equal(h.opened.length,1);
 });
 
+test('Reading decorates initially detached progressive-render sections before attachment',()=>{
+ const h=setup(),spans=[];
+ const heading={tagName:'H2',closest:()=>null,querySelectorAll:()=>spans,firstChild:null,
+  ownerDocument:{createElement:()=>({dataset:{},setAttribute(){}})},insertBefore:span=>spans.push(span)};
+ const element={isConnected:false,matches:()=>false,closest:()=>null,
+  querySelectorAll:selector=>selector==='h1,h2,h3,h4,h5,h6'?[heading]:[]};
+ const record={element,context:{sourcePath:'note.md',getSectionInfo:()=>({text:'# Root\n\n## Ordinary',lineStart:2,lineEnd:2})},textEdits:[],attributes:[]};
+ h.plugin.decorate(record);assert.equal(spans.length,1);assert.equal(spans[0].textContent,'1.1');
+ element.isConnected=true;h.plugin.decorate(record);assert.equal(spans.length,1,'attachment preserves the existing label instead of duplicating it');
+});
+
 test('public lifecycle registration and empty unload need no app IO or renderer rebuild',()=>{
  const h=setup();assert.equal(typeof h.processor,'function');h.handlers.changed({path:'note.md'});h.plugin.onunload();assert.equal(h.plugin.records.size,0);assert.equal(h.plugin.models.size,0);assert.equal(h.plugin.stopped,true);
 });
