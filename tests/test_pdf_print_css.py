@@ -1,0 +1,213 @@
+"""Dependency-free guards for the native-PDF print rules in the appearance snippets.
+
+These checks inspect the snippet bytes only. They do not render a PDF or prove
+that Obsidian's export pipeline picks these snippets up; a real export in the
+app remains a separate manual check. The expected print DOM is
+`.print > .markdown-preview-view.markdown-rendered`, with an optional direct
+child filename h1 (no data-heading) followed by one wrapper div per rendered
+top-level element. Print wrappers carry no .el-h1 or .markdown-preview-section.
+"""
+from pathlib import Path
+import re
+import unittest
+
+SNIPPETS = Path(__file__).resolve().parents[1] / 'preset/.obsidian/snippets'
+H1 = SNIPPETS / 'h1-sections-title.css'
+DECORATOR = SNIPPETS / 'heading-decorator-levels.css'
+
+
+def no_comments(css):
+    return re.sub(r'/\*[\s\S]*?\*/', '', css)
+
+
+def print_blocks(css):
+    """Every `@media print { ... }` body, with balanced outer braces removed."""
+    text = no_comments(css)
+    blocks = []
+    for match in re.finditer(r'@media\s+print\s*\{', text):
+        start = match.end() - 1
+        depth = 0
+        for index in range(start, len(text)):
+            if text[index] == '{':
+                depth += 1
+            elif text[index] == '}':
+                depth -= 1
+                if depth == 0:
+                    blocks.append(text[start + 1:index])
+                    break
+        else:
+            raise AssertionError('unbalanced @media print block')
+    return blocks
+
+
+def parse_rules(text, context=()):
+    """Flat rules as (selector, body, enclosing at-rule context) triples."""
+    rules = []
+    depth = 0
+    prelude_start = 0
+    body_start = 0
+    prelude = ''
+    for index, char in enumerate(text):
+        if char == '{':
+            if depth == 0:
+                prelude = text[prelude_start:index].strip()
+                body_start = index + 1
+            depth += 1
+        elif char == '}':
+            depth -= 1
+            if depth == 0:
+                body = text[body_start:index]
+                if prelude.startswith('@'):
+                    rules.append((prelude, body, context))
+                    rules.extend(parse_rules(body, context + (prelude,)))
+                else:
+                    rules.append((prelude, body, context))
+                prelude_start = index + 1
+        elif char == ';' and depth == 0:
+            # At-rule bodies may hold declarations before a nested block.
+            prelude_start = index + 1
+    return rules
+
+
+def outside_print(css):
+    text = no_comments(css)
+    for match in reversed(list(re.finditer(r'@media\s+print\s*\{', text))):
+        start = match.end() - 1
+        depth = 0
+        for index in range(start, len(text)):
+            if text[index] == '{':
+                depth += 1
+            elif text[index] == '}':
+                depth -= 1
+                if depth == 0:
+                    text = text[:match.start()] + text[index + 1:]
+                    break
+    return text
+
+
+class PdfPrintCssTests(unittest.TestCase):
+    def setUp(self):
+        self.h1_css = H1.read_text()
+        self.decorator_css = DECORATOR.read_text()
+        self.h1_blocks = print_blocks(self.h1_css)
+        self.decorator_blocks = print_blocks(self.decorator_css)
+        self.assertEqual(len(self.h1_blocks), 1, 'one print block expected in h1 CSS')
+        self.assertEqual(len(self.decorator_blocks), 1, 'one print block expected in decorator CSS')
+        self.h1_rules = parse_rules(self.h1_blocks[0])
+        self.decorator_rules = parse_rules(self.decorator_blocks[0])
+
+    def selector_body(self, rules, fragment):
+        matches = [(selector, body) for selector, body, context in rules
+                   if not context and fragment in selector]
+        self.assertTrue(matches, 'no print rule for ' + fragment)
+        return matches[0]
+
+    def test_print_rules_are_scoped_to_the_native_pdf_dom(self):
+        for rules in (self.h1_rules, self.decorator_rules):
+            for selector, _body, context in rules:
+                if selector.startswith('@'):
+                    self.assertIn(selector, ('@page', '@bottom-center'),
+                                  'unexpected at-rule ' + selector)
+                    self.assertIn(context, ((), ('@page',)))
+                    continue
+                self.assertTrue(selector.startswith('.print .markdown-preview-view.markdown-rendered'),
+                                'unscoped print selector: ' + selector)
+                self.assertNotIn('markdown-source-view', selector)
+        # Screen styling must stay untouched: print-only tooling outside the block is a leak.
+        for css in (self.h1_css, self.decorator_css):
+            self.assertNotRegex(outside_print(css),
+                                r'(?:break-before|break-after|break-inside|counter\(page\)|@page)')
+
+    def test_page_footer_counts_pages_and_reserves_the_bottom_margin(self):
+        page = [body for selector, body, context in self.h1_rules
+                if selector == '@page' and not context]
+        self.assertEqual(len(page), 1)
+        self.assertRegex(page[0], r'margin-bottom:\s*16mm;')
+        footer = [(selector, body) for selector, body, context in self.h1_rules
+                  if selector == '@bottom-center' and context == ('@page',)]
+        self.assertEqual(len(footer), 1)
+        self.assertRegex(footer[0][1], r'content:\s*counter\(page\);')
+
+    def test_decorative_h1_stroke_and_end_rule_are_removed_on_paper(self):
+        selector, body = self.selector_body(self.h1_rules, 'h1[data-heading]')
+        self.assertIn('markdown-rendered', selector)
+        self.assertIn('border-block-start: 0;', body)
+        self.assertIn('border-image: none;', body)
+        self.assertIn('padding-block-start: 0;', body)
+        end_selector, end_body = self.selector_body(self.h1_rules, '.markdown-preview-section::after')
+        self.assertTrue(end_selector.endswith('.markdown-preview-section::after'))
+        self.assertIn('content: none;', end_body)
+        self.assertIn('border-block-start: 0;', end_body)
+        # Authored content is never neutralised: the print block styles no hr/table/img.
+        for selector, _body, _context in self.h1_rules:
+            self.assertNotRegex(selector, r'(?:^|[\s>+~])hr\b')
+            self.assertNotIn('table', selector)
+            self.assertNotIn('img', selector)
+
+    def test_screen_180px_inset_does_not_reach_the_printed_page(self):
+        _selector, body = self.selector_body(self.h1_rules, 'h1[data-heading]')
+        for screen_value in ('11.25', '5.625', 'font-text-size', 'border-image-outset'):
+            self.assertNotIn(screen_value, body)
+        self.assertIn('margin-block-start: var(--p-spacing, 1em);', body)
+
+    def test_each_real_h1_starts_a_page_except_a_leading_one(self):
+        _selector, body = self.selector_body(self.h1_rules, 'h1[data-heading]')
+        self.assertIn('break-before: page;', body)
+        self.assertIn('break-after: avoid;', body)
+        exception_selector, exception_body = self.selector_body(
+            self.h1_rules, 'div:first-of-type > h1[data-heading]')
+        self.assertIn('break-before: auto;', exception_body)
+        self.assertNotEqual(exception_body, body, 'the leading H1 must not open an empty page')
+
+    def test_native_filename_heading_is_not_numbered_or_forced_onto_a_page(self):
+        selector, body = self.selector_body(self.h1_rules, 'h1:not([data-heading])')
+        self.assertIn('> h1:not([data-heading])', selector)
+        self.assertIn('break-before: auto;', body)
+        self.assertIn('border-block-start: 0;', body)
+        self.assertNotIn('break-before: page', body)
+        self.assertNotRegex(body, r'display:\s*none')
+        # Only the native filename title is matched, never a real section heading.
+        for print_selector, _body, _context in self.h1_rules:
+            if 'not([data-heading])' in print_selector:
+                self.assertNotIn('[data-heading]', print_selector.replace('not([data-heading])', ''))
+
+    def test_other_headings_avoid_a_stranded_page_break(self):
+        selector, body = self.selector_body(self.h1_rules, ':is(h2, h3, h4, h5, h6)[data-heading]')
+        for level in ['h2', 'h3', 'h4', 'h5', 'h6']:
+            self.assertIn(level, selector)
+        self.assertIn('break-after: avoid;', body)
+        self.assertIn('break-inside: avoid;', body)
+
+    def test_print_shows_the_hidden_h4_h6_number_labels_only(self):
+        selector, body = self.selector_body(self.decorator_rules, 'data-local-heading-number')
+        for level in ['4', '5', '6']:
+            self.assertIn('[data-decorator-level="' + level + '"]', selector)
+        self.assertIn('display: inline-block !important;', body)
+        self.assertIn('opacity: 1 !important;', body)
+        self.assertIn('margin-inline-end: 0.5em;', body)
+        self.assertNotIn('heading-decorator-gutter-marker', selector)
+
+    def test_print_labels_have_no_hover_shift_or_timing(self):
+        _selector, body = self.selector_body(self.decorator_rules, 'data-local-heading-number')
+        self.assertIn('translate: none !important;', body)
+        self.assertIn('transition: none !important;', body)
+        self.assertNotRegex(body, r'translate:\s*-?\d')
+
+    def test_on_screen_rules_survive_verbatim(self):
+        screen_h1 = no_comments(self.h1_css)
+        for declaration in ('--h1-section-gap: calc(11.25 * var(--font-text-size, 1rem));',
+                            'border-block-start: 2px solid var(--text-muted);',
+                            'border-image-outset: 0 100vw;'):
+            self.assertIn(declaration, screen_h1)
+        screen_decorator = no_comments(self.decorator_css)
+        for declaration in ('transition: translate 0.25s ease-out;',
+                            'display: none !important;',
+                            'margin-inline-end: 0.5em;',
+                            'color: var(--h1-color, inherit);'):
+            self.assertIn(declaration, screen_decorator)
+        self.assertLess(screen_h1.index('@media print'), len(screen_h1))
+        self.assertLess(screen_decorator.index('@media print'), len(screen_decorator))
+
+
+if __name__ == '__main__':
+    unittest.main()

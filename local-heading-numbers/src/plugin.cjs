@@ -1,5 +1,6 @@
 /* Original local heading-number helper. Bundled with model.cjs; public APIs only. */
-const { parseDocument, stripMarker } = require('./model.cjs');
+const { parseDocument, stripMarker, numberHeading, headingDisabled } = require('./model.cjs');
+const { decorateDashes, restoreDashes } = require('./typography.cjs');
 const { Plugin, MarkdownRenderChild, editorLivePreviewField, editorInfoField, parseLinktext, resolveSubpath } = require('obsidian');
 const { ViewPlugin, Decoration, WidgetType, EditorView } = require('@codemirror/view');
 const { Prec } = require('@codemirror/state');
@@ -38,7 +39,9 @@ function editorDecorations(state, model) {
 }
 
 function restore(record) {
+  restoreDashes(record.dashEdits || []);
   const unchanged = heading => {
+    if (record.isPrint) return true;
     const saved = record.sourceLines?.get(heading);
     if (!saved) return false;
     try {
@@ -80,8 +83,9 @@ module.exports = class LocalHeadingNumbers extends Plugin {
   onload() {
     this.stopped = false;
     this.records = new Set(); this.models = new Map(); this.outlineObservers = new Map(); this.outlineEdits = new Map();
+    this.printTitles = new WeakMap();
     this.registerMarkdownPostProcessor((element, context) => {
-      const record = { element, context, textEdits: [], attributes: [] };
+      const record = { element, context, textEdits: [], attributes: [], dashEdits: [], isPrint: element.matches('.print > .markdown-preview-view') };
       const click = event => this.followCleanLink(event, context.sourcePath, element);
       record.click = click;
       element.addEventListener('click', click, true);
@@ -95,11 +99,12 @@ module.exports = class LocalHeadingNumbers extends Plugin {
         }
       }
       context.addChild(new HeadingChild(element));
+      if (record.isPrint) return this.decoratePrint(record);
       this.decorate(record);
     }, 100);
     this.registerEvent(this.app.metadataCache.on('changed', file => {
       this.models.delete(file.path);
-      for (const record of this.records) if (record.context.sourcePath === file.path) this.decorate(record);
+      for (const record of this.records) if (record.context.sourcePath === file.path && !record.isPrint) this.decorate(record);
       this.refreshOutlines();
     }));
     this.registerEvent(this.app.workspace.on('layout-change', () => this.refreshOutlines()));
@@ -142,7 +147,7 @@ module.exports = class LocalHeadingNumbers extends Plugin {
       const h = candidates.find(h => h.line === section.lineStart);
       if (h) jobs.push({ heading, h, sourceText: section.text });
     }
-    if (!jobs.length) return; // Missing/ambiguous coordinates: don't guess by title.
+    if (!jobs.length) { this.typography(record); return; } // Never guess heading numbers.
     const sourceLines = new Map(jobs.map(({ heading, h, sourceText }) => [heading, {
       text: sourceText.split('\n').slice(h.line, h.endLine + 1).join('\n'), count: h.endLine - h.line + 1
     }]));
@@ -153,26 +158,60 @@ module.exports = class LocalHeadingNumbers extends Plugin {
       if (h.number ? spans.length !== 1 || spans[0].textContent !== h.number : spans.length !== 0) return false;
       return !h.unnumbered || (!ATTRIBUTE.test(tailText(heading)?.data || '') && !ATTRIBUTE.test(heading.getAttribute('data-heading') || ''));
     });
-    if (intact) { record.sourceLines = sourceLines; return; }
+    if (intact) { record.sourceLines = sourceLines; this.typography(record); return; }
     restore(record);
     record.sourceLines = sourceLines; record.fingerprint = fingerprint; record.headingNodes = jobs.map(j => j.heading);
-    for (const { heading, h } of jobs) {
-      if (h.unnumbered) {
-        stripRenderedMarker(heading, record);
-        const before = heading.getAttribute('data-heading');
-        if (before !== null) {
-          const after = cleanTitle(before);
-          if (after !== before) { heading.setAttribute('data-heading', after); record.attributes.push({ node: heading, before, after }); }
-        }
-      }
-      if (h.number) {
-        const span = heading.ownerDocument.createElement('span');
-        span.className = 'custom-heading-decorator reading-custom-heading-decorator before-heading-decorator';
-        span.dataset.decoratorLevel = String(h.level); span.dataset.decoratorOpacity = '100%'; span.dataset.localHeadingNumber = '';
-        span.setAttribute('aria-hidden', 'true'); span.textContent = h.number;
-        heading.insertBefore(span, heading.firstChild);
+    for (const { heading, h } of jobs) this.decorateHeading(record, heading, h);
+    this.typography(record);
+  }
+  typography(record) {
+    // Public container ownership works even before a Reading section is attached.
+    const reading = record.context.containerEl?.closest('.markdown-preview-view') || record.element.closest('.markdown-preview-view');
+    if (!record.isPrint && !reading) return;
+    record.dashEdits ||= [];
+    decorateDashes(record.element, record.dashEdits);
+  }
+  decoratePrint(record) {
+    // Native PDF exposes the COMPLETE export snapshot in DOM order. Its native
+    // data-heading attributes retain authored inline Markdown/marker text, so
+    // no source reread, cache mutation, title guessing or live-file race is needed.
+    if (this.stopped) return;
+    const counters = [0, 0, 0, 0, 0, 0];
+    const value = record.context.frontmatter?.heading;
+    const disabled = headingDisabled(value);
+    // Native PDF wraps source blocks; its optional filename H1 is a direct child
+    // and must not become a numbered section. Ignore nested callout/embed titles.
+    const wrapped = [...record.element.children].flatMap(wrapper => wrapper.tagName === 'DIV'
+      ? [...wrapper.children].filter(h => h.matches(HEADINGS)) : []);
+    const headings = wrapped.filter(h => h.hasAttribute('data-heading'));
+    if (headings.length !== wrapped.length) console.warn('Local heading numbers: HTML/unsupported PDF headings without native data-heading attributes are not counted.');
+    for (const heading of headings) {
+      const level = Number(heading.tagName.slice(1));
+      if (!this.printTitles.has(heading)) this.printTitles.set(heading, heading.getAttribute('data-heading'));
+      const h = numberHeading(level, this.printTitles.get(heading), counters, { maxLevel: 6, disabled });
+      this.decorateHeading(record, heading, { ...h, level });
+    }
+    this.typography(record);
+  }
+  decorateHeading(record, heading, h) {
+    if (h.unnumbered) {
+      stripRenderedMarker(heading, record);
+      const before = heading.getAttribute('data-heading');
+      if (before !== null) {
+        const after = cleanTitle(before);
+        if (after !== before) { heading.setAttribute('data-heading', after); record.attributes.push({ node: heading, before, after }); }
       }
     }
+    const spans = [...heading.querySelectorAll('[data-local-heading-number]')];
+    if (h.number) {
+      const existing = spans.shift();
+      const span = existing || heading.ownerDocument.createElement('span');
+      span.className = 'custom-heading-decorator reading-custom-heading-decorator before-heading-decorator';
+      span.dataset.decoratorLevel = String(h.level); span.dataset.decoratorOpacity = '100%'; span.dataset.localHeadingNumber = '';
+      span.setAttribute('aria-hidden', 'true'); span.textContent = h.number;
+      if (!existing) heading.insertBefore(span, heading.firstChild);
+    }
+    spans.forEach(span => span.remove());
   }
   followCleanLink(event, sourcePath, root) {
     if (this.stopped || event.defaultPrevented || event.button !== 0 || event.altKey || event.shiftKey) return;

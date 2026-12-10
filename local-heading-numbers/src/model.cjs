@@ -24,8 +24,23 @@ function stripMarker(raw) {
   return { title: raw.slice(0, match.index).trimEnd(), unnumbered: true,
     markerStart: match.index, markerEnd: raw.length };
 }
+function headingDisabled(value) {
+  return value === false || value === 0 || (typeof value === 'string' && /^(?:false|off|no|0)$/i.test(value.trim()));
+}
+function numberHeading(level, rawTitle, counters, { maxLevel = 3, disabled = false } = {}) {
+  if (!Number.isInteger(level) || level < 1 || level > 6) throw new RangeError('heading level must be 1–6');
+  const marker = stripMarker(rawTitle);
+  let number = null;
+  if (!marker.unnumbered) {
+    counters[level - 1]++;
+    for (let j = level; j < counters.length; j++) counters[j] = 0;
+    if (level <= maxLevel && !disabled) number = counters.slice(0, level).filter(n => n > 0).join('.');
+  }
+  return { ...marker, number };
+}
 const HTML_BLOCK = /^ {0,3}<\/?(?:address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul)(?:\s|\/?>|$)/i;
-function parseDocument(text) {
+function parseDocument(text, { maxLevel = 3 } = {}) {
+  if (!Number.isInteger(maxLevel) || maxLevel < 1 || maxLevel > 6) throw new RangeError('maxLevel must be 1–6');
   const rawLines = text.split('\n'), lines = rawLines.map(l => l.endsWith('\r') ? l.slice(0, -1) : l);
   const starts = []; let offset = 0;
   for (const l of rawLines) { starts.push(offset); offset += l.length + 1; }
@@ -36,7 +51,10 @@ function parseDocument(text) {
     const line = lines[i], next = lines[i + 1] || '';
     if (yaml) {
       if (i && /^(?:---|\.\.\.)\s*$/.test(line)) yaml = false;
-      else if (/^heading:\s*(?:false|off|no|0)\s*(?:#.*)?$/i.test(line)) disabled = true;
+      else {
+        const setting = line.match(/^heading:\s*(?:"([^"]*)"|'([^']*)'|([^#]*?))\s*(?:#.*)?$/);
+        if (setting) disabled = headingDisabled(setting[1] ?? setting[2] ?? setting[3]);
+      }
       continue;
     }
     if (fence) {
@@ -76,13 +94,8 @@ function parseDocument(text) {
     } else if (line.trim() && /^ {0,3}(?:=+|-+)\s*$/.test(next) && !/^\s*(?:[-*_]\s*){3,}$/.test(line)) {
       level = next.trim()[0] === '=' ? 1 : 2; body = line.trim(); bodyColumn = line.indexOf(body); endLine = i + 1;
     } else continue;
-    const marker = stripMarker(body);
-    let number = null;
-    if (!marker.unnumbered) {
-      counters[level - 1]++;
-      for (let j = level; j < counters.length; j++) counters[j] = 0;
-      if (level <= 3 && !disabled) number = counters.slice(0, level).filter(n => n > 0).join('.');
-    }
+    const marker = numberHeading(level, body, counters, { maxLevel, disabled });
+    const number = marker.number;
     const heading = { line: i, endLine, from: starts[i], to: starts[endLine] + lines[endLine].length,
       level, rawTitle: body, title: marker.title, number, unnumbered: marker.unnumbered,
       markerFrom: marker.unnumbered ? starts[i] + bodyColumn + marker.markerStart : null,
@@ -92,4 +105,4 @@ function parseDocument(text) {
   }
   return { headings, disabled };
 }
-module.exports = { parseDocument, stripMarker };
+module.exports = { parseDocument, stripMarker, numberHeading, headingDisabled };

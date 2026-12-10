@@ -122,14 +122,15 @@ python3 -m unittest discover -s tests -v
 python3 -m unittest discover -s latex-to-obsidian/tests -v
 node tests/test_math_spacing_refresh.cjs
 node tests/test_source_editor.cjs
-node --test tests/test_heading_number_*.cjs
+node --test tests/test_heading_number_*.cjs tests/test_render_typography.cjs
 node local-heading-numbers/build.cjs --check
 ```
 
 The current portable snapshot passed 23 starter safety tests, four citation-style
-checks (two use Pandoc when available), thirteen appearance guards, nine source-editor
-contract checks (including 4,000 seeded Unicode/line-ending edits), 19 heading-number
-model/API checks, and 80 converter tests.
+checks (two use Pandoc when available), thirteen appearance guards, ten print-CSS
+guards, nine source-editor contract checks (including 4,000 seeded Unicode/line-ending
+edits), 23 heading-number model/API checks, two render-typography checks, and 80
+converter tests.
 Rendering/GUI verification is a separate layer; use the system guide and converter
 renderer instructions. Fira needs Obsidian's MathJax **4.1 CHTML** engine and falls
 back with a notice on incompatibility. Desktop Pandoc plugins and the renderer

@@ -52,3 +52,26 @@ body .reading-custom-heading-decorator[data-local-heading-number] {
 ) {
   display: none !important;
 }
+
+/* Native PDF export keeps the on-screen label ink, opacity and gap but must
+   show the H4-H6 numbers that reading mode hides; the PDF numbering pass
+   supplies those labels through H6 itself. Static pages have no hover, so the
+   hover shift and its timing are neutralised. Gutter markers stay hidden: only
+   own number labels are re-shown. */
+@media print {
+  .print .markdown-preview-view.markdown-rendered
+  .custom-heading-decorator[data-local-heading-number]:is(
+    [data-decorator-level="1"],
+    [data-decorator-level="2"],
+    [data-decorator-level="3"],
+    [data-decorator-level="4"],
+    [data-decorator-level="5"],
+    [data-decorator-level="6"]
+  ) {
+    display: inline-block !important;
+    opacity: 1 !important;
+    margin-inline-end: 0.5em;
+    translate: none !important;
+    transition: none !important;
+  }
+}

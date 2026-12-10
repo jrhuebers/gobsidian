@@ -59,6 +59,23 @@ test('Reading decorates initially detached progressive-render sections before at
  element.isConnected=true;h.plugin.decorate(record);assert.equal(spans.length,1,'attachment preserves the existing label instead of duplicating it');
 });
 
+function printRoot(titles){
+ const all=[];const doc={createTreeWalker:el=>{let i=0;const nodes=el.textNode?[el.textNode]:[];return{nextNode:()=>nodes[i++]||null}},createElement:()=>({dataset:{},setAttribute(){},remove(){this.removed=true},closest:()=>null})};
+ const headings=titles.map(([level,title])=>{const attrs={'data-heading':title},spans=[];const h={tagName:'H'+level,ownerDocument:doc,closest:()=>null,matches:()=>true,hasAttribute:n=>n in attrs,getAttribute:n=>attrs[n]??null,setAttribute:(n,v)=>attrs[n]=v,removeAttribute:n=>delete attrs[n],spans,insertBefore:s=>{spans.push(s);all.push(s)},querySelectorAll:()=>spans.filter(s=>!s.removed)};h.textNode={data:title,parentElement:h};return h});
+ const root={tagName:'DIV',ownerDocument:doc,closest:()=>null,matches:s=>s==='.print > .markdown-preview-view',children:[{tagName:'H1'},...headings.map(h=>({tagName:'DIV',children:[h]}))],querySelectorAll:()=>all.filter(s=>!s.removed),addEventListener(){},removeEventListener(){}};
+ return{root,headings};
+}
+test('native full-document PDF numbers its frozen DOM snapshot H1-H6 without vault IO or filename counting',()=>{
+ const h=setup(),titles=[[1,'A'],[2,'B'],[3,'C'],[4,'D'],[5,'E'],[6,'F'],[2,'Aside {-}'],[2,'Next']],{root,headings}=printRoot(titles);
+ h.processor(root,{sourcePath:'note.md',getSectionInfo:()=>null,addChild(){}});
+ assert.deepEqual(headings.map(n=>n.spans[0]?.textContent??null),['1','1.1','1.1.1','1.1.1.1','1.1.1.1.1','1.1.1.1.1.1',null,'1.2']);assert.equal(headings[6].textNode.data,'Aside');h.plugin.decoratePrint([...h.plugin.records][0]);assert.equal(headings[0].spans.filter(s=>!s.removed).length,1);assert.equal(headings[6].spans.filter(s=>!s.removed).length,0);h.plugin.onunload();assert.equal(headings[6].textNode.data,'Aside {-}');
+});
+test('PDF honors whole-note heading:false without reading current source or stale metadata',()=>{
+ const h=setup(),{root,headings}=printRoot([[1,'Source'],[2,'Child'],[4,'Deep']]);
+ h.processor(root,{sourcePath:'note.md',getSectionInfo:()=>null,frontmatter:{heading:false},addChild(){}});
+ assert.equal(headings.every(h=>h.spans.length===0),true);
+});
+
 test('public lifecycle registration and empty unload need no app IO or renderer rebuild',()=>{
  const h=setup();assert.equal(typeof h.processor,'function');h.handlers.changed({path:'note.md'});h.plugin.onunload();assert.equal(h.plugin.records.size,0);assert.equal(h.plugin.models.size,0);assert.equal(h.plugin.stopped,true);
 });

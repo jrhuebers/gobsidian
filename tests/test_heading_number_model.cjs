@@ -34,6 +34,21 @@ test('whole-note heading:false suppresses labels without rewriting titles',()=>{
 test('single-line Setext headings and markers preserve heading source ranges',()=>{
  const s='Title\n=====\nAside {-}\n---------\nNext\n----';const h=hs(s);assert.deepEqual(h.map(h=>h.number),['1',null,'1.1']);assert.equal(h[1].line,2);assert.equal(h[1].endLine,3);assert.equal(s.slice(h[1].markerFrom,h[1].markerTo),' {-}');
 });
+test('PDF can number all six levels without changing screen defaults or exclusion semantics',()=>{
+ const text='# A\n## B\n### C\n#### D\n##### E\n###### F\n## Aside {-}\n## Next';
+ assert.deepEqual(parseDocument(text,{maxLevel:6}).headings.map(h=>h.number),['1','1.1','1.1.1','1.1.1.1','1.1.1.1.1','1.1.1.1.1.1',null,'1.2']);
+ assert.equal(parseDocument(text).headings[3].number,null);
+ assert.throws(()=>parseDocument(text,{maxLevel:7}),RangeError);
+});
+test('screen and PDF share raw-title counter and simple frontmatter disable semantics',()=>{
+ const {numberHeading,headingDisabled}=require('../local-heading-numbers/src/model.cjs');
+ const lines=['# A','## B','### C','## Aside {-}','### Continue','## Entity &amp; name','## Literal \\{-}','## Literal `{-}`'];
+ const counters=[0,0,0,0,0,0],model=parseDocument(lines.join('\n'));
+ assert.deepEqual(model.headings.map(h=>h.number),model.headings.map(h=>numberHeading(h.level,h.rawTitle,counters).number));
+ for(const value of ['false','OFF','no','0','"off"',"'NO'"]){assert.equal(parseDocument('---\nheading: '+value+'\n---\n# A').disabled,true)}
+ for(const value of [false,0,'false','OFF','no','0'])assert.equal(headingDisabled(value),true);
+ assert.equal(headingDisabled(true),false);
+});
 test('duplicate and mathematical titles keep distinct source positions',()=>{
  const h=hs('# $x^2$\n## Same\n## Same {-}\n## Same');assert.deepEqual(h.map(h=>h.line),[0,1,2,3]);assert.deepEqual(h.map(h=>h.number),['1','1.1',null,'1.2']);
 });

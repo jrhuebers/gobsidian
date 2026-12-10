@@ -266,6 +266,37 @@ single-line Setext headings, not all complex nested/multiline Markdown.
 See the [helper README](../preset/.obsidian/plugins/local-heading-numbers/README.md)
 for exact scope, cleanup and testing limits. No native GUI verification is implied.
 
+## Native PDF export and rendered dash typography
+
+With Local heading numbers **0.2.0+** enabled, native **Export to PDF** uses all
+six heading levels for numbers, respecting the same `{-}` / `{.unnumbered}` and
+whole-note `heading: false` exclusions. It counts the complete export's original
+heading attributes, not the currently mounted Reading fragments or a reread of
+the changing file. The optional filename heading is not a numbered section.
+Nested callout/embed headings and custom/Pandoc exporters are not included in
+this top-level native-PDF adapter.
+
+The enabled appearance snippets remove the decorative H1 divider/end rules and
+screen-only large gaps **on paper only**. Every real H1 starts a new page; a
+leading H1 may share the filename page if no prose precedes it. H2–H6 do not force
+new pages. Authored horizontal rules remain content. Page numbers run continuously
+at bottom centre, with 16mm reserved below the text. CSS page margin boxes need a
+recent installer/Chromium engine (131+); app updates alone do not update an old
+installer engine. Existing paper size, orientation and scaling settings stay yours.
+
+Reading/PDF prose and heading text renders `--` as an en dash (`–`) and `---` as an
+em dash (`—`), without changing Markdown or link IDs. Code, math, links/URLs, SVG
+and properties are excluded. Raw Source/Live Preview typing remains unchanged;
+use inline code for literal dash runs. This is not general TeX/smart-quote parsing.
+
+After copying a new helper **JavaScript** version, toggle Local heading numbers
+off/on yourself and reopen the note before testing an export. CSS snippets usually
+hot-update. No automatic activation, PDF command invocation or reload is forced.
+Body print size remains the existing 16px (12pt) at 100% export scale unless you
+deliberately choose a print-only override. These rules are verified with synthetic
+DOM/public API fixtures and actual Chromium-generated PDFs, not a forced native
+Obsidian GUI export.
+
 ## Citations: three separate pieces
 
 **Better Pandoc Reference List** recognizes Pandoc-style citekeys, offers
@@ -416,7 +447,7 @@ Preview, and only for the supported adjacent paragraph structure.
 | --- | --- | --- |
 | `loupe` | 1.1.5 | Desktop viewer for non-Markdown files; not a magnifier. |
 | `heading-decorator` | 3.1.2 | Optional legacy alternative; keep disabled when Local heading numbers is enabled. |
-| `local-heading-numbers` | 0.1.1 | H1–H3 numbering with `{-}` / `{.unnumbered}` exclusions; replaces legacy numbering. |
+| `local-heading-numbers` | 0.2.0 | On-screen H1–H3 / native PDF H1–H6 numbers with `{-}` / `{.unnumbered}` exclusions; render-only TeX-style dashes. |
 | `local-fira-math` | 1.0.0 | Offline Fira font and matching MathJax metrics. |
 | `obsidian-latex` | 0.5.0 | Extended MathJax shared preamble. |
 | `better-pandoc-reference-list` | 3.1.4 | Desktop citation UI using Pandoc and bibliography. |

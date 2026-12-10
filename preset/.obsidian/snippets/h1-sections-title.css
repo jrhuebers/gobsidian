@@ -125,3 +125,69 @@ body.theme-dark {
 .inline-title:not([data-level]) {
   text-decoration: none;
 }
+
+/* Native PDF export only. Its DOM is `.print > .markdown-preview-view
+   .markdown-rendered`: an optional direct child filename h1 without
+   data-heading, then one wrapper div per rendered top-level element. Print
+   wrappers carry neither .el-h1 nor .markdown-preview-section, so only the
+   in-box H1 inset applies there. These rules remove the decorative stroke, the
+   closing end rule and the 180px screen inset, let each real H1 start a page
+   and keep headings with their following content. Screen rules stay untouched. */
+@media print {
+  /* Reserve the page bottom for the footer margin box. Chromium 142 resolves
+     the counter in the @page context; no document-level footer element. */
+  @page {
+    margin-bottom: 16mm;
+    @bottom-center {
+      content: counter(page);
+      font-size: 9pt;
+      color: #666;
+    }
+  }
+
+  /* Paint-only screen decoration: the full-pane H1 rule (border plus 100vw
+     border-image outset) and its 180px inset do not belong on paper. Each real
+     H1 opens a page and keeps its following content; natural pagination
+     handles the rest. */
+  .print .markdown-preview-view.markdown-rendered h1[data-heading] {
+    margin-block-start: var(--p-spacing, 1em);
+    border-block-start: 0;
+    border-image: none;
+    padding-block-start: 0;
+    break-inside: avoid;
+    break-before: page;
+    break-after: avoid;
+  }
+
+  /* The closing end rule is a pseudo-element of the screen section container,
+     so authored hr elements are never touched. */
+  .print .markdown-preview-view.markdown-rendered > .markdown-preview-section::after {
+    content: none;
+    height: 0;
+    margin: 0;
+    border-block-start: 0;
+  }
+
+  /* A first real H1 shares the filename title page when no prose precedes it. */
+  .print .markdown-preview-view.markdown-rendered > div:first-of-type > h1[data-heading],
+  .print .markdown-preview-view.markdown-rendered > h1[data-heading]:first-child {
+    break-before: auto;
+  }
+
+  /* The native filename title is not a section: no numbering hook, no stroke
+     and never a forced page break. It may share its page with a following H1. */
+  .print .markdown-preview-view.markdown-rendered > h1:not([data-heading]) {
+    margin-block-start: 0;
+    padding-block-start: 0;
+    border-block-start: 0;
+    border-image: none;
+    break-before: auto;
+    break-after: avoid;
+  }
+
+  /* Keep other heading levels from being stranded at a page bottom. */
+  .print .markdown-preview-view.markdown-rendered :is(h2, h3, h4, h5, h6)[data-heading] {
+    break-after: avoid;
+    break-inside: avoid;
+  }
+}
