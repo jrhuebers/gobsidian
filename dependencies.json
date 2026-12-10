@@ -124,9 +124,9 @@
     "local-heading-numbers": {
       "id": "local-heading-numbers",
       "name": "Local heading numbers",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "minAppVersion": "1.8.7",
-      "description": "Unnumbered heading attributes, native PDF H1\u2013H6 numbers and render-only TeX-style dashes; Markdown stays unchanged.",
+      "description": "Heading exclusions, rendered dashes, and native PDF title/contents/references pages; Markdown stays unchanged.",
       "author": "gobsidian contributors",
       "isDesktopOnly": false
     }

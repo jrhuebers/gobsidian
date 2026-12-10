@@ -268,7 +268,7 @@ for exact scope, cleanup and testing limits. No native GUI verification is impli
 
 ## Native PDF export and rendered dash typography
 
-With Local heading numbers **0.2.0+** enabled, native **Export to PDF** uses all
+With Local heading numbers **0.3.0+** enabled, native **Export to PDF** uses all
 six heading levels for numbers, respecting the same `{-}` / `{.unnumbered}` and
 whole-note `heading: false` exclusions. It counts the complete export's original
 heading attributes, not the currently mounted Reading fragments or a reread of
@@ -277,12 +277,29 @@ Nested callout/embed headings and custom/Pandoc exporters are not included in
 this top-level native-PDF adapter.
 
 The enabled appearance snippets remove the decorative H1 divider/end rules and
-screen-only large gaps **on paper only**. Every real H1 starts a new page; a
-leading H1 may share the filename page if no prose precedes it. H2–H6 do not force
-new pages. Authored horizontal rules remain content. Page numbers run continuously
-at bottom centre, with 16mm reserved below the text. CSS page margin boxes need a
+screen-only large gaps **on paper only**. The export starts with a dedicated
+large small-caps title sheet and the original pre-first-H1 introductory text,
+then a separate indented H1–H3 **Contents** list with real PDF destination links
+and no guessed TOC page numbers. Every real H1 starts a new page, including the
+first section after the TOC. H2–H6 do not force new pages. Long introductions and
+TOCs paginate naturally. Authored horizontal rules remain content. Page numbers
+run continuously at bottom centre, in the main text's print typeface (9pt footer),
+with 16mm reserved below the text. CSS page margin boxes need a
 recent installer/Chromium engine (131+); app updates alone do not update an old
 installer engine. Existing paper size, orientation and scaling settings stay yours.
+
+A final **References** page clones only the current note's rendered cited entries,
+in the existing CSL order/format, through a read-only compatibility bridge to
+Better Pandoc Reference List **3.1.4**. The bridge uses a version-guarded private
+provider lookup/cache contract, not a stable Obsidian API; provider upgrades need
+review. No bibliography-file reads, Pandoc execution, cache/sidebar changes or
+Reading refresh are introduced. Missing/unresolved entries or an incompatible
+provider yield visible PDF diagnostics rather than fabricated references. Existing
+rendered CSL bibliography blocks are not duplicated; nested-note bibliographies
+are not covered. Optional frontmatter `pdf-toc: false`, `pdf-bibliography: false`,
+and integer `pdf-toc-depth: 1`–`6` control these export-only sections. Source files
+are not edited. The title is still generated if native “include filename” is off,
+without changing the saved export option.
 
 Reading/PDF prose and heading text renders `--` as an en dash (`–`) and `---` as an
 em dash (`—`), without changing Markdown or link IDs. Code, math, links/URLs, SVG
@@ -447,7 +464,7 @@ Preview, and only for the supported adjacent paragraph structure.
 | --- | --- | --- |
 | `loupe` | 1.1.5 | Desktop viewer for non-Markdown files; not a magnifier. |
 | `heading-decorator` | 3.1.2 | Optional legacy alternative; keep disabled when Local heading numbers is enabled. |
-| `local-heading-numbers` | 0.2.0 | On-screen H1–H3 / native PDF H1–H6 numbers with `{-}` / `{.unnumbered}` exclusions; render-only TeX-style dashes. |
+| `local-heading-numbers` | 0.3.0 | Heading exclusions and rendered dashes; native PDF title/TOC/references pages, H1–H6 numbers and matching-typeface footers. |
 | `local-fira-math` | 1.0.0 | Offline Fira font and matching MathJax metrics. |
 | `obsidian-latex` | 0.5.0 | Extended MathJax shared preamble. |
 | `better-pandoc-reference-list` | 3.1.4 | Desktop citation UI using Pandoc and bibliography. |

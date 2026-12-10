@@ -1,4 +1,4 @@
-# Local heading numbers 0.2.0
+# Local heading numbers 0.3.0
 
 Original local H1–H3 numbering with two equivalent, trailing unnumbered markers:
 
@@ -69,8 +69,10 @@ cached presentation remains. Nothing on disk is reformatted.
 
 The existing enabled appearance snippets change **native Obsidian Export to PDF**:
 section divider strokes and the 180px screen gap disappear; each H1 begins a new
-page (a leading H1 can share the filename page); H2–H6 remain normal subsections.
-Page numbers are centred in a reserved 16mm bottom margin. Footer margin boxes
+page, including the first H1; H2–H6 remain normal subsections.
+Page numbers are centred in a reserved 16mm bottom margin, using the main text's
+print-computed typeface (bound on `beforeprint`). Footers remain 9pt; the normal
+body remains 12pt at 100%. Footer margin boxes
 require a recent Chromium engine (131+); the app's installer engine matters as
 well as its app version. Page size and other export settings remain user-owned.
 
@@ -82,6 +84,39 @@ All H1–H6 labels are shown; whole-note `heading: false` still works. No live s
 reread, metadata cache mutation, file race, private print API or counter guessing.
 This is the native PDF DOM adapter, not a Pandoc/LaTeX export integration; nested
 transcluded documents/custom exporters need separate validation.
+
+PDF layout is generated only in that temporary export tree:
+
+1. A title sheet: a large centred small-caps filename title, then the original
+   introductory content before the first H1. The title is generated even when
+   native “include filename” is off; no saved setting changes. Long introductions
+   paginate naturally rather than being clipped to one sheet.
+2. Separate **Contents**, with indented H1–H3 entries by default, section numbers
+   where enabled, and real PDF destination links. Unnumbered headings still
+   appear, without a number. No guessed TOC page numbers.
+3. The first real section starts a new page, as do subsequent H1 sections.
+4. **References** on a new final page, only when references are cited or a
+   citation diagnostic needs attention. Already-rendered CSL bibliography blocks
+   are not duplicated. Generated headings are unnumbered.
+
+With no H1, the first available heading starts the body; an entirely headingless
+note has no empty TOC. Optional frontmatter `pdf-toc: false` and
+`pdf-bibliography: false` disable those generated parts. Integer
+`pdf-toc-depth: 1` through `6` changes the default TOC depth of three. These do
+not affect the independent `heading: false` numbering switch.
+
+The bibliography uses a **read-only, version-pinned interoperability bridge**
+to Better Pandoc Reference List **3.1.4**: `app.plugins.getPlugin`, then
+`bibManager.getCacheForPath(sourcePath).bib`. This is **not a stable public
+Obsidian API**. It snapshots already-formatted CSL entries in provider order,
+filters to the frozen export's same-note rendered citation keys, and clones only
+those entries. It does not reformat citations, read bibliography files,
+change the citation cache/sidebar, launch Pandoc, or refresh Reading views.
+Unresolved keys, a missing cache/provider, or an unsupported provider version
+produce visible PDF diagnostics, not fabricated references. Unformatted bracket
+citations are diagnosed without guessing bibliography records. Citation-provider
+upgrades need compatibility review before this adapter is enabled for them.
+Nested transclusion bibliographies and custom export pipelines are not covered.
 
 In Reading/PDF rendered prose and headings, `--` becomes `–` and `---` becomes `—`.
 Single hyphens stay unchanged. Code/preformatted text, math, links, URLs, SVG,
@@ -99,12 +134,14 @@ conservative scanner, not a complete CommonMark/Obsidian parser. Complex nested
 or multiline Setext constructions need separate validation. Reading decorations
 require exact source-line coordinates and otherwise fail closed.
 
-Original source: `local-heading-numbers/src/{model,plugin,typography}.cjs`. Rebuild from the
+Original source: `local-heading-numbers/src/{model,plugin,typography,pdf,bibliography}.cjs`. Rebuild from the
 repository root with `node local-heading-numbers/build.cjs`; `--check` verifies the
-single-file runtime bundle. No npm install, filesystem/network access at runtime,
-private plugin manager, cache mutation or third-party source copying.
+single-file runtime bundle. No npm install, additional filesystem/network access,
+cache mutation, plugin-manager mutation or third-party source copying. The PDF-only
+read-only citation-provider lookup is the explicit version-guarded exception to
+otherwise public lifecycle/DOM integration.
 
-Run `node --test tests/test_heading_number_*.cjs tests/test_render_typography.cjs`. These are synthetic model and
+Run `node --test tests/test_heading_number_*.cjs tests/test_render_typography.cjs tests/test_pdf_*.cjs`. These are synthetic model and
 public-API contract tests, not native Obsidian GUI/CodeMirror integration proof.
 Isolated browser tests can verify DOM/CSS but do not prove working-app metadata,
 outline virtualisation, external URI navigation or mobile behavior. The outline

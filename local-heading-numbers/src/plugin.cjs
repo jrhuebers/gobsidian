@@ -1,6 +1,7 @@
 /* Original local heading-number helper. Bundled with model.cjs; public APIs only. */
 const { parseDocument, stripMarker, numberHeading, headingDisabled } = require('./model.cjs');
 const { decorateDashes, restoreDashes } = require('./typography.cjs');
+const { buildPdfLayout } = require('./pdf.cjs');
 const { Plugin, MarkdownRenderChild, editorLivePreviewField, editorInfoField, parseLinktext, resolveSubpath } = require('obsidian');
 const { ViewPlugin, Decoration, WidgetType, EditorView } = require('@codemirror/view');
 const { Prec } = require('@codemirror/state');
@@ -39,6 +40,7 @@ function editorDecorations(state, model) {
 }
 
 function restore(record) {
+  if (record.pdfCleanup) { record.pdfCleanup(); record.pdfCleanup = null; }
   restoreDashes(record.dashEdits || []);
   const unchanged = heading => {
     if (record.isPrint) return true;
@@ -172,6 +174,7 @@ module.exports = class LocalHeadingNumbers extends Plugin {
     decorateDashes(record.element, record.dashEdits);
   }
   decoratePrint(record) {
+    if (record.pdfCleanup || record.element.querySelector?.(':scope > .local-pdf-frontpage')) return;
     // Native PDF exposes the COMPLETE export snapshot in DOM order. Its native
     // data-heading attributes retain authored inline Markdown/marker text, so
     // no source reread, cache mutation, title guessing or live-file race is needed.
@@ -192,6 +195,8 @@ module.exports = class LocalHeadingNumbers extends Plugin {
       this.decorateHeading(record, heading, { ...h, level });
     }
     this.typography(record);
+    record.pdfCleanup = buildPdfLayout(this.app, record.element, record.context, headings);
+    this.typography(record); // New bibliography clones are rendered prose, too.
   }
   decorateHeading(record, heading, h) {
     if (h.unnumbered) {

@@ -126,29 +126,50 @@ body.theme-dark {
   text-decoration: none;
 }
 
-/* Native PDF export only. Its DOM is `.print > .markdown-preview-view
-   .markdown-rendered`: an optional direct child filename h1 without
-   data-heading, then one wrapper div per rendered top-level element. Print
-   wrappers carry neither .el-h1 nor .markdown-preview-section, so only the
-   in-box H1 inset applies there. These rules remove the decorative stroke, the
-   closing end rule and the 180px screen inset, let each real H1 start a page
-   and keep headings with their following content. Screen rules stay untouched. */
+/* Native PDF export only. Its DOM is `.print > .markdown-preview-view`: the
+   unmodified native export has an optional direct child filename H1 (no
+   data-heading) followed by one wrapper div per rendered top-level element.
+   The generated layout keeps the same root but moves content into:
+     section.local-pdf-frontpage       moved native filename H1 (no
+                                       data-heading, class
+                                       local-pdf-document-title) plus the
+                                       moved prose that preceded the first
+                                       real H1
+     nav.local-pdf-toc                 own H1.local-pdf-generated-heading (no
+                                       data-heading) and
+                                       ol.local-pdf-toc-list > li
+                                       [data-toc-level="1..3"] links
+     div wrappers                      original rendered top-level elements;
+                                       the first also carries
+                                       .local-pdf-first-section
+     section.local-pdf-bibliography    own H1.local-pdf-generated-heading (no
+                                       data-heading) and cloned CSL entries
+   Print wrappers carry neither .el-h1 nor .markdown-preview-section, so only
+   the in-box H1 inset applies natively. These rules remove the decorative
+   stroke, the closing end rule and the 180px screen inset from every printed
+   heading, give the title, TOC and bibliography their own pages, and keep
+   headings with their following content. Screen rules stay untouched and
+   authored hr elements are never styled here. */
 @media print {
   /* Reserve the page bottom for the footer margin box. Chromium 142 resolves
-     the counter in the @page context; no document-level footer element. */
+     the counter in the @page context; no document-level footer element. The
+     helper binds the exact computed main font on beforeprint through the
+     --local-pdf-footer-font custom property on the HTML root element;
+     Arial/sans-serif is only the fallback when that binding is inactive. */
   @page {
     margin-bottom: 16mm;
     @bottom-center {
       content: counter(page);
+      font-family: var(--local-pdf-footer-font, Arial, sans-serif);
       font-size: 9pt;
       color: #666;
     }
   }
 
   /* Paint-only screen decoration: the full-pane H1 rule (border plus 100vw
-     border-image outset) and its 180px inset do not belong on paper. Each real
-     H1 opens a page and keeps its following content; natural pagination
-     handles the rest. */
+     border-image outset) and its 180px inset do not belong on paper. Every
+     real H1 opens a page, including the first one, and keeps its following
+     content; natural pagination handles the rest. */
   .print .markdown-preview-view.markdown-rendered h1[data-heading] {
     margin-block-start: var(--p-spacing, 1em);
     border-block-start: 0;
@@ -168,14 +189,108 @@ body.theme-dark {
     border-block-start: 0;
   }
 
-  /* A first real H1 shares the filename title page when no prose precedes it. */
-  .print .markdown-preview-view.markdown-rendered > div:first-of-type > h1[data-heading],
-  .print .markdown-preview-view.markdown-rendered > h1[data-heading]:first-child {
+  /* The generated front page owns the title sheet. Its only styled child is
+     the moved native filename H1: large, centred and small-caps. The original
+     pre-first-H1 prose below it is left as authored, and the whole section
+     ends the page before the TOC. */
+  .print .markdown-preview-view.markdown-rendered section.local-pdf-frontpage {
+    padding-block-start: 18mm;
+    break-after: page;
+  }
+  .print .markdown-preview-view.markdown-rendered section.local-pdf-frontpage > .local-pdf-document-title {
+    margin-block-start: 0;
+    padding-block-start: 0;
+    border-block-start: 0;
+    border-image: none;
+    font-size: 2.5em;
+    line-height: 1.15;
+    margin-block-end: 12mm;
+    text-align: center;
+    font-variant: small-caps;
+    text-decoration: none;
     break-before: auto;
+    break-after: avoid;
   }
 
-  /* The native filename title is not a section: no numbering hook, no stroke
-     and never a forced page break. It may share its page with a following H1. */
+  /* The generated TOC starts after the title sheet and can run over as many
+     pages as needed. It never prints inferred page numbers; the list may use
+     data-toc-level1..3 only for indentation. */
+  .print .markdown-preview-view.markdown-rendered nav.local-pdf-toc {
+    break-after: page;
+  }
+  .print .markdown-preview-view.markdown-rendered nav.local-pdf-toc > h1:not([data-heading]) {
+    margin-block-start: 0;
+    padding-block-start: 0;
+    border-block-start: 0;
+    border-image: none;
+    break-before: auto;
+    break-after: avoid;
+  }
+  .print .markdown-preview-view.markdown-rendered nav.local-pdf-toc .local-pdf-toc-list {
+    margin-block: 1em 0;
+    padding-inline-start: 0;
+    list-style: none;
+  }
+  .print .markdown-preview-view.markdown-rendered nav.local-pdf-toc .local-pdf-toc-list > li {
+    margin-block: 0.3em;
+    break-inside: avoid;
+  }
+  .print .markdown-preview-view .local-pdf-toc-list > [data-toc-level="2"] { padding-inline-start: 1.5em; }
+  .print .markdown-preview-view .local-pdf-toc-list > [data-toc-level="3"] { padding-inline-start: 3em; }
+  .print .markdown-preview-view .local-pdf-toc-list > [data-toc-level="4"] { padding-inline-start: 4.5em; }
+  .print .markdown-preview-view .local-pdf-toc-list > [data-toc-level="5"] { padding-inline-start: 6em; }
+  .print .markdown-preview-view .local-pdf-toc-list > [data-toc-level="6"] { padding-inline-start: 7.5em; }
+  .print .markdown-preview-view.markdown-rendered nav.local-pdf-toc .local-pdf-toc-list a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .print .markdown-preview-view.markdown-rendered nav.local-pdf-toc .local-pdf-toc-number {
+    margin-inline-end: 0.5em;
+  }
+
+  /* The generated bibliography is a final, separate section. Cloned CSL
+     entries stay together within a page and their interactive toolbar buttons
+     have no meaning on paper. */
+  .print .markdown-preview-view.markdown-rendered section.local-pdf-bibliography {
+    break-before: page;
+  }
+  .print .markdown-preview-view.markdown-rendered section.local-pdf-bibliography > h1:not([data-heading]) {
+    margin-block-start: 0;
+    padding-block-start: 0;
+    border-block-start: 0;
+    border-image: none;
+    break-before: auto;
+    break-after: avoid;
+  }
+  .print .markdown-preview-view.markdown-rendered section.local-pdf-bibliography :is(.csl-entry, [data-csl-entry-id]) {
+    break-inside: avoid;
+    font-size: inherit;
+    font-family: inherit;
+    margin-block: 0.75em;
+  }
+  /* Better Pandoc Reference List emits left-margin/right-inline columns in the
+     cloned CSL entries. Grid keeps the label out of the text measure and the
+     zero-minimum right column lets long URLs wrap instead of overflowing. */
+  .print .markdown-preview-view.markdown-rendered section.local-pdf-bibliography .csl-entry:has(> .csl-left-margin + .csl-right-inline) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.6em;
+  }
+  .print .markdown-preview-view.markdown-rendered section.local-pdf-bibliography .csl-right-inline {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .print .markdown-preview-view.markdown-rendered section.local-pdf-bibliography .csl-right-inline a {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .print .markdown-preview-view.markdown-rendered section.local-pdf-bibliography :is(button, .clickable-icon, .csl-entry-toolbar, .copy-citation) {
+    display: none !important;
+  }
+
+  /* Without the generated layout, the native filename title is a direct child
+     and is not a section: no numbering hook, no stroke and never a forced page
+     break on the filename itself. A following real H1 starts its own page. */
   .print .markdown-preview-view.markdown-rendered > h1:not([data-heading]) {
     margin-block-start: 0;
     padding-block-start: 0;
@@ -183,6 +298,12 @@ body.theme-dark {
     border-image: none;
     break-before: auto;
     break-after: avoid;
+  }
+
+  /* The module also marks the native first-section wrapper so a heading-less
+     fallback (or the first real section) always opens its own page. */
+  .print .markdown-preview-view.markdown-rendered .local-pdf-first-section {
+    break-before: page;
   }
 
   /* Keep other heading levels from being stranded at a page bottom. */
