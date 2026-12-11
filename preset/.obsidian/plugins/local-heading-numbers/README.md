@@ -83,7 +83,7 @@ section divider strokes and the 180px screen gap disappear; each H1 begins a new
 page by default, including the first H1; H2–H6 remain normal subsections.
 Page numbers are centred in the bottom page margin, using the main text's
 print-computed typeface (bound on `beforeprint`). Exact-margin mode defaults to
-20mm on all sides; the older native-preset path retains its 16mm footer reserve. Footers remain 9pt; the normal
+20mm on all sides; the older native-preset path retains its 16mm footer reserve. Footers are 10pt in the same black ink as body text; the normal
 body remains 12pt at 100%. Footer margin boxes
 require a recent Chromium engine (131+); the app's installer engine matters as
 well as its app version. Page size and other export settings remain user-owned.
@@ -154,7 +154,7 @@ TOC links are unchanged. This toggle also works when exact margins are off.
 Its value is captured with the same export attempt and remembered in plugin
 preferences; it is not a Markdown/frontmatter edit.
 
-Values must be finite, 0–100mm, with **at least 12mm at the bottom** for the 9pt
+Values must be finite, 0–100mm, with **at least 12mm at the bottom** for the 10pt
 footer, and leave at least 30mm printable width / 40mm height for the selected
 paper/orientation. Invalid active values visibly block Export rather than using
 another margin. Switch exact mode off to restore native presets and their saved

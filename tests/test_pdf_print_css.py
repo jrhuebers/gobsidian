@@ -163,7 +163,8 @@ class PdfPrintCssTests(unittest.TestCase):
         self.assertEqual(len(footer), 1)
         self.assertRegex(footer[0][1], r'content:\s*counter\(page\);')
         self.assertRegex(footer[0][1], r'font-family:\s*var\(--local-pdf-footer-font, Arial, sans-serif\);')
-        self.assertRegex(footer[0][1], r'font-size:\s*9pt;')
+        self.assertRegex(footer[0][1], r'font-size:\s*10pt;')
+        self.assertRegex(footer[0][1], r'color:\s*#000;')
 
     def test_decorative_h1_stroke_and_end_rule_are_removed_on_paper(self):
         selector, body = self.rule_for(self.h1_rules, 'h1[data-heading]')

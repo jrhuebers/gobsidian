@@ -294,7 +294,8 @@ indented H1–H3 **Contents** list with real PDF destination links
 and no guessed TOC page numbers. By default every real H1 starts a new page, including the
 first section after the TOC. H2–H6 do not force new pages. Long introductions and
 TOCs paginate naturally. Authored horizontal rules remain content. Page numbers
-run continuously at bottom centre, in the main text's print typeface (9pt footer),
+run continuously at bottom centre, in the main text's print typeface and black
+ink (10pt footer; body stays 12pt),
 in the bottom page margin. Exact mode defaults to 20mm on all four sides;
 the older native-preset path retains a 16mm footer reserve. CSS page margin boxes need a
 recent installer/Chromium engine (131+); app updates alone do not update an old

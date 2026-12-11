@@ -178,8 +178,9 @@ body.theme-dark {
     @bottom-center {
       content: counter(page);
       font-family: var(--local-pdf-footer-font, Arial, sans-serif);
-      font-size: 9pt;
-      color: #666;
+      font-size: 10pt;
+      /* Match native PDF body ink, not the muted screen UI. */
+      color: #000;
     }
   }
 
