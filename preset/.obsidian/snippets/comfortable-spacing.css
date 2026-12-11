@@ -72,6 +72,18 @@ body.theme-dark {
   margin-block-end: 2rem;
 }
 
+/* Native Source table rows force pre/max-content, so long cells run off-screen.
+   Soft-wrap their source text within the editor column, WITHOUT inserting real
+   newlines or changing Markdown. Keep Live Preview's native table widgets and
+   column controls, Reading/PDF tables, code blocks and other source lines alone. */
+.markdown-source-view.mod-cm6:not(.is-live-preview) .cm-line.HyperMD-table-row {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  min-width: 0;
+  max-width: 100%;
+}
+
 /* Source/Live Preview represents paragraph breaks as empty editor lines.
    Exclude heading, code, math, quote/list and hidden widget source lines. */
 .markdown-source-view.mod-cm6 .cm-content > .cm-line:not([class*="HyperMD-"]):not(.hmd-inactive-line):has(> br:only-child) {

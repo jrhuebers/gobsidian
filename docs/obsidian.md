@@ -430,6 +430,13 @@ left-aligned in their existing text container, including native Live Preview
 widgets. Cell alignment from Markdown is unchanged; oversized tables retain
 horizontal scrolling. Minimal's native column padding is retained so tables
 line up with the prose; editing drag handles are unchanged.
+In **Source mode**, long Markdown table rows now soft-wrap within the existing
+editor column instead of forcing a single off-screen line. Physical Markdown
+rows, source bytes, monospace type and native caret navigation remain unchanged;
+no real newlines are inserted into cells. This does not change Live Preview's
+native table widgets/column controls or Reading/PDF table layout. Source still
+shows pipe syntax rather than a grid; native Live Preview remains an optional
+manual choice for grid-style editing.
 H4–H6 run in only before prose: if the next paragraph starts with a display
 (as marked by the text-aware math helper), the heading stays above the equation.
 A paragraph with genuine prose before a display still supports the run-in.
@@ -462,7 +469,7 @@ All sixteen currently enabled snippets are mapped below. Source files live in
 | `compact-display-math` | Compact equations plus the spacing helper's independent source-aware gaps. |
 | `heading-decorator-levels` | Matches prose heading numbers to heading ink at full opacity, with a 0.5em gap after before-heading labels; hides only H4–H6 labels, preserving heading text, counters and fold controls. |
 | `compact-lists` | Compact interiors and 6px prose lead-ins; 1rem list-to-prose gaps, including Reading-view wrappers; larger heading breaks preserved. |
-| `comfortable-spacing` | 1.5 line height, 1.5rem prose gaps, 6px compact gaps; body-sized left-aligned tables with 1rem prose gaps / 2rem heading margin in Reading; structural/math spacing and Source blank lines remain 2rem. |
+| `comfortable-spacing` | 1.5 line height, 1.5rem prose gaps, 6px compact gaps; body-sized left-aligned rendered tables, Source-only soft-wrapped table rows; 1rem prose gaps / 2rem heading margin in Reading; structural/math spacing and Source blank lines remain 2rem. |
 | `h1-sections-title` | Reading H1 section rules/gaps and closing rule; separate small-caps filename title. Editing restores the 180px H1 inset and 90px closing gap using measured line/content padding, with paint-only rules rather than in-flow generated blocks. |
 | `column-rails` | Paint-only continuous rails outside the readable column; hidden when too narrow. |
 
