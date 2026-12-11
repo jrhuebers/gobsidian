@@ -2,16 +2,19 @@
 
 A reproducible Obsidian setup for mathematical research notes.
 
-**Start with [the plain-English system guide](docs/obsidian.md).**
-It explains what each layer does, normal editing, and how to fix one broken
-layer without rebuilding everything. [Conversion](docs/latex-to-obsidian.md)
-and [Syncthing migration](docs/obsidian-sync.md) have separate guides.
+**Agents: start with [the setup runbook](docs/agent-setup.md) and [AGENTS.md](AGENTS.md).**
+The runbook defines installation, asset destinations, compatibility checks, human
+approval/GUI handoffs and a pass/fail/deferred acceptance checklist. The
+[system guide](docs/obsidian.md) explains each component and troubleshooting.
+[Conversion](docs/latex-to-obsidian.md) and [existing-vault transfer](docs/obsidian-sync.md)
+are separate workflows. This is not an unattended installer or a released single plugin.
 
 This repository is a curated, versioned **reconstruction kit**, not a vault backup.
 It contains no research notes, bibliography entries, workspace/recent-file state,
 account data, Syncthing database/configuration, or private project plans.
 
-Clone the public repository with `gh repo clone jrhuebers/gobsidian`.
+Clone with `git clone https://github.com/jrhuebers/gobsidian.git` (or, optionally,
+`gh repo clone jrhuebers/gobsidian`).
 See [NOTICE.md](NOTICE.md) for extraction provenance and component licenses.
 This is the canonical source; dotfiles now contains migration pointers only.
 
@@ -28,7 +31,7 @@ This is the canonical source; dotfiles now contains migration pointers only.
 | `latex-to-obsidian/` | Portable converter 0.1.6, including its bounded plan format, renderer and synthetic tests; no machine-local plans or research corpus. |
 | `skills/latex-to-obsidian/SKILL.md` | Optional assistant workflow for faithful, human-planned conversion. |
 
-## Migration: choose ONE route
+## Setup: choose ONE route
 
 ### A. Existing real notes — preferred
 
@@ -64,32 +67,25 @@ destination.** A `.git` directory, `.stfolder`, existing settings, or even one u
 file makes a destination nonempty and causes refusal. Failed copying leaves
 partial files for review; use another fresh target instead of forcing a retry.
 
-Before expecting the complete appearance:
+Before expecting the complete setup, execute the [agent runbook](docs/agent-setup.md):
 
-1. Install **Minimal** (observed version 8.0.0) through Appearance → Themes.
-2. Install the three third-party plugins in the desired activation order:
-   Loupe, Extended MathJax and Better Pandoc Reference List. Heading Decorator is
-   recorded as an optional legacy alternative, **not** a plugin to enable with
-   Local heading numbers. Prefer
-   the recorded versions/reviewed release assets; current catalog releases may
-   differ. Loupe may require manual release installation rather than the catalog.
-   Copy only `main.js`, `manifest.json`, and `styles.css` when supplied, not whole
-   source trees or another vault's settings. Preserve upstream license notices.
-3. Compare the release files with the observed SHA-256s where exact reconstruction
-   matters. A mismatch requires version/content review, not relabeling as verified.
-4. Trust and enable community plugins yourself in the desired order in the lock.
-   All eight IDs are recorded, but the starter's activation list is deliberately
-   `[]`. The five custom plugin directories are already installed locally.
-   For an existing vault, disable legacy Heading Decorator before enabling
-   Local heading numbers, then reopen a note; never run both numbering plugins.
-   Enable **Local source editor before Loupe**: Loupe also claims `.tex` files.
-   For an existing installation, disable Loupe, enable Local source editor, then
-   re-enable Loupe; do this yourself, without replacing the current activation list.
-5. Check Extended MathJax → `_math/preamble.sty`, and Better Pandoc Reference List
-   → the actual Pandoc path and `_bibliography/refs.bib`, compact alphabetic CSL,
-   Zotero off.
-6. Reload/reopen the scratch vault when you choose; verify the guide's checklist.
-   This script never opens Obsidian or enables its CLI.
+1. The human opens the approved starter and decides whether to trust community
+   code/disable Restricted Mode before using the plugin catalog.
+2. Install/select **Minimal** and install **Extended MathJax** plus **Better Pandoc
+   Reference List**. Compare actual versions/assets against `dependencies.json`;
+   catalog updates are not automatically reviewed. Exact manual destinations and
+   hash verification are in the runbook. Preserve supplied plugin `data.json`.
+3. The human enables the seven plugins in `desired_enabled_order`. The five local
+   plugin directories are already copied; starter activation is deliberately `[]`.
+   Keep Heading Decorator disabled when Local heading numbers is enabled.
+   **Loupe is optional, not required**; if chosen, load Local source editor before
+   it because both register `.tex`. Do not rewrite activation lists.
+4. Verify preamble, actual Pandoc executable, bibliography, style URL/cache and
+   locale. The starter supplies configuration but not real references.
+5. Request any necessary toggle/reopen/reload from the human and complete the
+   runbook's [acceptance checklist](docs/agent-setup.md#5-acceptance-checklist-do-not-substitute-integrity-tests-for-gui-proof).
+   Synthetic checks are not native GUI/export proof. Bootstrap never opens
+   Obsidian or enables its CLI.
 
 The starter also disables the Obsidian Sync **core capability** to discourage a
 second sync mechanism. The observed live `sync: true` capability flag was not

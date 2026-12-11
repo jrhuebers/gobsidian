@@ -7,6 +7,14 @@ vault itself rather than installing the starter over it.
 
 ## Existing vault: synchronization or a reviewed backup
 
+First follow the scope/approval and prerequisite steps in
+[the agent runbook](agent-setup.md). Obtain the owner's machine-local administration
+instructions and approved source/destination/device/folder details before pairing
+or transferring. There is no universal private guide path in this public repo.
+If those details or permissions are unavailable, **stop and ask the human**; do
+not discover credentials, invent hub addresses or pair new devices speculatively.
+The human performs/approves pairing, vault opening, plugin trust and reloads.
+
 1. Back up the current vault independently. A synchronized peer is not a backup:
    mistakes and deletions can propagate.
 2. Check the destination before changing it. If it already contains anything,
@@ -56,7 +64,7 @@ new device is fully synchronized.
 
 ## Fresh reconstruction instead
 
-If there is no real vault to migrate, follow the [README](../README.md) and create
+If there is no real vault to migrate, follow the [agent runbook](agent-setup.md) and create
 an unshared scratch starter in an absent or completely empty directory. Bootstrap
 refuses nonempty targets and never enables plugins, opens the app or downloads
 third-party software. Supply your own bibliography and notes separately.

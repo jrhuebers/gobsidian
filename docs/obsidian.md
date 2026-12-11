@@ -1,15 +1,20 @@
 # Obsidian notes: how the setup fits together
 
-This guide explains the **notes** vault (`~/vaults/notes`), not every vault on
-this machine. The important idea is simple: your notes are ordinary Markdown;
+For installation, agents must first follow [the setup runbook](agent-setup.md),
+including its human handoffs and acceptance checklist. This component reference
+originated from the **notes** vault (`~/vaults/notes`); that is an example path,
+not a destination to create or overwrite on another machine.
+The important idea is simple: your notes are ordinary Markdown;
 Obsidian renders them, and a small set of optional layers makes them comfortable
 to read. Most customization changes the presentation, not the stored text.
 
-The settings and source inspected for this guide describe Obsidian **1.14.5**,
-with bundled **MathJax 4.1.3**, and **Minimal 8.0.0**. Obsidian's version was
-checked in its application archive's `package.json`, and MathJax's version in
-`lib/mathjax/obsidian-mathjax.js`. These are compatibility observations, not a
-claim that the GUI was opened or visually verified during documentation work.
+The original baseline inspection used bundled Obsidian **1.14.5**, **MathJax
+4.1.3** and **Minimal 8.0.0**. The subsequently reviewed running app is **1.15.1**:
+a desktop auto-update can supersede the installer bundle. Both 1.14.5 and 1.15.1
+are reviewed for the private PDF adapters; no arbitrary later version is implied.
+Use `dependencies.json` and the runbook to record the actual running app and
+installer separately. These are compatibility observations, not proof of a fresh
+machine's GUI setup. Paths/version observations here are not portable defaults.
 
 ## Start here: the everyday workflow
 
@@ -45,7 +50,8 @@ editable plain-text pane. These are literal source files, not Markdown notes or
 rendered LaTeX documents. Only files **inside the vault** are covered; this does
 not import or expose external LaTeX projects.
 
-Enable it manually in Settings → Community plugins. **Load it before Loupe**,
+Enable it manually in Settings → Community plugins. **Loupe is optional and not
+part of the recommended installation. If chosen, load this editor before Loupe**,
 which also registers `.tex` for read-only preview. With Loupe already running,
 disable Loupe, enable Local source editor, then re-enable Loupe. The recorded
 desired order puts the source editor first; the starter still enables nothing.
@@ -368,8 +374,8 @@ shared Electron/IPC objects/functions, app code and saved settings are not
 patched. Native save/cancel/open/error handling remains native; no finished PDF
 is rewritten. Cleanup restores the owned namespace. App upgrades need review;
 unknown app versions/unsupported bindings or known Electron engines below29
-are declined with a visible notice, not guessed. Only the inspected1.14.5
-contract is currently supported for this bridge.
+are declined with a visible notice, not guessed. The inspected **1.14.5 and
+1.15.1** contracts are supported for this bridge; later versions need review.
 
 For LaTeX-like names beneath the PDF title, use a YAML list:
 
@@ -569,7 +575,7 @@ Preview, and only for the supported adjacent paragraph structure.
 
 | Plugin ID | Inspected version | Role |
 | --- | --- | --- |
-| `loupe` | 1.1.5 | Desktop viewer for non-Markdown files; not a magnifier. |
+| `loupe` | 1.1.5 | Optional desktop extra-file viewer, not required or enabled by recommendation; not a magnifier. |
 | `heading-decorator` | 3.1.2 | Optional legacy alternative; keep disabled when Local heading numbers is enabled. |
 | `local-heading-numbers` | 0.6.1 | Heading exclusions and rendered dashes; native PDF title/TOC/references/bookmarks, exact-mm dialog margins and matching-typeface footers. |
 | `local-fira-math` | 1.0.0 | Offline Fira font and matching MathJax metrics. |
@@ -586,8 +592,10 @@ app**; the manifest's broad Office description does not mean every format has
 an in-app renderer. HTML uses a sandboxed iframe with scripts allowed and can
 inline local assets: preview trusted HTML only, not arbitrary active content.
 
-The desired activation order records eight plugins: Local heading numbers
-replaces Heading Decorator; Local source editor precedes Loupe. Installation
+The recommended activation order in `dependencies.json` records **seven** plugins:
+five local plugins plus Extended MathJax and Better Pandoc Reference List. Local
+heading numbers replaces Heading Decorator. Loupe is optional and omitted; if
+chosen, load it after Local source editor. Installation
 alone does not change the existing live activation list. A saved ID is not proof that a plugin
 loaded successfully. Third-party minimums also matter: Heading Decorator
 requires Obsidian 1.13.0, Better Pandoc 1.8.7, and Minimal 1.9.0.
@@ -597,6 +605,9 @@ the vault after preamble or plugin-code changes. Do not use automatic reloads
 against a working vault. Obsidian's runtime CLI is disabled here and not needed.
 
 ## Moving to another machine: choose one path
+
+Execute [the agent setup runbook](agent-setup.md) for prerequisites, manual asset
+paths/hash checks, human actions and the native GUI acceptance checklist.
 
 **A. Existing setup: synchronize it (preferred).** Follow
 [Obsidian vault sync](obsidian-sync.md), wait for Syncthing to finish, and open
@@ -631,7 +642,7 @@ Third-party plugin binaries and Minimal are **not vendored**. The
 [`dependencies.json`](../dependencies.json) records versions,
 hashes and upstream URLs alongside the saved configuration. Install these
 through Obsidian's GUI or reviewed release assets before activating the saved
-theme/plugin choices; Loupe may require manual installation. Review and enable
+theme/plugin choices; optional Loupe may require manual installation. Review and enable
 explicitly. The starter's community activation list is deliberately empty. Version/hash locks document provenance and support
 future integration, **not a promise of exact-version automatic fetching**.
 If the GUI offers a different version, treat it as a compatibility change,

@@ -3,6 +3,8 @@
 This public repository owns the curated research-note setup, local plugin code,
 CSS, shared notation, compact alphabetic citation style, conservative LaTeX import
 CLI, synthetic tests and portable assistant workflow. Read README.md first.
+For setup requests, execute [docs/agent-setup.md](docs/agent-setup.md) in order;
+component descriptions and a proposed future bundle are not installation plans.
 
 ## Rules
 
@@ -30,7 +32,25 @@ CLI, synthetic tests and portable assistant workflow. Read README.md first.
 - Import boundaries and plan approvals are human decisions. No force/refresh mode,
   semantic-equivalence inference, global notation overrides or old-note restore.
 
+## Setup completion rules
+
+- Distinguish new/empty reconstruction, existing-vault transfer and installing
+  features into an unrelated existing vault. The third requires a separate plan.
+- Loupe is optional; recommended setup is five local plugins, Extended MathJax,
+  Better Pandoc Reference List and Minimal. Do not install Heading Decorator as
+  an additional numbering provider.
+- Preserve bootstrap-provided plugin data.json when adding runtime assets; compare
+  recorded versions/hashes and treat differences as compatibility decisions.
+- Human handoffs include destination/installation approval, vault opening,
+  community-code trust/activation, theme selection and any reload/native export.
+  Do not infer permission for private runtime calls, CLI activation or sync pairing.
+- Report versions, scope/deviations and acceptance results as pass/fail/deferred.
+  Preset integrity is not application compatibility or actual native GUI proof.
+
 ## Documentation index
+
+- [docs/agent-setup.md](docs/agent-setup.md): ordered setup execution, prerequisites,
+  asset paths/hashes, human handoffs and acceptance/reporting checklist.
 
 - [docs/obsidian.md](docs/obsidian.md): system layers, daily workflow, math/font,
   citations, appearance, trust, verification and troubleshooting.
