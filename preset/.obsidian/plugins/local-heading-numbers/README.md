@@ -101,7 +101,11 @@ transcluded documents/custom exporters need separate validation.
 PDF layout is generated only in that temporary export tree:
 
 1. A title sheet: a large centred small-caps filename title, then the original
-   introductory content before the first H1. The title is generated even when
+   introductory content before the first H1. A title-only cover (with optional
+   authors) centres that block vertically within the printable page area; paper,
+   margins, orientation and print scale are respected. Any introductory prose
+   retains normal top-aligned flow and natural pagination, not a fixed-height box.
+   The title is generated even when
    native “include filename” is off; no saved setting changes. Long introductions
    paginate naturally rather than being clipped to one sheet.
    An optional `authors` YAML list supplies a centred, wrapping row of names

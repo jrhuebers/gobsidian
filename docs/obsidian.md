@@ -344,6 +344,12 @@ than the `.app` bundle: the guard uses the actual running API version, which is
 included in unsupported-version diagnostics. Inspect that update before adding
 another supported version.
 
+**Title-only covers:** when the front page contains only the filename title and
+optional authors, that block is centred vertically within the printable page
+area as well as horizontally. It follows the chosen paper, margins, orientation
+and print scale. There is no fixed-height clipping: covers with introductory
+prose retain ordinary top-aligned flow and natural pagination.
+
 **PDF link colour:** Contents entries (including their numbers), hyperlinks,
 footnote anchors and bibliography URLs use the same print-only blue **#1565c0**.
 The Contents heading and ordinary body heading numbers stay in normal ink.

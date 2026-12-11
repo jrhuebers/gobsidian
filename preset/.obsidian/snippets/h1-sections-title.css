@@ -252,6 +252,19 @@ body.theme-dark {
     overflow-wrap: anywhere;
   }
 
+  /* Pure title/author covers use the printable page area. In paged Chromium,
+     100vh follows that area, including paper/orientation/margins and print scale.
+     min-height lets oversized content grow; authored intros keep normal flow. */
+  .print .markdown-preview-view.markdown-rendered section.local-pdf-frontpage:not(:has(> :not(.local-pdf-document-title, .local-pdf-authors))) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  .print .markdown-preview-view.markdown-rendered section.local-pdf-frontpage:not(:has(> :not(.local-pdf-document-title, .local-pdf-authors))) > :last-child {
+    margin-block-end: 0;
+  }
+
   /* The generated TOC starts after the title sheet and can run over as many
      pages as needed. It never prints inferred page numbers; the list may use
      data-toc-level1..3 only for indentation. */

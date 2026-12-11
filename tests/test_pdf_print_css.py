@@ -144,6 +144,15 @@ class PdfPrintCssTests(unittest.TestCase):
             self.assertIn('color: var(--local-pdf-link-color);', body)
         self.assertNotIn('--local-pdf-link-color', outside_print(self.h1_css))
 
+    def test_only_pure_title_author_covers_use_page_area_vertical_centering(self):
+        selector, body = self.rule_for(self.h1_rules, 'section.local-pdf-frontpage:not(:has(')
+        self.assertIn(':not(.local-pdf-document-title, .local-pdf-authors)', selector)
+        for declaration in ('display: flex;', 'flex-direction: column;', 'justify-content: center;', 'min-height: 100vh;'):
+            self.assertIn(declaration, body)
+        self.assertNotRegex(body, r'(?<![-\w])height\s*:|overflow\s*:|position\s*:')
+        _, last = self.rule_for(self.h1_rules, 'section.local-pdf-frontpage:not(:has(', '> :last-child')
+        self.assertIn('margin-block-end: 0;', last)
+
     def test_page_footer_counts_pages_and_reserves_the_bottom_margin(self):
         page = [body for selector, body, context in self.h1_rules
                 if selector == '@page' and not context]
