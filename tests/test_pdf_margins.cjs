@@ -69,6 +69,16 @@ function fixture(overrides = {}) {
   return { doc, app, Modal, Setting, PDF, modal, bridge, original, saved, warnings, calls, inputs, toggle, sectionToggle, error };
 }
 
+test('both explicitly reviewed app versions augment the dialog; 1.15.1 needs no redundant scaleFactor transport field', () => {
+  for (const appVersion of ['1.14.5', '1.15.1']) {
+    const f = fixture({ appVersion }); assert.equal(f.bridge.installed, true); f.modal.open();
+    assert.equal(f.inputs().length, 4); f.modal.ctaEl.click();
+    const native = Object.freeze({ filepath: 'synthetic.pdf', pageSize: 'A4', scale: 1 }); f.modal.close(); f.modal.printToPdf(native);
+    const sent = f.calls[0].args[0]; assert.equal(sent.localPdfSectionPages, true); assert.equal(sent.localPdfMarginsMm.top, 20);
+    assert.equal(sent.scale, 1); assert.equal(sent.scaleFactor, undefined); assert.equal(native.localPdfMarginsMm, undefined); f.bridge.cleanup();
+  }
+});
+
 test('defaults are immutable and validation copies numeric per-side mm', () => {
   assert.equal(Object.isFrozen(DEFAULT_MARGINS), true);
   const input = { top: ' 0 ', right: '12.5', bottom: '12', left: 100 };

@@ -1,4 +1,4 @@
-# Local heading numbers 0.6.0
+# Local heading numbers 0.6.1
 
 Original local H1–H3 numbering with two equivalent, trailing unnumbered markers:
 
@@ -126,7 +126,7 @@ not affect the independent `number-headings: false` numbering switch.
 
 ### Exact page margins and section pagination in the native dialog
 
-On inspected desktop Obsidian **1.14.5**, the existing Export to PDF dialog gains
+On inspected desktop Obsidian **1.14.5 and 1.15.1**, the existing Export to PDF dialog gains
 an **Exact PDF margins (mm)** toggle (on by default) and four labelled Top/Right/
 Bottom/Left number fields, initially **20mm each**, with 0.1mm input steps.
 These physical page margins apply to title, Contents, body, continuation and
@@ -172,7 +172,12 @@ continue with a warning and native fallback; review its actual margins/layout.
 CSS-mm requests are subject to Chromium
 PDF coordinate quantization, not a promise of printer calibration. Recheck this
 adapter on upgrades; close/reopen the dialog after enabling the updated helper,
-and do not toggle the plugin while an export is running.
+and do not toggle the plugin while an export is running. The guard uses the
+running API version, not the version inside the `.app` bundle: desktop can load
+a newer per-user auto-update. Unsupported-version notices report that running
+version; do not broaden the allowlist without inspecting the actual update.
+Version1.15.1's desktop dispatcher/token-authorized popup remains native-owned;
+its removed redundant `scaleFactor` transport field is not required here.
 
 ### Embedded PDF outline/bookmarks
 
@@ -183,7 +188,7 @@ title/Contents/References headings appear too. `pdf-toc: false` and
 `pdf-toc-depth` only affect the printed list, not this navigational outline.
 No reader panel is forced open; tagging is experimental, not a PDF/UA guarantee.
 
-A **private compatibility adapter for Obsidian1.14.5** supplies the missing native
+A **private compatibility adapter for Obsidian1.14.5 / 1.15.1** supplies the missing native
 print flags. It runs only on the distinct about:blank export popup with a known,
 writable Electron binding and print transport. It temporarily replaces ONLY that
 window's own `electron` namespace with forwarding proxies, adding

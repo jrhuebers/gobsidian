@@ -1,13 +1,13 @@
 'use strict';
 // Original, export-window-only compatibility adapter. This private Obsidian
-// transport contract was inspected for 1.14.5; do not guess after app upgrades.
+// transport contract was inspected for 1.14.5 / 1.15.1; do not guess after app upgrades.
 function installOutlineBridge(win, { appVersion, mainWindow } = {}) {
   const skip = reason => ({ installed: false, reason, cleanup() {} });
   if (!win || win === mainWindow) return skip('not-export-popup');
   let original, ipc, descriptor;
   try {
     if (win.location?.href !== 'about:blank' || !win.electron) return skip('not-export-popup');
-    if (appVersion !== '1.14.5') return skip('unsupported-app-version');
+    if (!['1.14.5', '1.15.1'].includes(appVersion)) return skip('unsupported-app-version');
     const major = Number.parseInt(win.process?.versions?.electron || '', 10);
     if (Number.isFinite(major) && major < 29) return skip('installer-engine-too-old');
     descriptor = Object.getOwnPropertyDescriptor(win, 'electron');

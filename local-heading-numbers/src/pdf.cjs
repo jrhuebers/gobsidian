@@ -41,7 +41,7 @@ function buildPdfLayout(app, root, context, headings, runtime = {}) {
   const doc = root.ownerDocument, originals = [...root.childNodes], generated = [], ids = [];
   const unbind = bindFooterFont(root), fm = context.frontmatter || {};
   const outline = installOutlineBridge(doc.defaultView, runtime);
-  if (!outline.installed && outline.reason !== 'not-export-popup') runtime.warn?.('PDF bookmarks and exact dialog layout controls could not be enabled (' + outline.reason + '). Review the exported outline and margins.');
+  if (!outline.installed && outline.reason !== 'not-export-popup') runtime.warn?.('PDF bookmarks and exact dialog layout controls could not be enabled (' + outline.reason + '; running Obsidian ' + String(runtime.appVersion) + '). Review the exported outline and margins.');
   const create = (tag, cls, text) => { const n = doc.createElement(tag); n.className = cls; if (text != null) n.textContent = text; return n; };
   const target = (node, base) => {
     if (node.id) return node.id;

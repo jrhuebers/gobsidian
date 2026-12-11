@@ -307,7 +307,7 @@ clean accessible heading names, not decorative number spans. It remains enabled
 when `pdf-toc: false` suppresses the printed list; `pdf-toc-depth` only controls
 the printed list. This is not PDF-reader-sidebar automation or a PDF/UA claim.
 
-**Exact margins:** on desktop Obsidian1.14.5, the native export dialog gains an
+**Exact margins:** on inspected desktop Obsidian1.14.5 / 1.15.1, the native export dialog gains an
 **Exact PDF margins (mm)** toggle (initially on) and labelled Top/Right/Bottom/Left
 fields, default **20mm each**, in 0.1mm steps. These apply equally to title,
 Contents, body/continuation and References pages. Print-only Reading padding,
@@ -339,9 +339,12 @@ file-choice, save/open and errors remain native. Chromium's PDF coordinate
 quantization still applies; this is not physical printer calibration. Unknown
 versions/contracts are declined. An unavailable popup adapter warns and can fall
 back to native layout, so review the output; recheck after upgrades, and do not toggle the
-helper while an export is running.
+helper while an export is running. Desktop may load a per-user auto-update newer
+than the `.app` bundle: the guard uses the actual running API version, which is
+included in unsupported-version diagnostics. Inspect that update before adding
+another supported version.
 
-Obsidian1.14.5 does not forward outline flags from its export dialog. A narrow
+The inspected Obsidian1.14.5 / 1.15.1 dialogs do not forward outline flags. A narrow
 **private, version-guarded transport adapter** therefore replaces only the
 short-lived export popup's own `window.electron` namespace with a forwarding
 proxy. Its one `print-to-pdf` request receives a COPY of native options with
@@ -553,7 +556,7 @@ Preview, and only for the supported adjacent paragraph structure.
 | --- | --- | --- |
 | `loupe` | 1.1.5 | Desktop viewer for non-Markdown files; not a magnifier. |
 | `heading-decorator` | 3.1.2 | Optional legacy alternative; keep disabled when Local heading numbers is enabled. |
-| `local-heading-numbers` | 0.6.0 | Heading exclusions and rendered dashes; native PDF title/TOC/references/bookmarks, exact-mm dialog margins and matching-typeface footers. |
+| `local-heading-numbers` | 0.6.1 | Heading exclusions and rendered dashes; native PDF title/TOC/references/bookmarks, exact-mm dialog margins and matching-typeface footers. |
 | `local-fira-math` | 1.0.0 | Offline Fira font and matching MathJax metrics. |
 | `obsidian-latex` | 0.5.0 | Extended MathJax shared preamble. |
 | `better-pandoc-reference-list` | 3.1.4 | Desktop citation UI using Pandoc and bibliography. |

@@ -206,14 +206,14 @@ const { installOutlineBridge } = (() => {
 const module = { exports: {} };
 'use strict';
 // Original, export-window-only compatibility adapter. This private Obsidian
-// transport contract was inspected for 1.14.5; do not guess after app upgrades.
+// transport contract was inspected for 1.14.5 / 1.15.1; do not guess after app upgrades.
 function installOutlineBridge(win, { appVersion, mainWindow } = {}) {
   const skip = reason => ({ installed: false, reason, cleanup() {} });
   if (!win || win === mainWindow) return skip('not-export-popup');
   let original, ipc, descriptor;
   try {
     if (win.location?.href !== 'about:blank' || !win.electron) return skip('not-export-popup');
-    if (appVersion !== '1.14.5') return skip('unsupported-app-version');
+    if (!['1.14.5', '1.15.1'].includes(appVersion)) return skip('unsupported-app-version');
     const major = Number.parseInt(win.process?.versions?.electron || '', 10);
     if (Number.isFinite(major) && major < 29) return skip('installer-engine-too-old');
     descriptor = Object.getOwnPropertyDescriptor(win, 'electron');
@@ -325,7 +325,7 @@ function buildPdfLayout(app, root, context, headings, runtime = {}) {
   const doc = root.ownerDocument, originals = [...root.childNodes], generated = [], ids = [];
   const unbind = bindFooterFont(root), fm = context.frontmatter || {};
   const outline = installOutlineBridge(doc.defaultView, runtime);
-  if (!outline.installed && outline.reason !== 'not-export-popup') runtime.warn?.('PDF bookmarks and exact dialog layout controls could not be enabled (' + outline.reason + '). Review the exported outline and margins.');
+  if (!outline.installed && outline.reason !== 'not-export-popup') runtime.warn?.('PDF bookmarks and exact dialog layout controls could not be enabled (' + outline.reason + '; running Obsidian ' + String(runtime.appVersion) + '). Review the exported outline and margins.');
   const create = (tag, cls, text) => { const n = doc.createElement(tag); n.className = cls; if (text != null) n.textContent = text; return n; };
   const target = (node, base) => {
     if (node.id) return node.id;
@@ -404,7 +404,7 @@ return module.exports;
 const { installMarginDialogBridge } = (() => {
 const module = { exports: {} };
 'use strict';
-// Original compatibility adapter for the inspected 1.14.5 desktop dialog.
+// Original compatibility adapter for the inspected 1.14.5 / 1.15.1 desktop dialogs.
 // The export-popup adapter must consume localPdfMarginsMm before Electron IPC.
 const DEFAULT_MARGINS = Object.freeze({ top: 20, right: 20, bottom: 20, left: 20 });
 const SIDES = ['top', 'right', 'bottom', 'left'];
@@ -428,7 +428,7 @@ function validateMargins(value, pageSize, landscape) {
 }
 function installMarginDialogBridge({ Modal, Setting } = {}, { app, appVersion, getPreferences, onPreferences, warn } = {}) {
   const skip = reason => ({ installed: false, reason, cleanup() {} });
-  if (appVersion !== '1.14.5') return skip('unsupported-app-version');
+  if (!['1.14.5', '1.15.1'].includes(appVersion)) return skip('unsupported-app-version');
   const proto = Modal?.prototype, descriptor = proto && Object.getOwnPropertyDescriptor(proto, 'open');
   if (!app || typeof Setting !== 'function' || typeof descriptor?.value !== 'function' || (!descriptor.configurable && !descriptor.writable)) return skip('unsupported-modal-api');
   let active = true;
@@ -727,7 +727,7 @@ module.exports = class LocalHeadingNumbers extends Plugin {
         this.marginSave = this.marginSave.then(() => this.saveData(snapshot)).catch(() => warn('Exact PDF margin preferences could not be saved.'));
       }
     });
-    if (!this.marginBridge.installed) warn('Exact PDF dialog controls are unavailable (' + this.marginBridge.reason + '); native presets remain available.');
+    if (!this.marginBridge.installed) warn('Exact PDF dialog controls are unavailable (' + this.marginBridge.reason + '; running Obsidian ' + String(apiVersion) + '); native presets remain available.');
   }
   scheduleRefresh(path) {
     if (this.stopped) return;

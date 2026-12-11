@@ -155,7 +155,7 @@ module.exports = class LocalHeadingNumbers extends Plugin {
         this.marginSave = this.marginSave.then(() => this.saveData(snapshot)).catch(() => warn('Exact PDF margin preferences could not be saved.'));
       }
     });
-    if (!this.marginBridge.installed) warn('Exact PDF dialog controls are unavailable (' + this.marginBridge.reason + '); native presets remain available.');
+    if (!this.marginBridge.installed) warn('Exact PDF dialog controls are unavailable (' + this.marginBridge.reason + '; running Obsidian ' + String(apiVersion) + '); native presets remain available.');
   }
   scheduleRefresh(path) {
     if (this.stopped) return;

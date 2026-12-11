@@ -1,5 +1,5 @@
 'use strict';
-// Original compatibility adapter for the inspected 1.14.5 desktop dialog.
+// Original compatibility adapter for the inspected 1.14.5 / 1.15.1 desktop dialogs.
 // The export-popup adapter must consume localPdfMarginsMm before Electron IPC.
 const DEFAULT_MARGINS = Object.freeze({ top: 20, right: 20, bottom: 20, left: 20 });
 const SIDES = ['top', 'right', 'bottom', 'left'];
@@ -23,7 +23,7 @@ function validateMargins(value, pageSize, landscape) {
 }
 function installMarginDialogBridge({ Modal, Setting } = {}, { app, appVersion, getPreferences, onPreferences, warn } = {}) {
   const skip = reason => ({ installed: false, reason, cleanup() {} });
-  if (appVersion !== '1.14.5') return skip('unsupported-app-version');
+  if (!['1.14.5', '1.15.1'].includes(appVersion)) return skip('unsupported-app-version');
   const proto = Modal?.prototype, descriptor = proto && Object.getOwnPropertyDescriptor(proto, 'open');
   if (!app || typeof Setting !== 'function' || typeof descriptor?.value !== 'function' || (!descriptor.configurable && !descriptor.writable)) return skip('unsupported-modal-api');
   let active = true;

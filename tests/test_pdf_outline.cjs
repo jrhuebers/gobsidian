@@ -15,6 +15,11 @@ test('unrelated channels and unsupported payloads pass through unchanged',()=>{
 test('main window and non-native documents are never wrapped',()=>{
  const f=fixture();assert.equal(installOutlineBridge(f.win,{...options,mainWindow:f.win}).installed,false);f.win.location.href='app://obsidian.md/index.html';assert.equal(installOutlineBridge(f.win,options).installed,false);assert.equal(f.win.electron,f.electron);
 });
+test('reviewed auto-update 1.15.1 gets the same popup-scoped flags without changing native scale options',()=>{
+ const f=fixture(),bridge=installOutlineBridge(f.win,{...options,appVersion:'1.15.1'});assert.equal(bridge.installed,true);
+ const native=Object.freeze({filepath:'synthetic.pdf',pageSize:'Letter',scale:1});f.win.electron.ipcRenderer.send('print-to-pdf',native);
+ assert.equal(f.calls[0][1].generateDocumentOutline,true);assert.equal(f.calls[0][1].scale,1);assert.equal(f.calls[0][1].scaleFactor,undefined);assert.equal(native.generateDocumentOutline,undefined);bridge.cleanup();assert.equal(f.win.electron,f.electron);
+});
 test('unknown Obsidian versions and old installer engines fail closed',()=>{
  const f=fixture();assert.equal(installOutlineBridge(f.win,{...options,appVersion:'future'}).reason,'unsupported-app-version');f.win.process.versions.electron='28.0.0';assert.equal(installOutlineBridge(f.win,options).reason,'installer-engine-too-old');assert.equal(f.win.electron,f.electron);
 });
