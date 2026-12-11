@@ -1,8 +1,8 @@
-/* Original local heading-number helper. Bundled with model.cjs; public APIs only. */
+/* Original local heading-number helper; local modules bundled by build.cjs. */
 const { parseDocument, stripMarker, numberHeading, headingDisabled } = require('./model.cjs');
 const { decorateDashes, restoreDashes } = require('./typography.cjs');
 const { buildPdfLayout } = require('./pdf.cjs');
-const { Plugin, MarkdownRenderChild, editorLivePreviewField, editorInfoField, parseLinktext, resolveSubpath } = require('obsidian');
+const { Plugin, MarkdownRenderChild, apiVersion, Notice, editorLivePreviewField, editorInfoField, parseLinktext, resolveSubpath } = require('obsidian');
 const { ViewPlugin, Decoration, WidgetType, EditorView } = require('@codemirror/view');
 const { Prec } = require('@codemirror/state');
 const HEADINGS = 'h1,h2,h3,h4,h5,h6';
@@ -239,7 +239,10 @@ module.exports = class LocalHeadingNumbers extends Plugin {
       this.decorateHeading(record, heading, { ...h, level });
     }
     this.typography(record);
-    record.pdfCleanup = buildPdfLayout(this.app, record.element, record.context, headings);
+    record.pdfCleanup = buildPdfLayout(this.app, record.element, record.context, headings, {
+      appVersion: apiVersion, mainWindow: globalThis.window,
+      warn: message => { console.warn('Local heading numbers: ' + message); if (typeof Notice === 'function') new Notice(message, 10000); }
+    });
     this.typography(record); // New bibliography clones are rendered prose, too.
   }
   decorateHeading(record, heading, h) {

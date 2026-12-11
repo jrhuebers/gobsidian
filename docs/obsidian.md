@@ -299,6 +299,25 @@ with 16mm reserved below the text. CSS page margin boxes need a
 recent installer/Chromium engine (131+); app updates alone do not update an old
 installer engine. Existing paper size, orientation and scaling settings stay yours.
 
+PDFs also embed an actual **outline/bookmark tree**, separate from the printed
+Contents list. Chromium builds hierarchical H1–H6 bookmarks with real page
+locations, including the title, Contents and References headings. The tree uses
+clean accessible heading names, not decorative number spans. It remains enabled
+when `pdf-toc: false` suppresses the printed list; `pdf-toc-depth` only controls
+the printed list. This is not PDF-reader-sidebar automation or a PDF/UA claim.
+
+Obsidian1.14.5 does not forward outline flags from its export dialog. A narrow
+**private, version-guarded transport adapter** therefore replaces only the
+short-lived export popup's own `window.electron` namespace with a forwarding
+proxy. Its one `print-to-pdf` request receives a COPY of native options with
+`generateTaggedPDF` and `generateDocumentOutline` enabled. The main window,
+shared Electron/IPC objects/functions, app code and saved settings are not
+patched. Native save/cancel/open/error handling remains native; no finished PDF
+is rewritten. Cleanup restores the owned namespace. App upgrades need review;
+unknown app versions/unsupported bindings or known Electron engines below29
+are declined with a visible notice, not guessed. Only the inspected1.14.5
+contract is currently supported for this bridge.
+
 For LaTeX-like names beneath the PDF title, use a YAML list:
 
 ```yaml
@@ -492,7 +511,7 @@ Preview, and only for the supported adjacent paragraph structure.
 | --- | --- | --- |
 | `loupe` | 1.1.5 | Desktop viewer for non-Markdown files; not a magnifier. |
 | `heading-decorator` | 3.1.2 | Optional legacy alternative; keep disabled when Local heading numbers is enabled. |
-| `local-heading-numbers` | 0.4.0 | Heading exclusions and rendered dashes; native PDF title/TOC/references pages, H1–H6 numbers and matching-typeface footers. |
+| `local-heading-numbers` | 0.5.0 | Heading exclusions and rendered dashes; native PDF title/TOC/references pages, H1–H6 numbers and matching-typeface footers. |
 | `local-fira-math` | 1.0.0 | Offline Fira font and matching MathJax metrics. |
 | `obsidian-latex` | 0.5.0 | Extended MathJax shared preamble. |
 | `better-pandoc-reference-list` | 3.1.4 | Desktop citation UI using Pandoc and bibliography. |

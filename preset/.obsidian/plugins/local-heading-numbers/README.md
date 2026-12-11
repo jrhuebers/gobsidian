@@ -1,4 +1,4 @@
-# Local heading numbers 0.4.0
+# Local heading numbers 0.5.0
 
 Original local H1–H3 numbering with two equivalent, trailing unnumbered markers:
 
@@ -92,7 +92,8 @@ complete export's direct wrapped heading nodes in document order, using native
 `data-heading` raw title/marker attributes and the export's frontmatter snapshot.
 It excludes the optional direct filename H1 and nested callout/embed titles.
 All H1–H6 labels are shown; whole-note `number-headings: false` still works. No live source
-reread, metadata cache mutation, file race, private print API or counter guessing.
+reread, metadata cache mutation, file race or counter guessing. Embedded outline
+flags use the separate version-guarded transport adapter described below.
 This is the native PDF DOM adapter, not a Pandoc/LaTeX export integration; nested
 transcluded documents/custom exporters need separate validation.
 
@@ -120,6 +121,29 @@ note has no empty TOC. Optional frontmatter `pdf-toc: false` and
 `pdf-bibliography: false` disable those generated parts. Integer
 `pdf-toc-depth: 1` through `6` changes the default TOC depth of three. These do
 not affect the independent `number-headings: false` numbering switch.
+
+### Embedded PDF outline/bookmarks
+
+The PDF also embeds a real hierarchical bookmark tree, distinct from the printed
+TOC. Chromium generates it from semantic H1–H6 headings, with true page locations
+and clean accessible titles (decorative number spans stay aria-hidden). Generated
+title/Contents/References headings appear too. `pdf-toc: false` and
+`pdf-toc-depth` only affect the printed list, not this navigational outline.
+No reader panel is forced open; tagging is experimental, not a PDF/UA guarantee.
+
+A **private compatibility adapter for Obsidian1.14.5** supplies the missing native
+print flags. It runs only on the distinct about:blank export popup with a known,
+writable Electron binding and print transport. It temporarily replaces ONLY that
+window's own `electron` namespace with forwarding proxies, adding
+`generateTaggedPDF: true` and `generateDocumentOutline: true` to a COPY of the
+one `print-to-pdf` payload. The native backend forwards these to Electron's public
+`webContents.printToPDF` API. No app binary/prototype, main window, shared module,
+IPC function, settings or finished PDF is patched. Other channels pass through;
+native save/open/error handling stays native. Cleanup deactivates/restores the
+owned namespace and preserves another owner's changes. Unknown app versions,
+unsupported bindings or known Electron engines below29 are declined with a
+notice. Review this adapter after app/installer upgrades; this is explicitly
+**not a stable public Obsidian API**. Ordinary Reading/LP needs no such bridge.
 
 The bibliography uses a **read-only, version-pinned interoperability bridge**
 to Better Pandoc Reference List **3.1.4**: `app.plugins.getPlugin`, then
@@ -150,12 +174,12 @@ conservative scanner, not a complete CommonMark/Obsidian parser. Complex nested
 or multiline Setext constructions need separate validation. Reading decorations
 require exact source-line coordinates and otherwise fail closed.
 
-Original source: `local-heading-numbers/src/{model,plugin,typography,pdf,bibliography}.cjs`. Rebuild from the
+Original source: `local-heading-numbers/src/{model,plugin,typography,pdf,bibliography,outline}.cjs`. Rebuild from the
 repository root with `node local-heading-numbers/build.cjs`; `--check` verifies the
 single-file runtime bundle. No npm install, additional filesystem/network access,
 cache mutation, plugin-manager mutation or third-party source copying. The PDF-only
-read-only citation-provider lookup is the explicit version-guarded exception to
-otherwise public lifecycle/DOM integration.
+read-only citation-provider lookup and export-popup namespace adapter are the
+explicit version-guarded exceptions to otherwise public lifecycle/DOM integration.
 
 Run `node --test tests/test_heading_number_*.cjs tests/test_render_typography.cjs tests/test_pdf_*.cjs`. These are synthetic model and
 public-API contract tests, not native Obsidian GUI/CodeMirror integration proof.

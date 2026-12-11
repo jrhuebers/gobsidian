@@ -1,5 +1,6 @@
 'use strict';
 const { getBibliographySnapshot } = require('./bibliography.cjs');
+const { installOutlineBridge } = require('./outline.cjs');
 
 function tocDepth(value) {
   return Number.isInteger(value) && value >= 1 && value <= 6 ? value : 3;
@@ -34,11 +35,13 @@ function bindFooterFont(root) {
     }
   };
 }
-function buildPdfLayout(app, root, context, headings) {
+function buildPdfLayout(app, root, context, headings, runtime = {}) {
   // Only the complete native export tree. Never touch live Reading/editor DOM.
   if (!root.ownerDocument.defaultView || !root.insertBefore || root.querySelector(':scope > .local-pdf-frontpage')) return () => {};
   const doc = root.ownerDocument, originals = [...root.childNodes], generated = [], ids = [];
   const unbind = bindFooterFont(root), fm = context.frontmatter || {};
+  const outline = installOutlineBridge(doc.defaultView, runtime);
+  if (!outline.installed && outline.reason !== 'not-export-popup') runtime.warn?.('Embedded PDF bookmarks could not be enabled (' + outline.reason + '). The export may lack its outline.');
   const create = (tag, cls, text) => { const n = doc.createElement(tag); n.className = cls; if (text != null) n.textContent = text; return n; };
   const target = (node, base) => {
     if (node.id) return node.id;
@@ -101,7 +104,7 @@ function buildPdfLayout(app, root, context, headings) {
     toc.append(list); root.insertBefore(toc, front.nextSibling); generated.push(toc);
   }
   return () => {
-    unbind();
+    unbind(); outline.cleanup();
     title.classList.remove('local-pdf-document-title');
     if (!hadFirstClass) boundary?.classList.remove('local-pdf-first-section');
     ids.forEach(({node,id}) => { if (node.id === id) node.removeAttribute('id'); });
