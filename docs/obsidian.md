@@ -344,6 +344,13 @@ than the `.app` bundle: the guard uses the actual running API version, which is
 included in unsupported-version diagnostics. Inspect that update before adding
 another supported version.
 
+**PDF link colour:** Contents entries (including their numbers), hyperlinks,
+footnote anchors and bibliography URLs use the same print-only blue **#1565c0**.
+The Contents heading and ordinary body heading numbers stay in normal ink.
+Existing underline choices and destinations are preserved; colour does not add
+or repair cross-note destinations stripped by native export. Reading/editor/UI
+link colours remain unchanged.
+
 The inspected Obsidian1.14.5 / 1.15.1 dialogs do not forward outline flags. A narrow
 **private, version-guarded transport adapter** therefore replaces only the
 short-lived export popup's own `window.electron` namespace with a forwarding

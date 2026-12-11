@@ -133,6 +133,17 @@ class PdfPrintCssTests(unittest.TestCase):
         for reset in ('padding: 0;', 'margin: 0;', 'max-width: none;'):
             self.assertIn(reset, body)
 
+    def test_pdf_links_and_toc_share_blue_without_changing_screen_links(self):
+        _, root = self.rule_for(self.h1_rules, '.print .markdown-preview-view.markdown-rendered')
+        self.assertIn('--local-pdf-link-color: #1565c0;', root)
+        for variable in ('--link-color', '--link-color-hover', '--link-external-color', '--link-external-color-hover'):
+            self.assertIn(variable + ': var(--local-pdf-link-color);', root)
+        _, links = self.rule_for(self.h1_rules, ':is(a[href], a.internal-link)')
+        _, toc = self.rule_for(self.h1_rules, 'nav.local-pdf-toc .local-pdf-toc-list a')
+        for body in (links, toc):
+            self.assertIn('color: var(--local-pdf-link-color);', body)
+        self.assertNotIn('--local-pdf-link-color', outside_print(self.h1_css))
+
     def test_page_footer_counts_pages_and_reserves_the_bottom_margin(self):
         page = [body for selector, body, context in self.h1_rules
                 if selector == '@page' and not context]

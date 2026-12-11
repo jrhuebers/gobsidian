@@ -153,9 +153,20 @@ body.theme-dark {
 @media print {
   /* Page margins are physical margins, not margins plus Reading-view padding. */
   .print .markdown-preview-view.markdown-rendered {
+    --local-pdf-link-color: #1565c0;
+    --link-color: var(--local-pdf-link-color);
+    --link-color-hover: var(--local-pdf-link-color);
+    --link-external-color: var(--local-pdf-link-color);
+    --link-external-color-hover: var(--local-pdf-link-color);
     padding: 0;
     margin: 0;
     max-width: none;
+  }
+  /* PDF-only link ink, including TOC destinations, footnotes and CSL URLs.
+     Native cross-note links may lose href during export; colour is not a new
+     destination resolver. Do not restyle ordinary text/heading numbers. */
+  .print .markdown-preview-view.markdown-rendered :is(a[href], a.internal-link) {
+    color: var(--local-pdf-link-color);
   }
   /* Reserve the page bottom for the footer margin box. Chromium 142 resolves
      the counter in the @page context; no document-level footer element. The
@@ -270,7 +281,7 @@ body.theme-dark {
   .print .markdown-preview-view .local-pdf-toc-list > [data-toc-level="5"] { padding-inline-start: 6em; }
   .print .markdown-preview-view .local-pdf-toc-list > [data-toc-level="6"] { padding-inline-start: 7.5em; }
   .print .markdown-preview-view.markdown-rendered nav.local-pdf-toc .local-pdf-toc-list a {
-    color: inherit;
+    color: var(--local-pdf-link-color);
     text-decoration: none;
   }
   .print .markdown-preview-view.markdown-rendered nav.local-pdf-toc .local-pdf-toc-number {

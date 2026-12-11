@@ -124,6 +124,13 @@ note has no empty TOC. Optional frontmatter `pdf-toc: false` and
 `pdf-toc-depth: 1` through `6` changes the default TOC depth of three. These do
 not affect the independent `number-headings: false` numbering switch.
 
+PDF links use one print-only blue **#1565c0**, including printed Contents labels
+and numbers, ordinary hyperlinks, footnotes and bibliography URLs. The Contents
+heading and body heading numbers keep normal ink. Underlines/destinations remain
+as before: this is not a resolver for cross-note hrefs removed by native export.
+Reading/Source/Live Preview/UI colours are unchanged. The enabled print snippet
+owns this styling; no plugin reload is needed for a CSS-only update.
+
 ### Exact page margins and section pagination in the native dialog
 
 On inspected desktop Obsidian **1.14.5 and 1.15.1**, the existing Export to PDF dialog gains
