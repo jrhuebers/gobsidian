@@ -255,12 +255,16 @@ body.theme-dark {
 
   /* Pure title/author covers use the printable page area. In paged Chromium,
      100vh follows that area, including paper/orientation/margins and print scale.
-     min-height lets oversized content grow; authored intros keep normal flow. */
+     Centre the title block at 40% of that area: a border-box bottom padding of
+     20vh leaves an 80vh flex region. min-height lets oversized content grow;
+     authored intros keep normal flow. */
   .print .markdown-preview-view.markdown-rendered section.local-pdf-frontpage:not(:has(> :not(.local-pdf-document-title, .local-pdf-authors))) {
     display: flex;
     flex-direction: column;
     justify-content: center;
+    box-sizing: border-box;
     min-height: 100vh;
+    padding-block-end: 20vh;
   }
   .print .markdown-preview-view.markdown-rendered section.local-pdf-frontpage:not(:has(> :not(.local-pdf-document-title, .local-pdf-authors))) > :last-child {
     margin-block-end: 0;

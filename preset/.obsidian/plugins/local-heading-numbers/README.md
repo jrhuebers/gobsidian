@@ -102,8 +102,9 @@ PDF layout is generated only in that temporary export tree:
 
 1. A title sheet: a large centred small-caps filename title, then the original
    introductory content before the first H1. A title-only cover (with optional
-   authors) centres that block vertically within the printable page area; paper,
-   margins, orientation and print scale are respected. Any introductory prose
+   authors) optically centres that block about **40% down the printable page
+   area**, above the exact midpoint; paper, margins, orientation and print scale
+   are respected. Any introductory prose
    retains normal top-aligned flow and natural pagination, not a fixed-height box.
    The title is generated even when
    native “include filename” is off; no saved setting changes. Long introductions

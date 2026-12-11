@@ -144,10 +144,10 @@ class PdfPrintCssTests(unittest.TestCase):
             self.assertIn('color: var(--local-pdf-link-color);', body)
         self.assertNotIn('--local-pdf-link-color', outside_print(self.h1_css))
 
-    def test_only_pure_title_author_covers_use_page_area_vertical_centering(self):
+    def test_only_pure_title_author_covers_use_page_area_optical_centering(self):
         selector, body = self.rule_for(self.h1_rules, 'section.local-pdf-frontpage:not(:has(')
         self.assertIn(':not(.local-pdf-document-title, .local-pdf-authors)', selector)
-        for declaration in ('display: flex;', 'flex-direction: column;', 'justify-content: center;', 'min-height: 100vh;'):
+        for declaration in ('display: flex;', 'flex-direction: column;', 'justify-content: center;', 'box-sizing: border-box;', 'min-height: 100vh;', 'padding-block-end: 20vh;'):
             self.assertIn(declaration, body)
         self.assertNotRegex(body, r'(?<![-\w])height\s*:|overflow\s*:|position\s*:')
         _, last = self.rule_for(self.h1_rules, 'section.local-pdf-frontpage:not(:has(', '> :last-child')

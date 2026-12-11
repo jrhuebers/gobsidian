@@ -346,8 +346,9 @@ included in unsupported-version diagnostics. Inspect that update before adding
 another supported version.
 
 **Title-only covers:** when the front page contains only the filename title and
-optional authors, that block is centred vertically within the printable page
-area as well as horizontally. It follows the chosen paper, margins, orientation
+optional authors, that block is optically centred about **40% down the printable
+page area**, rather than at its exact midpoint, and stays horizontally centred.
+It follows the chosen paper, margins, orientation
 and print scale. There is no fixed-height clipping: covers with introductory
 prose retain ordinary top-aligned flow and natural pagination.
 

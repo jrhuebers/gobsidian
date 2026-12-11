@@ -39,4 +39,8 @@ CLI, synthetic tests and portable assistant workflow. Read README.md first.
 - [docs/obsidian-sync.md](docs/obsidian-sync.md): generic existing-vault migration,
   synchronization boundaries and machine-specific checks, without hub identities.
 
+- [docs/community-plugin-plan.md](docs/community-plugin-plan.md): proposed modular
+  community-plugin consolidation, licensing/ID decisions and release/migration gates;
+  not an implemented merge or submitted release.
+
 See [NOTICE.md](NOTICE.md) for extraction provenance and third-party licenses.
