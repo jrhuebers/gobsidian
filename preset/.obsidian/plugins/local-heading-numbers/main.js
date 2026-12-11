@@ -222,12 +222,41 @@ function installOutlineBridge(win, { appVersion, mainWindow } = {}) {
     if (typeof ipc?.send !== 'function' || typeof ipc?.once !== 'function') return skip('unsupported-print-transport');
   } catch (_) { return skip('unsupported-window-binding'); }
   const originalSend = ipc.send;
-  let active = true;
+  let active = true, exportStyle;
   const send = (channel, ...args) => {
     if (active && channel === 'print-to-pdf' && args[0] && typeof args[0] === 'object' && !Array.isArray(args[0]) && typeof args[0].filepath === 'string') {
       // Copy, never mutate the user's native options or persisted PDF settings.
       // Chromium needs tagging as well as outline generation for bookmarks.
       args[0] = { ...args[0], generateTaggedPDF: true, generateDocumentOutline: true };
+      const rules = [];
+      if (Object.prototype.hasOwnProperty.call(args[0], 'localPdfMarginsMm')) {
+        const m = args[0].localPdfMarginsMm;
+        if (!m || Array.isArray(m) || !['top', 'right', 'bottom', 'left'].every(k => typeof m[k] === 'number' && Number.isFinite(m[k]) && m[k] >= 0 && m[k] <= 100) || m.bottom < 12) {
+          throw new Error('Invalid exact PDF margins; export stopped rather than using different margins.');
+        }
+        // CSS is the ONE authority for custom page margins: the existing footer
+        // @page rule otherwise overrides Electron's bottom-margin option. All
+        // four sides are literal validated mm, never settings-derived CSS text.
+        rules.push('@page { margin: ' + ['top', 'right', 'bottom', 'left'].map(k => m[k] + 'mm').join(' ') + '; }');
+        delete args[0].localPdfMarginsMm;
+        delete args[0].margins;
+        delete args[0].marginsType;
+      }
+      if (Object.prototype.hasOwnProperty.call(args[0], 'localPdfSectionPages')) {
+        if (typeof args[0].localPdfSectionPages !== 'boolean') throw new Error('Invalid PDF section-page option; export stopped.');
+        if (!args[0].localPdfSectionPages) rules.push(
+          '.print .markdown-preview-view.markdown-rendered h1[data-heading] { break-before: auto; margin-block-start: var(--p-spacing, 1em); }' +
+          '.print .markdown-preview-view.markdown-rendered .local-pdf-first-section > h1[data-heading] { margin-block-start: 0; }'
+        );
+        delete args[0].localPdfSectionPages;
+      }
+      let style;
+      if (rules.length) {
+        style = win.document.createElement('style'); style.dataset.localPdfLayout = '';
+        style.textContent = '@media print { ' + rules.join(' ') + ' }';
+        win.document.head.append(style);
+      }
+      exportStyle?.remove(); exportStyle = style;
     }
     return Reflect.apply(originalSend, ipc, [channel, ...args]);
   };
@@ -245,6 +274,7 @@ function installOutlineBridge(win, { appVersion, mainWindow } = {}) {
   } catch (_) { return skip('unsupported-window-binding'); }
   return { installed: true, reason: null, cleanup() {
     active = false;
+    exportStyle?.remove(); exportStyle = null;
     // No shared IPC function/prototype/global is patched. Restore only the
     // namespace on this one short-lived popup, if it is still ours.
     try { if (win.electron === scopedElectron) Object.defineProperty(win, 'electron', descriptor); }
@@ -295,7 +325,7 @@ function buildPdfLayout(app, root, context, headings, runtime = {}) {
   const doc = root.ownerDocument, originals = [...root.childNodes], generated = [], ids = [];
   const unbind = bindFooterFont(root), fm = context.frontmatter || {};
   const outline = installOutlineBridge(doc.defaultView, runtime);
-  if (!outline.installed && outline.reason !== 'not-export-popup') runtime.warn?.('Embedded PDF bookmarks could not be enabled (' + outline.reason + '). The export may lack its outline.');
+  if (!outline.installed && outline.reason !== 'not-export-popup') runtime.warn?.('PDF bookmarks and exact dialog layout controls could not be enabled (' + outline.reason + '). Review the exported outline and margins.');
   const create = (tag, cls, text) => { const n = doc.createElement(tag); n.className = cls; if (text != null) n.textContent = text; return n; };
   const target = (node, base) => {
     if (node.id) return node.id;
@@ -371,7 +401,181 @@ module.exports = { tocDepth, authorNames, bindFooterFont, buildPdfLayout };
 
 return module.exports;
 })();
-const { Plugin, MarkdownRenderChild, apiVersion, Notice, editorLivePreviewField, editorInfoField, parseLinktext, resolveSubpath } = require('obsidian');
+const { installMarginDialogBridge } = (() => {
+const module = { exports: {} };
+'use strict';
+// Original compatibility adapter for the inspected 1.14.5 desktop dialog.
+// The export-popup adapter must consume localPdfMarginsMm before Electron IPC.
+const DEFAULT_MARGINS = Object.freeze({ top: 20, right: 20, bottom: 20, left: 20 });
+const SIDES = ['top', 'right', 'bottom', 'left'];
+const PAPER = Object.freeze({ A3: [297, 420], A4: [210, 297], A5: [148, 210], Legal: [215.9, 355.6], Letter: [215.9, 279.4], Tabloid: [279.4, 431.8] });
+function validateMargins(value, pageSize, landscape) {
+  const fail = error => ({ valid: false, error });
+  if (!value || typeof value !== 'object') return fail('Enter all four margins in mm.');
+  const margins = {};
+  for (const side of SIDES) {
+    const raw = value[side];
+    if ((typeof raw !== 'number' && typeof raw !== 'string') || (typeof raw === 'string' && !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw.trim()))) return fail('Enter a finite number for each margin in mm.');
+    const n = Number(raw);
+    if (!Number.isFinite(n) || n < 0 || n > 100) return fail('Each margin must be between 0 and 100 mm.');
+    margins[side] = n;
+  }
+  if (margins.bottom < 12) return fail('Bottom margin must be at least 12 mm for the footer.');
+  if (!Object.hasOwn(PAPER, pageSize) || typeof landscape !== 'boolean') return fail('Unsupported paper size or orientation.');
+  const dimensions = PAPER[pageSize], width = dimensions[landscape ? 1 : 0], height = dimensions[landscape ? 0 : 1];
+  if (width - margins.left - margins.right < 30 || height - margins.top - margins.bottom < 40) return fail('Margins must leave at least 30 mm width and 40 mm height.');
+  return { valid: true, margins };
+}
+function installMarginDialogBridge({ Modal, Setting } = {}, { app, appVersion, getPreferences, onPreferences, warn } = {}) {
+  const skip = reason => ({ installed: false, reason, cleanup() {} });
+  if (appVersion !== '1.14.5') return skip('unsupported-app-version');
+  const proto = Modal?.prototype, descriptor = proto && Object.getOwnPropertyDescriptor(proto, 'open');
+  if (!app || typeof Setting !== 'function' || typeof descriptor?.value !== 'function' || (!descriptor.configurable && !descriptor.writable)) return skip('unsupported-modal-api');
+  let active = true;
+  const records = new Map();
+  const notify = message => { try { warn?.(message); } catch (_) { /* Diagnostics must not break native export. */ } };
+  const optionsAre = (component, expected) => {
+    const select = component?.selectEl;
+    return typeof component?.getValue === 'function' && select && Array.from(select.options || []).map(o => o.value).sort().join('|') === [...expected].sort().join('|');
+  };
+  function identify(modal) {
+    const p = Object.getPrototypeOf(modal);
+    if (!(modal instanceof Modal) || modal.app !== app || !modal.file || typeof modal.file.path !== 'string' || !modal.file.path.endsWith('.md')) return null;
+    if (!['printToPdf', 'print', 'testPrint'].every(key => typeof Object.getOwnPropertyDescriptor(p, key)?.value === 'function')) return null;
+    if (!['includeName', 'landscape', 'scaleFactor'].every(key => typeof modal[key]?.getValue === 'function')) return null;
+    if (!optionsAre(modal.marginsType, ['0', '2', '1']) || !optionsAre(modal.pageSize, Object.keys(PAPER))) return null;
+    const row = modal.marginsType.selectEl.closest?.('.setting-item');
+    if (!row || !modal.contentEl?.contains(row) || !modal.buttonContainerEl?.contains(modal.ctaEl) || typeof modal.ctaEl?.addEventListener !== 'function' || typeof modal.onClose !== 'function') return null;
+    if (!modal.modalEl?.classList?.contains('mod-narrow') || !modal.containerEl?.classList?.contains('mod-confirmation')) return null;
+    // Do not replace an existing per-instance export/close owner.
+    if (Object.hasOwn(modal, 'printToPdf') || Object.hasOwn(modal, 'onClose') || !Object.isExtensible(modal)) return null;
+    return row;
+  }
+  function augment(modal, row) {
+    const doc = modal.contentEl.ownerDocument, inputs = {}, elements = [];
+    const record = { alive: true, snapshot: null, layoutSnapshot: null, enabled: true, sectionPages: true, lastValid: { ...DEFAULT_MARGINS }, handoff: false };
+    let previousDisplay = row.style.getPropertyValue('display'), previousPriority = row.style.getPropertyPriority('display');
+    let hiding = false;
+    const showNative = () => {
+      if (hiding && row.style.getPropertyValue('display') === 'none' && row.style.getPropertyPriority('display') === 'important') {
+        if (previousDisplay) row.style.setProperty('display', previousDisplay, previousPriority); else row.style.removeProperty('display');
+      }
+      hiding = false;
+    };
+    const display = () => {
+      if (record.enabled) {
+        if (!hiding) { previousDisplay = row.style.getPropertyValue('display'); previousPriority = row.style.getPropertyPriority('display'); }
+        row.style.setProperty('display', 'none', 'important'); hiding = true;
+      } else showNative();
+      for (const input of Object.values(inputs)) input.disabled = !record.enabled;
+    };
+    const nativePrint = modal.printToPdf, nativeClose = modal.onClose;
+    function print(options, ...args) {
+      const snapshot = record.snapshot, layout = record.layoutSnapshot;
+      record.snapshot = null; record.layoutSnapshot = null;
+      const copied = active && record.alive && layout !== null
+        ? { ...options, localPdfSectionPages: layout, ...(snapshot ? { localPdfMarginsMm: { ...snapshot } } : {}) } : options;
+      return Reflect.apply(nativePrint, this, [copied, ...args]);
+    }
+    function close(...args) {
+      // onClose and the base close callback may synchronously open other modals.
+      // Their discovery pass must not prune this detached dialog before native print.
+      record.handoff = true;
+      try { return Reflect.apply(nativeClose, this, args); }
+      finally { queueMicrotask(() => { record.handoff = false; if (!modal.isOpen) cleanup(); }); }
+    }
+    function cleanup() {
+      if (!record.alive) return;
+      record.alive = false; record.snapshot = null; record.layoutSnapshot = null;
+      modal.ctaEl.removeEventListener('click', capture, true);
+      showNative(); elements.forEach(el => el.remove());
+      if (Object.getOwnPropertyDescriptor(modal, 'printToPdf')?.value === print) delete modal.printToPdf;
+      if (Object.getOwnPropertyDescriptor(modal, 'onClose')?.value === close) delete modal.onClose;
+      records.delete(modal);
+    }
+    let errorEl;
+    function capture(event) {
+      record.snapshot = null; record.layoutSnapshot = null;
+      if (!active || !record.alive) return;
+      const result = validateMargins(Object.fromEntries(SIDES.map(side => [side, inputs[side].value])), modal.pageSize.getValue(), modal.landscape.getValue());
+      errorEl.textContent = record.enabled && !result.valid ? result.error : '';
+      for (const input of Object.values(inputs)) input.setAttribute('aria-invalid', String(record.enabled && !result.valid));
+      if (record.enabled && !result.valid) {
+        event.preventDefault(); event.stopImmediatePropagation(); return;
+      }
+      if (record.enabled) record.snapshot = { ...result.margins };
+      record.layoutSnapshot = record.sectionPages;
+      if (result.valid) record.lastValid = { ...result.margins };
+      try {
+        const saved = onPreferences?.({ enabled: record.enabled, newSectionPages: record.sectionPages, ...record.lastValid });
+        if (saved && typeof saved.then === 'function') Promise.resolve(saved).catch(() => notify('PDF margin preferences could not be saved.'));
+      } catch (_) { notify('PDF margin preferences could not be saved.'); }
+    }
+    record.cleanup = cleanup;
+    records.set(modal, record);
+    try {
+      let prefs;
+      try { prefs = getPreferences?.(); } catch (_) { notify('PDF margin preferences could not be read.'); }
+      // Normalize stored fields against the largest paper, not the current selection:
+      // valid saved margins may need user adjustment on smaller paper, not silent reset.
+      const initial = validateMargins(prefs, 'A3', false);
+      const values = initial.valid ? initial.margins : DEFAULT_MARGINS;
+      record.enabled = typeof prefs?.enabled === 'boolean' ? prefs.enabled : true;
+      record.sectionPages = typeof prefs?.newSectionPages === 'boolean' ? prefs.newSectionPages : true;
+      record.lastValid = { top: values.top, right: values.right, bottom: values.bottom, left: values.left };
+      const sections = new Setting(modal.contentEl).setName('Start each section on a new page');
+      sections.setDesc?.('H1 body sections only. Title, Contents and generated References stay separate.');
+      elements.push(sections.settingEl);
+      sections.addToggle(component => component.setValue(record.sectionPages).onChange(value => { record.sectionPages = value; }));
+      const toggle = new Setting(modal.contentEl).setName('Exact PDF margins (mm)');
+      elements.push(toggle.settingEl);
+      toggle.addToggle(component => component.setValue(record.enabled).onChange(value => { record.enabled = value; display(); if (!value) errorEl.textContent = ''; }));
+      const fields = new Setting(modal.contentEl).setName('Margins (mm)');
+      elements.push(fields.settingEl);
+      fields.settingEl.classList.add('local-pdf-margins-values');
+      fields.controlEl.classList.add('local-pdf-margin-fields');
+      for (const side of SIDES) {
+        const label = doc.createElement('label');
+        label.textContent = side[0].toUpperCase() + side.slice(1) + ' (mm) ';
+        const input = doc.createElement('input');
+        input.type = 'number'; input.min = side === 'bottom' ? '12' : '0'; input.max = '100'; input.step = '0.1'; input.value = String(values[side]);
+        label.appendChild(input); fields.controlEl.appendChild(label); inputs[side] = input;
+      }
+      errorEl = doc.createElement('div');
+      errorEl.classList.add('local-pdf-margin-error'); errorEl.setAttribute('role', 'status'); errorEl.setAttribute('aria-live', 'polite'); errorEl.setAttribute('aria-atomic', 'true');
+      elements.push(errorEl);
+      let anchor = row;
+      for (const el of elements) { anchor.after(el); anchor = el; }
+      Object.defineProperty(modal, 'printToPdf', { configurable: true, writable: true, value: print });
+      Object.defineProperty(modal, 'onClose', { configurable: true, writable: true, value: close });
+      modal.ctaEl.addEventListener('click', capture, true);
+      display();
+    } catch (error) { cleanup(); throw error; }
+  }
+  function open(...args) {
+    if (active) {
+      try {
+        // Disconnected stale dialogs must not accumulate if another owner suppresses onClose.
+        for (const [modal, record] of records) if (!record.handoff && !modal.isOpen && !modal.containerEl.isConnected) record.cleanup();
+        if (!records.has(this)) { const row = identify(this); if (row) augment(this, row); }
+      } catch (_) { notify('Exact PDF margin controls could not be added; native presets remain available.'); }
+    }
+    try { return Reflect.apply(descriptor.value, this, args); }
+    catch (error) { records.get(this)?.cleanup(); throw error; }
+  }
+  try { Object.defineProperty(proto, 'open', { ...descriptor, value: open }); }
+  catch (_) { return skip('unsupported-modal-api'); }
+  return { installed: true, reason: null, cleanup() {
+    active = false;
+    if (Object.getOwnPropertyDescriptor(proto, 'open')?.value === open) Object.defineProperty(proto, 'open', descriptor);
+    for (const record of [...records.values()]) record.cleanup();
+  } };
+}
+module.exports = { DEFAULT_MARGINS, validateMargins, installMarginDialogBridge };
+
+return module.exports;
+})();
+const { Plugin, MarkdownRenderChild, Modal, Setting, apiVersion, Notice, editorLivePreviewField, editorInfoField, parseLinktext, resolveSubpath } = require('obsidian');
 const { ViewPlugin, Decoration, WidgetType, EditorView } = require('@codemirror/view');
 const { Prec } = require('@codemirror/state');
 const HEADINGS = 'h1,h2,h3,h4,h5,h6';
@@ -499,6 +703,31 @@ module.exports = class LocalHeadingNumbers extends Plugin {
     this.registerEditorExtension(Prec.highest(EditorView.domEventHandlers({
       click(event, view) { return owner.followEditorLink(event, view); }
     })));
+    this.marginReady = this.initializePdfMargins();
+  }
+  async initializePdfMargins() {
+    if (!Modal || !Setting) return; // Isolated/non-desktop API fixtures.
+    const warn = message => { console.warn(message); if (Notice) new Notice(message, 10000); };
+    let data;
+    try { data = await this.loadData(); }
+    catch (_) { warn('Exact PDF margin preferences could not be read; the native dialog is unchanged.'); return; }
+    if (this.stopped) return;
+    if (data != null && (typeof data !== 'object' || Array.isArray(data))) {
+      warn('Unexpected PDF margin preference data; review rather than overwrite it.'); return;
+    }
+    this.marginData = data || {}; this.marginSave = Promise.resolve();
+    this.marginBridge = installMarginDialogBridge({ Modal, Setting }, {
+      app: this.app, appVersion: apiVersion, warn,
+      getPreferences: () => this.marginData.pdfMargins,
+      onPreferences: preferences => {
+        // Only an explicit validated Export click writes our own preferences.
+        // Preserve unrelated plugin keys and serialize saves, never native PDF settings.
+        const snapshot = { ...this.marginData, pdfMargins: { ...preferences } };
+        this.marginData = snapshot;
+        this.marginSave = this.marginSave.then(() => this.saveData(snapshot)).catch(() => warn('Exact PDF margin preferences could not be saved.'));
+      }
+    });
+    if (!this.marginBridge.installed) warn('Exact PDF dialog controls are unavailable (' + this.marginBridge.reason + '); native presets remain available.');
   }
   scheduleRefresh(path) {
     if (this.stopped) return;
@@ -711,6 +940,7 @@ module.exports = class LocalHeadingNumbers extends Plugin {
   }
   onunload() {
     this.stopped = true;
+    this.marginBridge?.cleanup();
     this.pendingPaths.clear();
     for (const observer of this.previewObservers.values()) observer.disconnect();
     this.previewObservers.clear();

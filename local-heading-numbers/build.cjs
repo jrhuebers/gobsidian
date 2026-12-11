@@ -1,9 +1,9 @@
-// Dependency-free bundle: only our six reviewed local source modules.
+// Dependency-free bundle: only our seven reviewed local source modules.
 'use strict';
 const fs = require('node:fs'), path = require('node:path');
 const root = __dirname;
 let bundle = fs.readFileSync(path.join(root, 'src/plugin.cjs'), 'utf8');
-for (const [name, names] of [['model', 'parseDocument, stripMarker, numberHeading, headingDisabled'], ['typography', 'decorateDashes, restoreDashes'], ['pdf', 'buildPdfLayout'], ['bibliography', 'getBibliographySnapshot'], ['outline', 'installOutlineBridge']]) {
+for (const [name, names] of [['model', 'parseDocument, stripMarker, numberHeading, headingDisabled'], ['typography', 'decorateDashes, restoreDashes'], ['pdf', 'buildPdfLayout'], ['bibliography', 'getBibliographySnapshot'], ['outline', 'installOutlineBridge'], ['margins', 'installMarginDialogBridge']]) {
   const source = fs.readFileSync(path.join(root, `src/${name}.cjs`), 'utf8');
   const needle = `const { ${names} } = require('./${name}.cjs');`;
   if (bundle.split(needle).length !== 2) throw Error(`${name} import changed; review bundler`);

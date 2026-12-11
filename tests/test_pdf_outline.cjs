@@ -24,6 +24,27 @@ test('read-only namespace and missing transport are not patched',()=>{
 test('cleanup preserves a concurrent namespace owner and disables any retained wrapper',()=>{
  const f=fixture(),bridge=installOutlineBridge(f.win,options),retained=f.win.electron,newOwner={};f.win.electron=newOwner;bridge.cleanup();assert.equal(f.win.electron,newOwner);const input={filepath:'/synthetic/paper.pdf'};retained.ipcRenderer.send('print-to-pdf',input);assert.equal(f.calls[0][1],input);
 });
+test('exact margins use one popup-owned CSS page rule and never reach Electron as a private marker or conflicting options',()=>{
+ const f=fixture(),styles=[];f.win.document={createElement(){return {dataset:{},remove(){this.removed=true}}},head:{append(style){styles.push(style)}}};
+ const bridge=installOutlineBridge(f.win,options),m=Object.freeze({top:20,right:18.5,bottom:24,left:22}),input=Object.freeze({filepath:'synthetic.pdf',marginsType:1,margins:Object.freeze({top:0}),localPdfMarginsMm:m,scale:1});
+ f.win.electron.ipcRenderer.send('print-to-pdf',input);
+ const passed=f.calls[0][1];assert.equal(styles.length,1);assert.match(styles[0].textContent,/@page \{ margin: 20mm 18.5mm 24mm 22mm;/);assert.equal(passed.localPdfMarginsMm,undefined);assert.equal(passed.margins,undefined);assert.equal(passed.marginsType,undefined);assert.equal(passed.generateDocumentOutline,true);assert.equal(input.localPdfMarginsMm,m);assert.equal(input.marginsType,1);assert.equal(input.margins.top,0);
+ bridge.cleanup();assert.equal(styles[0].removed,true);
+});
+test('section-page switch independently flows body H1s, preserves native margins, and is stripped before IPC',()=>{
+ const f=fixture(),styles=[];f.win.document={createElement(){return {dataset:{},remove(){this.removed=true}}},head:{append(s){styles.push(s)}}};const bridge=installOutlineBridge(f.win,options);
+ const input=Object.freeze({filepath:'synthetic.pdf',margins:Object.freeze({top:0}),marginsType:1,localPdfSectionPages:false});f.win.electron.ipcRenderer.send('print-to-pdf',input);const passed=f.calls[0][1];
+ assert.equal(passed.localPdfSectionPages,undefined);assert.equal(passed.margins,input.margins);assert.equal(passed.marginsType,1);assert.equal(input.localPdfSectionPages,false);assert.match(styles[0].textContent,/h1\[data-heading\] \{ break-before: auto/);assert.match(styles[0].textContent,/local-pdf-first-section/);assert.doesNotMatch(styles[0].textContent,/@page/);
+ f.win.electron.ipcRenderer.send('print-to-pdf',{filepath:'synthetic.pdf',localPdfSectionPages:true});assert.equal(styles[0].removed,true);assert.equal(styles.length,1);assert.equal(f.calls[1][1].localPdfSectionPages,undefined);bridge.cleanup();
+});
+test('invalid section-page marker cannot silently become a different layout',()=>{
+ const f=fixture(),bridge=installOutlineBridge(f.win,options);assert.throws(()=>f.win.electron.ipcRenderer.send('print-to-pdf',{filepath:'synthetic.pdf',localPdfSectionPages:'false'}),/Invalid PDF section-page/);assert.equal(f.calls.length,0);bridge.cleanup();
+});
+test('invalid margin markers stop export rather than silently printing different margins or injecting CSS',()=>{
+ for(const value of [null,{top:'20;bad',right:20,bottom:20,left:20},{top:20,right:20,bottom:0,left:20},{top:NaN,right:20,bottom:20,left:20}]){
+  const f=fixture(),bridge=installOutlineBridge(f.win,options);assert.throws(()=>f.win.electron.ipcRenderer.send('print-to-pdf',{filepath:'synthetic.pdf',localPdfMarginsMm:value}),/Invalid exact PDF margins/);assert.equal(f.calls.length,0);bridge.cleanup();
+ }
+});
 test('native send errors propagate without changing options or swallowing backend failures',()=>{
  const f=fixture();f.ipc.send=()=>{throw Error('transport failure')};const bridge=installOutlineBridge(f.win,options);assert.throws(()=>f.win.electron.ipcRenderer.send('print-to-pdf',{filepath:'synthetic.pdf'}),/transport failure/);bridge.cleanup();assert.equal(f.win.electron,f.electron);
 });

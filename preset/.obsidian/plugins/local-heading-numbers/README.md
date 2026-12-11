@@ -1,4 +1,4 @@
-# Local heading numbers 0.5.0
+# Local heading numbers 0.6.0
 
 Original local H1–H3 numbering with two equivalent, trailing unnumbered markers:
 
@@ -80,9 +80,10 @@ Observers disconnect with the last owning render child or plugin unload.
 
 The existing enabled appearance snippets change **native Obsidian Export to PDF**:
 section divider strokes and the 180px screen gap disappear; each H1 begins a new
-page, including the first H1; H2–H6 remain normal subsections.
-Page numbers are centred in a reserved 16mm bottom margin, using the main text's
-print-computed typeface (bound on `beforeprint`). Footers remain 9pt; the normal
+page by default, including the first H1; H2–H6 remain normal subsections.
+Page numbers are centred in the bottom page margin, using the main text's
+print-computed typeface (bound on `beforeprint`). Exact-margin mode defaults to
+20mm on all sides; the older native-preset path retains its 16mm footer reserve. Footers remain 9pt; the normal
 body remains 12pt at 100%. Footer margin boxes
 require a recent Chromium engine (131+); the app's installer engine matters as
 well as its app version. Page size and other export settings remain user-owned.
@@ -111,7 +112,8 @@ PDF layout is generated only in that temporary export tree:
 2. Separate **Contents**, with indented H1–H3 entries by default, section numbers
    where enabled, and real PDF destination links. Unnumbered headings still
    appear, without a number. No guessed TOC page numbers.
-3. The first real section starts a new page, as do subsequent H1 sections.
+3. The first real section starts a new page; subsequent H1 sections do so by
+   default, with an independent dialog toggle for natural section flow.
 4. **References** on a new final page, only when references are cited or a
    citation diagnostic needs attention. Already-rendered CSL bibliography blocks
    are not duplicated. Generated headings are unnumbered.
@@ -121,6 +123,56 @@ note has no empty TOC. Optional frontmatter `pdf-toc: false` and
 `pdf-bibliography: false` disable those generated parts. Integer
 `pdf-toc-depth: 1` through `6` changes the default TOC depth of three. These do
 not affect the independent `number-headings: false` numbering switch.
+
+### Exact page margins and section pagination in the native dialog
+
+On inspected desktop Obsidian **1.14.5**, the existing Export to PDF dialog gains
+an **Exact PDF margins (mm)** toggle (on by default) and four labelled Top/Right/
+Bottom/Left number fields, initially **20mm each**, with 0.1mm input steps.
+These physical page margins apply to title, Contents, body, continuation and
+References pages alike. The title-only 18mm inset and body H1's extra top margin
+are removed; print-root Reading padding is also reset so it cannot add hidden
+insets to the requested physical margins. Normal typography is retained.
+
+**Start each section on a new page** is a separate toggle, initially on. Off lets
+H1 body sections flow naturally with normal heading spacing. The first body
+section still follows the front matter on a new page; title, Contents and generated
+References retain their separate pages. An authored References H1 is still a body
+section, so it follows the toggle rather than a title-text heuristic. H2–H6, numbering, bookmark hierarchy and
+TOC links are unchanged. This toggle also works when exact margins are off.
+Its value is captured with the same export attempt and remembered in plugin
+preferences; it is not a Markdown/frontmatter edit.
+
+Values must be finite, 0–100mm, with **at least 12mm at the bottom** for the 9pt
+footer, and leave at least 30mm printable width / 40mm height for the selected
+paper/orientation. Invalid active values visibly block Export rather than using
+another margin. Switch exact mode off to restore native presets and their saved
+values. Native file/page/orientation/downscale/save/open controls stay native.
+Preferences are read/written through this plugin's own data API, preserving other
+keys; only an explicit valid Export click saves them (like native settings, even
+if the following system save dialog is canceled). No source/frontmatter changes.
+
+There is no supported core PDF-dialog extension event. A version/shape/app-guarded
+wrapper around public `Modal.prototype.open` discovers only the inspected native
+PDF modal, adds owned controls, and wraps only that instance's export method.
+A capture-phase click snapshots/validates values before native settings/save-
+dialog work. The native synchronous close→export handoff is retained; cleanup
+is deferred through that handoff. Unload deactivates retained wrappers and
+restores only still-owned methods/controls, never another plugin's later owner.
+This remains a **private compatibility contract**, not a public dialog API.
+
+A copied per-export marker crosses the existing popup bridge. The bridge strips
+it and conflicting legacy margin options before native IPC and installs one
+popup-owned numeric `@page` rule. **CSS is the single margin authority**: the
+existing CSS footer reserve otherwise overrides an Electron bottom-margin option.
+No shared IPC/app binary is patched, and no finished PDF is rewritten. Outside
+exact mode no custom page-margin rule is added (the independent section toggle
+may still add H1 flow rules). If the popup contract is unavailable, export can
+continue with a warning and native fallback; review its actual margins/layout.
+CSS-mm requests are subject to Chromium
+PDF coordinate quantization, not a promise of printer calibration. Recheck this
+adapter on upgrades; close/reopen the dialog after enabling the updated helper,
+and do not toggle the plugin while an export is running.
 
 ### Embedded PDF outline/bookmarks
 
@@ -137,8 +189,8 @@ writable Electron binding and print transport. It temporarily replaces ONLY that
 window's own `electron` namespace with forwarding proxies, adding
 `generateTaggedPDF: true` and `generateDocumentOutline: true` to a COPY of the
 one `print-to-pdf` payload. The native backend forwards these to Electron's public
-`webContents.printToPDF` API. No app binary/prototype, main window, shared module,
-IPC function, settings or finished PDF is patched. Other channels pass through;
+`webContents.printToPDF` API. This popup adapter patches no app binary/prototype, main window, shared module,
+IPC function, native settings or finished PDF. Other channels pass through;
 native save/open/error handling stays native. Cleanup deactivates/restores the
 owned namespace and preserves another owner's changes. Unknown app versions,
 unsupported bindings or known Electron engines below29 are declined with a
@@ -174,12 +226,13 @@ conservative scanner, not a complete CommonMark/Obsidian parser. Complex nested
 or multiline Setext constructions need separate validation. Reading decorations
 require exact source-line coordinates and otherwise fail closed.
 
-Original source: `local-heading-numbers/src/{model,plugin,typography,pdf,bibliography,outline}.cjs`. Rebuild from the
+Original source: `local-heading-numbers/src/{model,plugin,typography,pdf,bibliography,outline,margins}.cjs`. Rebuild from the
 repository root with `node local-heading-numbers/build.cjs`; `--check` verifies the
-single-file runtime bundle. No npm install, additional filesystem/network access,
-cache mutation, plugin-manager mutation or third-party source copying. The PDF-only
-read-only citation-provider lookup and export-popup namespace adapter are the
-explicit version-guarded exceptions to otherwise public lifecycle/DOM integration.
+single-file runtime bundle. No npm install, network access, research-file writes,
+cache mutation, plugin-manager mutation or third-party source copying. The helper
+uses its own public plugin data API for margin preferences only. PDF-only citation
+lookup, export-popup namespace and native-dialog adapters are the explicit
+version-guarded exceptions to otherwise public lifecycle/DOM integration.
 
 Run `node --test tests/test_heading_number_*.cjs tests/test_render_typography.cjs tests/test_pdf_*.cjs`. These are synthetic model and
 public-API contract tests, not native Obsidian GUI/CodeMirror integration proof.

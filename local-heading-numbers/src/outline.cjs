@@ -16,12 +16,41 @@ function installOutlineBridge(win, { appVersion, mainWindow } = {}) {
     if (typeof ipc?.send !== 'function' || typeof ipc?.once !== 'function') return skip('unsupported-print-transport');
   } catch (_) { return skip('unsupported-window-binding'); }
   const originalSend = ipc.send;
-  let active = true;
+  let active = true, exportStyle;
   const send = (channel, ...args) => {
     if (active && channel === 'print-to-pdf' && args[0] && typeof args[0] === 'object' && !Array.isArray(args[0]) && typeof args[0].filepath === 'string') {
       // Copy, never mutate the user's native options or persisted PDF settings.
       // Chromium needs tagging as well as outline generation for bookmarks.
       args[0] = { ...args[0], generateTaggedPDF: true, generateDocumentOutline: true };
+      const rules = [];
+      if (Object.prototype.hasOwnProperty.call(args[0], 'localPdfMarginsMm')) {
+        const m = args[0].localPdfMarginsMm;
+        if (!m || Array.isArray(m) || !['top', 'right', 'bottom', 'left'].every(k => typeof m[k] === 'number' && Number.isFinite(m[k]) && m[k] >= 0 && m[k] <= 100) || m.bottom < 12) {
+          throw new Error('Invalid exact PDF margins; export stopped rather than using different margins.');
+        }
+        // CSS is the ONE authority for custom page margins: the existing footer
+        // @page rule otherwise overrides Electron's bottom-margin option. All
+        // four sides are literal validated mm, never settings-derived CSS text.
+        rules.push('@page { margin: ' + ['top', 'right', 'bottom', 'left'].map(k => m[k] + 'mm').join(' ') + '; }');
+        delete args[0].localPdfMarginsMm;
+        delete args[0].margins;
+        delete args[0].marginsType;
+      }
+      if (Object.prototype.hasOwnProperty.call(args[0], 'localPdfSectionPages')) {
+        if (typeof args[0].localPdfSectionPages !== 'boolean') throw new Error('Invalid PDF section-page option; export stopped.');
+        if (!args[0].localPdfSectionPages) rules.push(
+          '.print .markdown-preview-view.markdown-rendered h1[data-heading] { break-before: auto; margin-block-start: var(--p-spacing, 1em); }' +
+          '.print .markdown-preview-view.markdown-rendered .local-pdf-first-section > h1[data-heading] { margin-block-start: 0; }'
+        );
+        delete args[0].localPdfSectionPages;
+      }
+      let style;
+      if (rules.length) {
+        style = win.document.createElement('style'); style.dataset.localPdfLayout = '';
+        style.textContent = '@media print { ' + rules.join(' ') + ' }';
+        win.document.head.append(style);
+      }
+      exportStyle?.remove(); exportStyle = style;
     }
     return Reflect.apply(originalSend, ipc, [channel, ...args]);
   };
@@ -39,6 +68,7 @@ function installOutlineBridge(win, { appVersion, mainWindow } = {}) {
   } catch (_) { return skip('unsupported-window-binding'); }
   return { installed: true, reason: null, cleanup() {
     active = false;
+    exportStyle?.remove(); exportStyle = null;
     // No shared IPC function/prototype/global is patched. Restore only the
     // namespace on this one short-lived popup, if it is still ours.
     try { if (win.electron === scopedElectron) Object.defineProperty(win, 'electron', descriptor); }

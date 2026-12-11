@@ -10,6 +10,34 @@
 .cm-focused .cm-active .preview-custom-heading-decorator[data-local-heading-number] {
   display: none;
 }
+/* Compact, labelled exact-mm controls in the native export dialog only. */
+.local-pdf-margins-values {
+  display: block;
+}
+.local-pdf-margins-values .setting-item-control {
+  width: 100%;
+  margin-top: 0.5em;
+}
+.local-pdf-margin-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5em 1em;
+}
+.local-pdf-margin-fields label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+}
+.local-pdf-margin-fields input {
+  width: 5em;
+  max-width: 100%;
+  min-width: 0;
+}
+.local-pdf-margin-error {
+  color: var(--text-error);
+  font-size: var(--font-smaller);
+}
 /* Preserve the native heading fold affordance on hover/collapse. */
 .markdown-preview-view.allow-fold-headings [data-heading]:hover .reading-custom-heading-decorator[data-local-heading-number],
 .is-collapsed .reading-custom-heading-decorator[data-local-heading-number] {

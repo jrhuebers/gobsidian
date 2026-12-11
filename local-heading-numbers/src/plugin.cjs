@@ -2,7 +2,8 @@
 const { parseDocument, stripMarker, numberHeading, headingDisabled } = require('./model.cjs');
 const { decorateDashes, restoreDashes } = require('./typography.cjs');
 const { buildPdfLayout } = require('./pdf.cjs');
-const { Plugin, MarkdownRenderChild, apiVersion, Notice, editorLivePreviewField, editorInfoField, parseLinktext, resolveSubpath } = require('obsidian');
+const { installMarginDialogBridge } = require('./margins.cjs');
+const { Plugin, MarkdownRenderChild, Modal, Setting, apiVersion, Notice, editorLivePreviewField, editorInfoField, parseLinktext, resolveSubpath } = require('obsidian');
 const { ViewPlugin, Decoration, WidgetType, EditorView } = require('@codemirror/view');
 const { Prec } = require('@codemirror/state');
 const HEADINGS = 'h1,h2,h3,h4,h5,h6';
@@ -130,6 +131,31 @@ module.exports = class LocalHeadingNumbers extends Plugin {
     this.registerEditorExtension(Prec.highest(EditorView.domEventHandlers({
       click(event, view) { return owner.followEditorLink(event, view); }
     })));
+    this.marginReady = this.initializePdfMargins();
+  }
+  async initializePdfMargins() {
+    if (!Modal || !Setting) return; // Isolated/non-desktop API fixtures.
+    const warn = message => { console.warn(message); if (Notice) new Notice(message, 10000); };
+    let data;
+    try { data = await this.loadData(); }
+    catch (_) { warn('Exact PDF margin preferences could not be read; the native dialog is unchanged.'); return; }
+    if (this.stopped) return;
+    if (data != null && (typeof data !== 'object' || Array.isArray(data))) {
+      warn('Unexpected PDF margin preference data; review rather than overwrite it.'); return;
+    }
+    this.marginData = data || {}; this.marginSave = Promise.resolve();
+    this.marginBridge = installMarginDialogBridge({ Modal, Setting }, {
+      app: this.app, appVersion: apiVersion, warn,
+      getPreferences: () => this.marginData.pdfMargins,
+      onPreferences: preferences => {
+        // Only an explicit validated Export click writes our own preferences.
+        // Preserve unrelated plugin keys and serialize saves, never native PDF settings.
+        const snapshot = { ...this.marginData, pdfMargins: { ...preferences } };
+        this.marginData = snapshot;
+        this.marginSave = this.marginSave.then(() => this.saveData(snapshot)).catch(() => warn('Exact PDF margin preferences could not be saved.'));
+      }
+    });
+    if (!this.marginBridge.installed) warn('Exact PDF dialog controls are unavailable (' + this.marginBridge.reason + '); native presets remain available.');
   }
   scheduleRefresh(path) {
     if (this.stopped) return;
@@ -342,6 +368,7 @@ module.exports = class LocalHeadingNumbers extends Plugin {
   }
   onunload() {
     this.stopped = true;
+    this.marginBridge?.cleanup();
     this.pendingPaths.clear();
     for (const observer of this.previewObservers.values()) observer.disconnect();
     this.previewObservers.clear();

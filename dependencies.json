@@ -124,9 +124,9 @@
     "local-heading-numbers": {
       "id": "local-heading-numbers",
       "name": "Local heading numbers",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "minAppVersion": "1.8.7",
-      "description": "Heading exclusions, rendered dashes, and native PDF title/contents/references with embedded bookmarks; Markdown stays unchanged.",
+      "description": "Heading exclusions, rendered dashes, and native PDF title/contents/references/bookmarks with exact-mm dialog margins; Markdown stays unchanged.",
       "author": "gobsidian contributors",
       "isDesktopOnly": false
     }

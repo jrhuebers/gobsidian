@@ -151,6 +151,12 @@ body.theme-dark {
    headings with their following content. Screen rules stay untouched and
    authored hr elements are never styled here. */
 @media print {
+  /* Page margins are physical margins, not margins plus Reading-view padding. */
+  .print .markdown-preview-view.markdown-rendered {
+    padding: 0;
+    margin: 0;
+    max-width: none;
+  }
   /* Reserve the page bottom for the footer margin box. Chromium 142 resolves
      the counter in the @page context; no document-level footer element. The
      helper binds the exact computed main font on beforeprint through the
@@ -171,7 +177,7 @@ body.theme-dark {
      real H1 opens a page, including the first one, and keeps its following
      content; natural pagination handles the rest. */
   .print .markdown-preview-view.markdown-rendered h1[data-heading] {
-    margin-block-start: var(--p-spacing, 1em);
+    margin-block-start: 0;
     border-block-start: 0;
     border-image: none;
     padding-block-start: 0;
@@ -194,7 +200,8 @@ body.theme-dark {
      pre-first-H1 prose below it is left as authored, and the whole section
      ends the page before the TOC. */
   .print .markdown-preview-view.markdown-rendered section.local-pdf-frontpage {
-    padding-block-start: 18mm;
+    /* Page margins, not a title-only inset, own the common top boundary. */
+    padding-block-start: 0;
     break-after: page;
   }
   .print .markdown-preview-view.markdown-rendered section.local-pdf-frontpage > .local-pdf-document-title {
@@ -326,6 +333,9 @@ body.theme-dark {
      fallback (or the first real section) always opens its own page. */
   .print .markdown-preview-view.markdown-rendered .local-pdf-first-section {
     break-before: page;
+  }
+  .print .markdown-preview-view.markdown-rendered .local-pdf-first-section > :is(h2, h3, h4, h5, h6) {
+    margin-block-start: 0;
   }
 
   /* Keep other heading levels from being stranded at a page bottom. */

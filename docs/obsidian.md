@@ -291,11 +291,12 @@ screen-only large gaps **on paper only**. The export starts with a dedicated
 large small-caps title sheet and the original pre-first-H1 introductory text,
 with an optional centred `authors` list beneath the title, then a separate
 indented H1–H3 **Contents** list with real PDF destination links
-and no guessed TOC page numbers. Every real H1 starts a new page, including the
+and no guessed TOC page numbers. By default every real H1 starts a new page, including the
 first section after the TOC. H2–H6 do not force new pages. Long introductions and
 TOCs paginate naturally. Authored horizontal rules remain content. Page numbers
 run continuously at bottom centre, in the main text's print typeface (9pt footer),
-with 16mm reserved below the text. CSS page margin boxes need a
+in the bottom page margin. Exact mode defaults to 20mm on all four sides;
+the older native-preset path retains a 16mm footer reserve. CSS page margin boxes need a
 recent installer/Chromium engine (131+); app updates alone do not update an old
 installer engine. Existing paper size, orientation and scaling settings stay yours.
 
@@ -305,6 +306,40 @@ locations, including the title, Contents and References headings. The tree uses
 clean accessible heading names, not decorative number spans. It remains enabled
 when `pdf-toc: false` suppresses the printed list; `pdf-toc-depth` only controls
 the printed list. This is not PDF-reader-sidebar automation or a PDF/UA claim.
+
+**Exact margins:** on desktop Obsidian1.14.5, the native export dialog gains an
+**Exact PDF margins (mm)** toggle (initially on) and labelled Top/Right/Bottom/Left
+fields, default **20mm each**, in 0.1mm steps. These apply equally to title,
+Contents, body/continuation and References pages. Print-only Reading padding,
+the title-only inset and H1's extra top margin are removed, rather than stacking
+with physical page margins. Body remains 12pt at 100%.
+
+A separate **Start each section on a new page** toggle defaults on. Off lets H1
+body sections flow naturally; the first body section still follows front matter
+on its own page. Title, Contents and generated References remain separate sheets
+(an authored References H1 remains a body section). H2–H6,
+numbering, TOC links and bookmark hierarchy are unchanged. It works independently
+of exact margins and is remembered with the plugin's export preferences.
+
+Active values must be finite, 0–100mm; bottom must be **at least 12mm** for the
+footer and paper/orientation must leave 30mm width / 40mm height for text. Invalid
+values block Export with an explanation. Turn exact mode off to restore the
+original preset controls and values. Only a valid explicit Export click saves
+plugin-owned preferences; native settings stay native, and no note is edited.
+Like native settings, preferences can save even if the following file dialog is
+canceled. Close/reopen the export dialog after toggling the updated helper.
+
+This is a version/shape/app-guarded **private dialog adapter**, not a supported
+core-dialog extension API. It reversibly discovers the PDF instance via public
+Modal.open, snapshots before native Export, and preserves the close→print handoff.
+The export-popup bridge consumes a copied marker and installs one numeric CSS
+page rule (the single margin authority), stripping marker/legacy margin options
+before IPC. No app binary/shared IPC/finished-PDF patch; all native rendering,
+file-choice, save/open and errors remain native. Chromium's PDF coordinate
+quantization still applies; this is not physical printer calibration. Unknown
+versions/contracts are declined. An unavailable popup adapter warns and can fall
+back to native layout, so review the output; recheck after upgrades, and do not toggle the
+helper while an export is running.
 
 Obsidian1.14.5 does not forward outline flags from its export dialog. A narrow
 **private, version-guarded transport adapter** therefore replaces only the
@@ -518,7 +553,7 @@ Preview, and only for the supported adjacent paragraph structure.
 | --- | --- | --- |
 | `loupe` | 1.1.5 | Desktop viewer for non-Markdown files; not a magnifier. |
 | `heading-decorator` | 3.1.2 | Optional legacy alternative; keep disabled when Local heading numbers is enabled. |
-| `local-heading-numbers` | 0.5.0 | Heading exclusions and rendered dashes; native PDF title/TOC/references pages, H1–H6 numbers and matching-typeface footers. |
+| `local-heading-numbers` | 0.6.0 | Heading exclusions and rendered dashes; native PDF title/TOC/references/bookmarks, exact-mm dialog margins and matching-typeface footers. |
 | `local-fira-math` | 1.0.0 | Offline Fira font and matching MathJax metrics. |
 | `obsidian-latex` | 0.5.0 | Extended MathJax shared preamble. |
 | `better-pandoc-reference-list` | 3.1.4 | Desktop citation UI using Pandoc and bibliography. |

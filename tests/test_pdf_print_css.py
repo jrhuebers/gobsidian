@@ -127,6 +127,12 @@ class PdfPrintCssTests(unittest.TestCase):
                                 r'(?:break-before|break-after|break-inside|counter\(page\)|@page)')
             self.assertNotIn('local-pdf-', outside_print(css))
 
+    def test_print_root_has_no_hidden_reading_padding_added_to_physical_margins(self):
+        selector, body = self.rule_for(self.h1_rules, '.print .markdown-preview-view.markdown-rendered')
+        self.assertEqual(selector, '.print .markdown-preview-view.markdown-rendered')
+        for reset in ('padding: 0;', 'margin: 0;', 'max-width: none;'):
+            self.assertIn(reset, body)
+
     def test_page_footer_counts_pages_and_reserves_the_bottom_margin(self):
         page = [body for selector, body, context in self.h1_rules
                 if selector == '@page' and not context]
@@ -159,7 +165,7 @@ class PdfPrintCssTests(unittest.TestCase):
         _selector, body = self.rule_for(self.h1_rules, 'h1[data-heading]')
         for screen_value in ('11.25', '5.625', 'font-text-size', 'border-image-outset'):
             self.assertNotIn(screen_value, body)
-        self.assertIn('margin-block-start: var(--p-spacing, 1em);', body)
+        self.assertIn('margin-block-start: 0;', body)
 
     def test_each_real_h1_always_starts_a_page(self):
         _selector, body = self.rule_for(self.h1_rules, 'h1[data-heading]')
@@ -201,6 +207,7 @@ class PdfPrintCssTests(unittest.TestCase):
         self.assertEqual(selector.split(',')[0].strip(),
                          '.print .markdown-preview-view.markdown-rendered section.local-pdf-frontpage')
         self.assertIn('break-after: page;', body)
+        self.assertIn('padding-block-start: 0;', body, 'all pages share their physical top margin')
         # Only the moved title is styled; moved intro prose keeps its authored look.
         for selector, body, _context in self.h1_rules:
             if 'local-pdf-frontpage' in selector and 'local-pdf-document-title' not in selector:
