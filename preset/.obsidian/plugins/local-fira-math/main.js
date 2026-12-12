@@ -1,8 +1,62 @@
 "use strict";
 const { Plugin, Notice, loadMathJax } = require("obsidian");
 const FAMILY = "mathjax-fira";
+const OPERATOR_SCALE = 1.3;
+const SCALED_OPERATORS = new Set([0x22C6, 0x2297, 0x2299]); // star, otimes, odot
 
 module.exports = class LocalFiraMath extends Plugin {
+  // A renderer-owned wrapper uses MathJax's native size/bbox machinery. This
+  // also covers star, which the official Fira package renders via mjx-utext.
+  // No shared prototypes, font tables, parser, or authored notation are changed.
+  static operatorWrapper(Base) {
+    for (const method of ["getScale", "getSpace", "computeBBox", "toCHTML"]) {
+      if (typeof Base?.prototype?.[method] !== "function") {
+        throw new Error("Unsupported Fira CHTML operator interface");
+      }
+    }
+    return class OperatorSizedMo extends Base {
+      getScale() {
+        super.getScale();
+        const text = this.getText();
+        this.operatorScale = [...text].length === 1 &&
+          SCALED_OPERATORS.has(text.codePointAt(0)) ? OPERATOR_SCALE : 1;
+        this.bbox.scale *= this.operatorScale;
+        this.bbox.rscale *= this.operatorScale;
+      }
+
+      getSpace() {
+        // Resolve absolute lengths at the original scale before expressing
+        // all margins in the enlarged token's em units.
+        const scale = this.bbox.scale;
+        this.bbox.scale /= this.operatorScale;
+        try { super.getSpace(); }
+        finally { this.bbox.scale = scale; }
+        this.bbox.L /= this.operatorScale;
+        this.bbox.R /= this.operatorScale;
+      }
+
+      computeBBox(bbox, recompute = false) {
+        super.computeBBox(bbox, recompute);
+        const shift = (this.operatorScale - 1) * this.font.params.axis_height;
+        bbox.h -= shift / this.operatorScale;
+        bbox.d += shift / this.operatorScale;
+      }
+
+      toCHTML(parents) {
+        super.toCHTML(parents);
+        if (this.operatorScale === 1) return;
+        const shift = (this.operatorScale - 1) * this.font.params.axis_height;
+        // Apply after native symmetric/largeop centering, which otherwise
+        // overwrites vertical-align during ChtmlMo.toCHTML().
+        for (const dom of this.dom) {
+          if (!dom) continue;
+          const offset = this.adaptor.getStyle(dom, "vertical-align") || "0em";
+          this.adaptor.setStyle(dom, "vertical-align",
+            `calc(${offset} - ${this.em(shift / this.operatorScale)})`);
+        }
+      }
+    };
+  }
   async onload() {
     let active = true;
     this.register(() => { active = false; });
@@ -66,6 +120,8 @@ module.exports = class LocalFiraMath extends Plugin {
         mj._.output.fonts[extension]?.chtml?.install?.();
       }
       renderer = new oldOutput.constructor({ ...oldOutput.options, ...changed });
+      renderer.factory.setNodeClass("mo",
+        this.constructor.operatorWrapper(renderer.factory.getNodeClass("mo")));
       renderer.setAdaptor(doc.adaptor);
       renderer.initialize();
       // Obsidian calls synchronous tex2chtml(); preload every metric block
