@@ -17,7 +17,7 @@ function installOutlineBridge(win, { appVersion, mainWindow, loadPdfJs, warn } =
     if (typeof ipc?.send !== 'function' || typeof ipc?.once !== 'function') return skip('unsupported-print-transport');
   } catch (_) { return skip('unsupported-window-binding'); }
   const originalSend = ipc.send;
-  let active = true, exportStyle, pending = false;
+  let active = true, exportStyle, pending = false, titleEdit;
   const send = (channel, ...args) => {
     if (active && channel === 'print-to-pdf' && args[0] && typeof args[0] === 'object' && !Array.isArray(args[0]) && typeof args[0].filepath === 'string') {
       if (pending) throw new Error('A PDF export is already being prepared.');
@@ -51,6 +51,16 @@ function installOutlineBridge(win, { appVersion, mainWindow, loadPdfJs, warn } =
         const date = win.document?.querySelector?.('.local-pdf-date');
         if (date) date.hidden = !args[0].localPdfIncludeDate;
         delete args[0].localPdfIncludeDate;
+      }
+      if (Object.prototype.hasOwnProperty.call(args[0], 'localPdfTitle')) {
+        if (typeof args[0].localPdfTitle !== 'string') throw new Error('Invalid PDF title; export stopped.');
+        const title = win.document?.querySelector?.('.local-pdf-document-title');
+        if (title) {
+          if (!titleEdit || titleEdit.node !== title) titleEdit = { node: title, before: title.textContent, children: title.childNodes ? [...title.childNodes] : null };
+          titleEdit.after = args[0].localPdfTitle;
+          title.textContent = titleEdit.after; // Literal text, never HTML/Markdown.
+        }
+        delete args[0].localPdfTitle;
       }
       let style;
       if (rules.length) {
@@ -95,6 +105,11 @@ function installOutlineBridge(win, { appVersion, mainWindow, loadPdfJs, warn } =
   return { installed: true, reason: null, cleanup() {
     active = false;
     exportStyle?.remove(); exportStyle = null;
+    if (titleEdit && titleEdit.node.textContent === titleEdit.after) {
+      if (titleEdit.children && titleEdit.node.replaceChildren) titleEdit.node.replaceChildren(...titleEdit.children);
+      else titleEdit.node.textContent = titleEdit.before;
+    }
+    titleEdit = null;
     // No shared IPC function/prototype/global is patched. Restore only the
     // namespace on this one short-lived popup, if it is still ours.
     try { if (win.electron === scopedElectron) Object.defineProperty(win, 'electron', descriptor); }

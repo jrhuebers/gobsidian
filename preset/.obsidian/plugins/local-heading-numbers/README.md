@@ -1,4 +1,4 @@
-# Local heading numbers 0.7.1
+# Local heading numbers 0.7.2
 
 Original local H1–H3 numbering with two equivalent, trailing unnumbered markers:
 
@@ -100,7 +100,7 @@ transcluded documents/custom exporters need separate validation.
 
 PDF layout is generated only in that temporary export tree:
 
-1. A title sheet: a large centred small-caps filename title, then the original
+1. A title sheet: a large centred small-caps title (filename by default), then the original
    introductory content before the first H1. A title-only cover (with optional
    authors) optically centres that block about **35% down the printable page
    area**, above the exact midpoint; paper, margins, orientation and print scale
@@ -125,6 +125,12 @@ PDF layout is generated only in that temporary export tree:
 4. **References** on a new final page, only when references are cited or a
    citation diagnostic needs attention. Already-rendered CSL bibliography blocks
    are not duplicated. Generated headings are unnumbered.
+
+The export dialog's **Title** text field is prefilled with the current note's
+filename without `.md`. Edits change only this PDF's displayed title, as literal
+text (not HTML/Markdown). They do not rename the note/output file or become a
+global saved title: each new dialog starts from its own note's filename. The
+title is applied before page-number verification.
 
 The export dialog's **Include date** toggle defaults on and remembers explicit
 export choices. It adds the current local date (`yyyy-mm-dd`) beneath the title /

@@ -48,7 +48,7 @@ function installMarginDialogBridge({ Modal, Setting } = {}, { app, appVersion, g
   }
   function augment(modal, row) {
     const doc = modal.contentEl.ownerDocument, inputs = {}, elements = [];
-    const record = { alive: true, snapshot: null, layoutSnapshot: null, enabled: true, sectionPages: true, includeDate: true, dateSnapshot: null, lastValid: { ...DEFAULT_MARGINS }, handoff: false };
+    const record = { alive: true, snapshot: null, layoutSnapshot: null, enabled: true, sectionPages: true, includeDate: true, dateSnapshot: null, title: modal.file.path.split('/').pop().replace(/\.md$/i, ''), titleSnapshot: null, lastValid: { ...DEFAULT_MARGINS }, handoff: false };
     let previousDisplay = row.style.getPropertyValue('display'), previousPriority = row.style.getPropertyPriority('display');
     let hiding = false;
     const showNative = () => {
@@ -66,10 +66,10 @@ function installMarginDialogBridge({ Modal, Setting } = {}, { app, appVersion, g
     };
     const nativePrint = modal.printToPdf, nativeClose = modal.onClose;
     function print(options, ...args) {
-      const snapshot = record.snapshot, layout = record.layoutSnapshot, includeDate = record.dateSnapshot;
-      record.snapshot = null; record.layoutSnapshot = null; record.dateSnapshot = null;
+      const snapshot = record.snapshot, layout = record.layoutSnapshot, includeDate = record.dateSnapshot, title = record.titleSnapshot;
+      record.snapshot = null; record.layoutSnapshot = null; record.dateSnapshot = null; record.titleSnapshot = null;
       const copied = active && record.alive && layout !== null
-        ? { ...options, localPdfSectionPages: layout, localPdfIncludeDate: includeDate, ...(snapshot ? { localPdfMarginsMm: { ...snapshot } } : {}) } : options;
+        ? { ...options, localPdfSectionPages: layout, localPdfIncludeDate: includeDate, localPdfTitle: title, ...(snapshot ? { localPdfMarginsMm: { ...snapshot } } : {}) } : options;
       return Reflect.apply(nativePrint, this, [copied, ...args]);
     }
     function close(...args) {
@@ -81,7 +81,7 @@ function installMarginDialogBridge({ Modal, Setting } = {}, { app, appVersion, g
     }
     function cleanup() {
       if (!record.alive) return;
-      record.alive = false; record.snapshot = null; record.layoutSnapshot = null; record.dateSnapshot = null;
+      record.alive = false; record.snapshot = null; record.layoutSnapshot = null; record.dateSnapshot = null; record.titleSnapshot = null;
       modal.ctaEl.removeEventListener('click', capture, true);
       showNative(); elements.forEach(el => el.remove());
       if (Object.getOwnPropertyDescriptor(modal, 'printToPdf')?.value === print) delete modal.printToPdf;
@@ -90,7 +90,7 @@ function installMarginDialogBridge({ Modal, Setting } = {}, { app, appVersion, g
     }
     let errorEl;
     function capture(event) {
-      record.snapshot = null; record.layoutSnapshot = null; record.dateSnapshot = null;
+      record.snapshot = null; record.layoutSnapshot = null; record.dateSnapshot = null; record.titleSnapshot = null;
       if (!active || !record.alive) return;
       const result = validateMargins(Object.fromEntries(SIDES.map(side => [side, inputs[side].value])), modal.pageSize.getValue(), modal.landscape.getValue());
       errorEl.textContent = record.enabled && !result.valid ? result.error : '';
@@ -101,6 +101,7 @@ function installMarginDialogBridge({ Modal, Setting } = {}, { app, appVersion, g
       if (record.enabled) record.snapshot = { ...result.margins };
       record.layoutSnapshot = record.sectionPages;
       record.dateSnapshot = record.includeDate;
+      record.titleSnapshot = record.title;
       if (result.valid) record.lastValid = { ...result.margins };
       try {
         const saved = onPreferences?.({ enabled: record.enabled, newSectionPages: record.sectionPages, includeDate: record.includeDate, ...record.lastValid });
@@ -120,6 +121,10 @@ function installMarginDialogBridge({ Modal, Setting } = {}, { app, appVersion, g
       record.sectionPages = typeof prefs?.newSectionPages === 'boolean' ? prefs.newSectionPages : true;
       record.includeDate = typeof prefs?.includeDate === 'boolean' ? prefs.includeDate : true;
       record.lastValid = { top: values.top, right: values.right, bottom: values.bottom, left: values.left };
+      const title = new Setting(modal.contentEl).setName('Title');
+      title.setDesc?.('PDF title only. Defaults to this note’s filename; does not rename the note or output file.');
+      elements.push(title.settingEl);
+      title.addText(component => component.setValue(record.title).onChange(value => { record.title = value; }));
       const sections = new Setting(modal.contentEl).setName('Start each section on a new page');
       sections.setDesc?.('H1 body sections only. Title, Contents and generated References stay separate.');
       elements.push(sections.settingEl);

@@ -300,7 +300,10 @@ Record each item as **pass / fail / deferred**, with what was actually observed:
   intended alphabetic style, not just any successful citation render.
 - [ ] Human invokes native Export to PDF. Reviewed dialog shows four mm fields
   and independent section-page toggle without unsupported-version notices.
-- [ ] Actual exported PDF has filename title/authors, blue linked Contents,
+- [ ] Export Title field defaults to the filename without `.md`; a custom literal
+  title changes the PDF heading but not the note/output filename. New dialogs
+  default to their own filename.
+- [ ] Actual exported PDF has the selected title/authors, blue linked Contents,
   body12pt, black10pt continuous matching-typeface footers, expected margins,
   title-only cover near35%, optional yyyy-mm-dd date, cited-only References and embedded hierarchical
   bookmarks. Contents has bold section rows, compact subsections, dot leaders

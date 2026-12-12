@@ -52,6 +52,21 @@ test('include-date option controls only generated date visibility and never reac
  assert.throws(()=>f.win.electron.ipcRenderer.send('print-to-pdf',{filepath:'synthetic.pdf',localPdfIncludeDate:'no'}),/Invalid PDF date/);
  bridge.cleanup();
 });
+test('custom PDF title is literal, applies before native print, is stripped, and restores only owned text',()=>{
+ const f=fixture(),title={textContent:'Original filename'}; f.win.document={querySelector:s=>s==='.local-pdf-document-title'?title:null};
+ const seen=[],native=f.ipc.send; f.ipc.send=function(...args){seen.push(title.textContent);return native.apply(this,args)};
+ const bridge=installOutlineBridge(f.win,options),input=Object.freeze({filepath:'unchanged.pdf',localPdfTitle:'<b>Literal title</b>'});
+ f.win.electron.ipcRenderer.send('print-to-pdf',input);
+ assert.equal(title.textContent,'<b>Literal title</b>'); assert.equal(seen[0],title.textContent);
+ assert.equal(f.calls[0][1].localPdfTitle,undefined);assert.equal(f.calls[0][1].filepath,'unchanged.pdf');
+ assert.equal(input.localPdfTitle,'<b>Literal title</b>');
+ f.win.electron.ipcRenderer.send('print-to-pdf',{filepath:'unchanged.pdf',localPdfTitle:''});assert.equal(title.textContent,'');
+ assert.throws(()=>f.win.electron.ipcRenderer.send('print-to-pdf',{filepath:'unchanged.pdf',localPdfTitle:42}),/Invalid PDF title/);
+ bridge.cleanup();assert.equal(title.textContent,'Original filename');
+ const g=fixture(),other={textContent:'Original'};g.win.document={querySelector:s=>s==='.local-pdf-document-title'?other:null};
+ const b=installOutlineBridge(g.win,options);g.win.electron.ipcRenderer.send('print-to-pdf',{filepath:'p.pdf',localPdfTitle:'Ours'});
+ other.textContent='New owner';b.cleanup();assert.equal(other.textContent,'New owner');
+});
 test('invalid section-page marker cannot silently become a different layout',()=>{
  const f=fixture(),bridge=installOutlineBridge(f.win,options);assert.throws(()=>f.win.electron.ipcRenderer.send('print-to-pdf',{filepath:'synthetic.pdf',localPdfSectionPages:'false'}),/Invalid PDF section-page/);assert.equal(f.calls.length,0);bridge.cleanup();
 });

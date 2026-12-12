@@ -32,6 +32,10 @@ function fixture(overrides = {}) {
   class Setting {
     constructor(parent) { this.settingEl = doc.createElement('div'); this.settingEl.classList.add('setting-item'); this.controlEl = doc.createElement('div'); this.settingEl.appendChild(this.controlEl); parent.appendChild(this.settingEl); }
     setName(name) { this.name = name; return this; }
+    addText(fn) {
+      const component = { setValue(v) { this.value = v; return this; }, onChange(fn) { this.change = fn; return this; } };
+      this.settingEl.text = component; fn(component); return this;
+    }
     addToggle(fn) {
       const component = { setValue(v) { this.value = v; return this; }, onChange(fn) { this.change = fn; return this; } };
       this.settingEl.toggle = component; fn(component); return this;
@@ -88,6 +92,20 @@ test('include date defaults on, persists off, snapshots before close and respect
   assert.equal(f.calls[0].args[0].localPdfIncludeDate, false); f.bridge.cleanup();
   const g = fixture({ getPreferences: () => ({ ...DEFAULT_MARGINS, includeDate: false }) }); g.modal.open();
   assert.equal(g.modal.contentEl.children.filter(el => el.toggle)[2].toggle.value, false); g.bridge.cleanup();
+});
+test('title text defaults to the filename per dialog and snapshots literal edits without persisting or renaming', () => {
+  const f = fixture(); f.modal.file.path = 'Folder/Printable α.md'; f.modal.open();
+  const field = f.modal.contentEl.children.find(el => el.text).text;
+  assert.equal(field.value, 'Printable α'); field.change('<b>Custom title</b>');
+  f.modal.ctaEl.click(); field.change('Later edit');
+  const native = Object.freeze({ filepath: 'unchanged-output.pdf' }); f.modal.printToPdf(native);
+  assert.equal(f.calls[0].args[0].localPdfTitle, '<b>Custom title</b>');
+  assert.equal(f.calls[0].args[0].filepath, 'unchanged-output.pdf');
+  assert.equal(f.modal.file.path, 'Folder/Printable α.md'); assert.equal(native.localPdfTitle, undefined);
+  assert.equal('title' in f.saved[0], false); assert.equal('localPdfTitle' in f.saved[0], false);
+  f.modal.printToPdf(native); assert.equal(f.calls[1].args[0], native);
+  const next = new f.PDF(); next.file.path = 'Other note.md'; next.open();
+  assert.equal(next.contentEl.children.find(el => el.text).text.value, 'Other note'); f.bridge.cleanup();
 });
 test('defaults are immutable and validation copies numeric per-side mm', () => {
   assert.equal(Object.isFrozen(DEFAULT_MARGINS), true);
