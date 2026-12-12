@@ -1,4 +1,4 @@
-# Local heading numbers 0.6.1
+# Local heading numbers 0.7.0
 
 Original local H1–H3 numbering with two equivalent, trailing unnumbered markers:
 
@@ -114,14 +114,30 @@ PDF layout is generated only in that temporary export tree:
    are plain text, kept in list order; no Markdown/HTML rendering, affiliations,
    linked-person lookup, or inferred authors. Empty/absent lists add no block.
    Invalid shapes produce a visible PDF diagnostic instead of partial attribution.
-2. Separate **Contents**, with indented H1–H3 entries by default, section numbers
-   where enabled, and real PDF destination links. Unnumbered headings still
-   appear, without a number. No guessed TOC page numbers.
+2. Separate **Contents**, with indented H1–H3 entries by default, bold section
+   rows, compact subsection/subsubsection rows, wider number-to-title gaps,
+   dotted subsection leaders and a right-aligned page column. Unnumbered headings
+   still appear, without a section number. Entry links retain real PDF destinations.
+   Page numbers are physical PDF pages (including title/Contents), matching footers.
 3. The first real section starts a new page; subsequent H1 sections do so by
    default, with an independent dialog toggle for natural section flow.
 4. **References** on a new final page, only when references are cited or a
    citation diagnostic needs attention. Already-rendered CSL bibliography blocks
    are not duplicated. Generated headings are unnumbered.
+
+For page references, the reviewed export popup uses Electron's public
+`webContents.printToPDF` to create in-memory drafts with the exact final layout
+options. Obsidian's public `loadPdfJs()` reads the linked heading destinations.
+A fixed-width four-digit page column prevents number insertion changing layout;
+page destinations and total page count must agree across consecutive drafts
+(at most three draft passes). The native save then proceeds normally. No draft
+file is written/opened, no new PDF engine or dependency is installed, and the
+finished PDF is never rewritten. This costs extra print passes for TOC exports.
+If APIs/destinations are unavailable or pagination fails to stabilise, all page
+references are omitted and a visible Contents warning replaces guesses. The
+binding is refused unless its current WebContents URL is the export popup's
+`about:blank`; it must not print a main vault window through a copied binding.
+Unknown app versions remain unsupported. No TOC means no draft-print passes.
 
 With no H1, the first available heading starts the body; an entirely headingless
 note has no empty TOC. Optional frontmatter `pdf-toc: false` and
@@ -130,8 +146,9 @@ note has no empty TOC. Optional frontmatter `pdf-toc: false` and
 not affect the independent `number-headings: false` numbering switch.
 
 PDF links use one print-only blue **#1565c0**, including printed Contents labels
-and numbers, ordinary hyperlinks, footnotes and bibliography URLs. The Contents
-heading and body heading numbers keep normal ink. Underlines/destinations remain
+and section numbers, ordinary hyperlinks, footnotes and bibliography URLs.
+Contents page numbers and dot leaders use normal text ink, as do the Contents
+heading and body heading numbers. Underlines/destinations remain
 as before: this is not a resolver for cross-note hrefs removed by native export.
 Reading/Source/Live Preview/UI colours are unchanged. The enabled print snippet
 owns this styling; no plugin reload is needed for a CSS-only update.

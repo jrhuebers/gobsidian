@@ -205,9 +205,100 @@ return module.exports;
 const { installOutlineBridge } = (() => {
 const module = { exports: {} };
 'use strict';
+const { fillTocPages, clearTocPages } = (() => {
+const module = { exports: {} };
+'use strict';
+// Read native Chromium PDF destinations, never estimate pages from screen DOM.
+// Draft PDFs exist only in memory; the user's final file is saved by Obsidian.
+async function destinationPages(bytes, ids, loadPdfJs) {
+  const pdfjs = await loadPdfJs();
+  if (typeof pdfjs?.getDocument !== 'function') throw new Error('PDF.js is unavailable');
+  const task = pdfjs.getDocument({ data: new Uint8Array(bytes), isEvalSupported: false });
+  let pdf;
+  try {
+    pdf = await task.promise;
+    if (!Number.isInteger(pdf.numPages) || pdf.numPages < 1 || pdf.numPages > 9999) throw new Error('Unsupported PDF page count');
+    const pages = [];
+    for (const id of ids) {
+      const dest = await pdf.getDestination(id);
+      if (!Array.isArray(dest) || !dest.length) throw new Error('Missing PDF destination: ' + id);
+      const index = Number.isInteger(dest[0]) ? dest[0] : await pdf.getPageIndex(dest[0]);
+      if (!Number.isInteger(index) || index < 0 || index >= pdf.numPages) throw new Error('Invalid PDF destination page');
+      pages.push(index + 1);
+    }
+    return { pages, count: pdf.numPages };
+  } finally {
+    if (pdf) await pdf.destroy(); else await task.destroy?.();
+  }
+}
+async function fillTocPages(win, options, { loadPdfJs, isActive = () => true } = {}) {
+  const toc = win.document.querySelector('nav.local-pdf-toc');
+  if (!toc) return;
+  const links = [...toc.querySelectorAll('a.local-pdf-toc-link')];
+  if (!links.length) return;
+  if (typeof loadPdfJs !== 'function') throw new Error('The public PDF.js loader is unavailable');
+  const contents = win.electron?.remote?.getCurrentWebContents?.();
+  // A copied remote binding must never accidentally print the main vault window.
+  if (!contents || contents.getURL?.() !== 'about:blank' || typeof contents.printToPDF !== 'function') throw new Error('The export popup PDF API is unavailable');
+  const ids = links.map(link => {
+    const href = link.getAttribute('href');
+    if (!href?.startsWith('#')) throw new Error('Invalid Contents destination');
+    return decodeURIComponent(href.slice(1));
+  });
+  const cells = links.map(link => link.querySelector('.local-pdf-toc-page'));
+  if (cells.some(cell => !cell)) throw new Error('Missing Contents page column');
+  await win.document.fonts?.ready;
+  if (!isActive()) return;
+  // A reused popup must not verify with a previous fallback's hidden columns
+  // and then reveal them only after verification (which could change pagination).
+  toc.querySelector('.local-pdf-toc-warning')?.remove?.();
+  delete toc.dataset.pageNumbers;
+  cells.forEach(cell => { cell.textContent = ''; });
+  // Layout options are copied from the exact final native request. No draft file,
+  // viewer launch, additional engine, or settings write is involved.
+  const draft = { ...options };
+  delete draft.filepath; delete draft.open;
+  let previous;
+  for (let pass = 0; pass < 3; pass++) {
+    if (!isActive()) return;
+    const bytes = await contents.printToPDF(draft);
+    if (!isActive()) return;
+    const result = await destinationPages(bytes, ids, async () => {
+      const api = await loadPdfJs();
+      if (!isActive()) throw new Error('PDF export cancelled');
+      return api;
+    });
+    if (!isActive()) return;
+    if (previous && previous.count === result.count && previous.pages.every((p, i) => p === result.pages[i])) {
+      toc.dataset.pageNumbers = 'verified';
+      return;
+    }
+    result.pages.forEach((page, i) => { cells[i].textContent = String(page); });
+    previous = result;
+  }
+  throw new Error('Contents pagination did not stabilise');
+}
+function clearTocPages(win, reason) {
+  const toc = win.document.querySelector('nav.local-pdf-toc');
+  if (!toc) return;
+  toc.querySelectorAll('.local-pdf-toc-page').forEach(cell => { cell.textContent = ''; });
+  toc.dataset.pageNumbers = 'unavailable';
+  let warning = toc.querySelector('.local-pdf-toc-warning');
+  if (!warning) {
+    warning = win.document.createElement('p'); warning.className = 'local-pdf-toc-warning';
+    toc.append(warning);
+  }
+  warning.textContent = 'Contents page numbers unavailable. Use the linked entries or PDF bookmarks.';
+  // Do not embed runtime paths/errors in the research PDF.
+  void reason;
+}
+module.exports = { destinationPages, fillTocPages, clearTocPages };
+
+return module.exports;
+})();
 // Original, export-window-only compatibility adapter. This private Obsidian
 // transport contract was inspected for 1.14.5 / 1.15.1; do not guess after app upgrades.
-function installOutlineBridge(win, { appVersion, mainWindow } = {}) {
+function installOutlineBridge(win, { appVersion, mainWindow, loadPdfJs, warn } = {}) {
   const skip = reason => ({ installed: false, reason, cleanup() {} });
   if (!win || win === mainWindow) return skip('not-export-popup');
   let original, ipc, descriptor;
@@ -222,9 +313,10 @@ function installOutlineBridge(win, { appVersion, mainWindow } = {}) {
     if (typeof ipc?.send !== 'function' || typeof ipc?.once !== 'function') return skip('unsupported-print-transport');
   } catch (_) { return skip('unsupported-window-binding'); }
   const originalSend = ipc.send;
-  let active = true, exportStyle;
+  let active = true, exportStyle, pending = false;
   const send = (channel, ...args) => {
     if (active && channel === 'print-to-pdf' && args[0] && typeof args[0] === 'object' && !Array.isArray(args[0]) && typeof args[0].filepath === 'string') {
+      if (pending) throw new Error('A PDF export is already being prepared.');
       // Copy, never mutate the user's native options or persisted PDF settings.
       // Chromium needs tagging as well as outline generation for bookmarks.
       args[0] = { ...args[0], generateTaggedPDF: true, generateDocumentOutline: true };
@@ -257,6 +349,24 @@ function installOutlineBridge(win, { appVersion, mainWindow } = {}) {
         win.document.head.append(style);
       }
       exportStyle?.remove(); exportStyle = style;
+      if (win.document?.querySelector?.('nav.local-pdf-toc')) {
+        pending = true;
+        void (async () => {
+          try { await fillTocPages(win, args[0], { loadPdfJs, isActive: () => active }); }
+          catch (_) {
+            if (active) {
+              clearTocPages(win);
+              try { warn?.('Contents page numbers could not be verified; the PDF will show a warning instead of guessed numbers.'); } catch (_) {}
+            }
+          }
+          finally { pending = false; }
+          if (active) Reflect.apply(originalSend, ipc, [channel, ...args]);
+        })().catch(error => {
+          console.error('Local PDF export transport failed:', error);
+          if (active) { try { warn?.('Native PDF saving could not start. Close this export and try again.'); } catch (_) {} }
+        });
+        return;
+      }
     }
     return Reflect.apply(originalSend, ipc, [channel, ...args]);
   };
@@ -381,11 +491,21 @@ function buildPdfLayout(app, root, context, headings, runtime = {}) {
       // instead becomes an unusable external /URI link.
       a.setAttribute('href', '#' + encodeURIComponent(target(heading, base)));
       if (number) a.append(create('span', 'local-pdf-toc-number', number));
-      headingLabel(heading, a); li.append(a); list.append(li);
+      const entry = create('span', 'local-pdf-toc-entry');
+      const label = create('span', 'local-pdf-toc-label'); headingLabel(heading, label);
+      const leader = create('span', 'local-pdf-toc-leader'); leader.setAttribute('aria-hidden', 'true');
+      entry.append(label, leader); a.append(entry);
+      const page = create('span', 'local-pdf-toc-page');
+      a.append(page); li.append(a); list.append(li);
     };
     headings.filter(h => Number(h.tagName.slice(1)) <= depth).forEach((h, i) => add(h, Number(h.tagName.slice(1)), h.querySelector('[data-local-heading-number]')?.textContent, 'local-pdf-heading-' + (i + 1)));
     if (references) add(references.firstElementChild, 1, null, 'local-pdf-references');
-    toc.append(list); root.insertBefore(toc, front.nextSibling); generated.push(toc);
+    toc.append(list);
+    if (!outline.installed) {
+      toc.dataset.pageNumbers = 'unavailable';
+      toc.append(create('p', 'local-pdf-toc-warning', 'Contents page numbers unavailable. Use the linked entries or PDF bookmarks.'));
+    }
+    root.insertBefore(toc, front.nextSibling); generated.push(toc);
   }
   return () => {
     unbind(); outline.cleanup();
@@ -575,7 +695,7 @@ module.exports = { DEFAULT_MARGINS, validateMargins, installMarginDialogBridge }
 
 return module.exports;
 })();
-const { Plugin, MarkdownRenderChild, Modal, Setting, apiVersion, Notice, editorLivePreviewField, editorInfoField, parseLinktext, resolveSubpath } = require('obsidian');
+const { Plugin, MarkdownRenderChild, Modal, Setting, apiVersion, Notice, loadPdfJs, editorLivePreviewField, editorInfoField, parseLinktext, resolveSubpath } = require('obsidian');
 const { ViewPlugin, Decoration, WidgetType, EditorView } = require('@codemirror/view');
 const { Prec } = require('@codemirror/state');
 const HEADINGS = 'h1,h2,h3,h4,h5,h6';
@@ -838,7 +958,7 @@ module.exports = class LocalHeadingNumbers extends Plugin {
     }
     this.typography(record);
     record.pdfCleanup = buildPdfLayout(this.app, record.element, record.context, headings, {
-      appVersion: apiVersion, mainWindow: globalThis.window,
+      appVersion: apiVersion, mainWindow: globalThis.window, loadPdfJs,
       warn: message => { console.warn('Local heading numbers: ' + message); if (typeof Notice === 'function') new Notice(message, 10000); }
     });
     this.typography(record); // New bibliography clones are rendered prose, too.

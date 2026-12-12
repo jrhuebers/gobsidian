@@ -3,7 +3,7 @@ const { parseDocument, stripMarker, numberHeading, headingDisabled } = require('
 const { decorateDashes, restoreDashes } = require('./typography.cjs');
 const { buildPdfLayout } = require('./pdf.cjs');
 const { installMarginDialogBridge } = require('./margins.cjs');
-const { Plugin, MarkdownRenderChild, Modal, Setting, apiVersion, Notice, editorLivePreviewField, editorInfoField, parseLinktext, resolveSubpath } = require('obsidian');
+const { Plugin, MarkdownRenderChild, Modal, Setting, apiVersion, Notice, loadPdfJs, editorLivePreviewField, editorInfoField, parseLinktext, resolveSubpath } = require('obsidian');
 const { ViewPlugin, Decoration, WidgetType, EditorView } = require('@codemirror/view');
 const { Prec } = require('@codemirror/state');
 const HEADINGS = 'h1,h2,h3,h4,h5,h6';
@@ -266,7 +266,7 @@ module.exports = class LocalHeadingNumbers extends Plugin {
     }
     this.typography(record);
     record.pdfCleanup = buildPdfLayout(this.app, record.element, record.context, headings, {
-      appVersion: apiVersion, mainWindow: globalThis.window,
+      appVersion: apiVersion, mainWindow: globalThis.window, loadPdfJs,
       warn: message => { console.warn('Local heading numbers: ' + message); if (typeof Notice === 'function') new Notice(message, 10000); }
     });
     this.typography(record); // New bibliography clones are rendered prose, too.

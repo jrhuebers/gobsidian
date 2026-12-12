@@ -1,7 +1,8 @@
 'use strict';
+const { fillTocPages, clearTocPages } = require('./toc-pages.cjs');
 // Original, export-window-only compatibility adapter. This private Obsidian
 // transport contract was inspected for 1.14.5 / 1.15.1; do not guess after app upgrades.
-function installOutlineBridge(win, { appVersion, mainWindow } = {}) {
+function installOutlineBridge(win, { appVersion, mainWindow, loadPdfJs, warn } = {}) {
   const skip = reason => ({ installed: false, reason, cleanup() {} });
   if (!win || win === mainWindow) return skip('not-export-popup');
   let original, ipc, descriptor;
@@ -16,9 +17,10 @@ function installOutlineBridge(win, { appVersion, mainWindow } = {}) {
     if (typeof ipc?.send !== 'function' || typeof ipc?.once !== 'function') return skip('unsupported-print-transport');
   } catch (_) { return skip('unsupported-window-binding'); }
   const originalSend = ipc.send;
-  let active = true, exportStyle;
+  let active = true, exportStyle, pending = false;
   const send = (channel, ...args) => {
     if (active && channel === 'print-to-pdf' && args[0] && typeof args[0] === 'object' && !Array.isArray(args[0]) && typeof args[0].filepath === 'string') {
+      if (pending) throw new Error('A PDF export is already being prepared.');
       // Copy, never mutate the user's native options or persisted PDF settings.
       // Chromium needs tagging as well as outline generation for bookmarks.
       args[0] = { ...args[0], generateTaggedPDF: true, generateDocumentOutline: true };
@@ -51,6 +53,24 @@ function installOutlineBridge(win, { appVersion, mainWindow } = {}) {
         win.document.head.append(style);
       }
       exportStyle?.remove(); exportStyle = style;
+      if (win.document?.querySelector?.('nav.local-pdf-toc')) {
+        pending = true;
+        void (async () => {
+          try { await fillTocPages(win, args[0], { loadPdfJs, isActive: () => active }); }
+          catch (_) {
+            if (active) {
+              clearTocPages(win);
+              try { warn?.('Contents page numbers could not be verified; the PDF will show a warning instead of guessed numbers.'); } catch (_) {}
+            }
+          }
+          finally { pending = false; }
+          if (active) Reflect.apply(originalSend, ipc, [channel, ...args]);
+        })().catch(error => {
+          console.error('Local PDF export transport failed:', error);
+          if (active) { try { warn?.('Native PDF saving could not start. Close this export and try again.'); } catch (_) {} }
+        });
+        return;
+      }
     }
     return Reflect.apply(originalSend, ipc, [channel, ...args]);
   };

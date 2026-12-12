@@ -13,6 +13,36 @@ body.theme-dark {
   --compact-block-gap: 6px;
 }
 
+/* Note list markers (bullets, ordered numbers and the Source/Live Preview list
+   glyphs) use the same ink as ordinary note text in Reading, Live Preview,
+   Source and native PDF export. Obsidian's three list-marker color variables
+   are re-pointed; task checkboxes, strikethrough/callout colors and every
+   list/paragraph gap stay unchanged. Scoping the variables to note content
+   (the PDF export renders `.markdown-preview-view.markdown-rendered`) leaves
+   sidebar icons, Bases list labels and math untouched. */
+.markdown-rendered,
+.markdown-source-view.mod-cm6 {
+  --list-marker-color: var(--text-normal);
+  --list-marker-color-hover: var(--text-normal);
+  --list-marker-color-collapsed: var(--text-normal);
+}
+/* Minimal's generic .cm-formatting:not(...):not(...) ink outranks the native
+   list-marker variable consumer. Restore only actual list punctuation; never
+   task-token visibility, code/link formatting, or checkbox control colours. */
+.markdown-source-view.mod-cm6 .cm-formatting-list:not(.cm-formatting-task) {
+  color: var(--text-normal);
+}
+
+/* Native PDF body text is forced to black, independently of the screen's
+   warm-neutral --text-normal. Match that ink for the rendered marker paint. */
+@media print {
+  .print .markdown-preview-view.markdown-rendered {
+    --list-marker-color: #000;
+    --list-marker-color-hover: #000;
+    --list-marker-color-collapsed: #000;
+  }
+}
+
 /* Ordinary rendered prose only; more-specific list, math-edge, callout and
    heading-boundary rules keep their own spacing. */
 .markdown-rendered p {

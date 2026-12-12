@@ -296,8 +296,16 @@ The enabled appearance snippets remove the decorative H1 divider/end rules and
 screen-only large gaps **on paper only**. The export starts with a dedicated
 large small-caps title sheet and the original pre-first-H1 introductory text,
 with an optional centred `authors` list beneath the title, then a separate
-indented H1–H3 **Contents** list with real PDF destination links
-and no guessed TOC page numbers. By default every real H1 starts a new page, including the
+indented H1–H3 **Contents** list with real PDF destination links, bold section
+rows, compact subsection rows, dotted subsection leaders, a wider number/title
+gap and right-aligned page references. Physical page numbers include the title
+and Contents pages and match the footer. They are read from in-memory native
+PDF drafts using Obsidian's built-in PDF.js, then verified against a second draft
+before the ordinary native save. At most three draft passes are allowed; no
+screen-height approximation, extra PDF engine, draft file or finished-PDF rewrite
+is used. Missing APIs/destinations or unstable pagination produce a visible
+Contents warning and omit page numbers rather than guess. TOC exports take extra
+print passes; exports with `pdf-toc: false` do not. By default every real H1 starts a new page, including the
 first section after the TOC. H2–H6 do not force new pages. Long introductions and
 TOCs paginate naturally. Authored horizontal rules remain content. Page numbers
 run continuously at bottom centre, in the main text's print typeface and black
@@ -360,7 +368,8 @@ prose retain ordinary top-aligned flow and natural pagination.
 
 **PDF link colour:** Contents entries (including their numbers), hyperlinks,
 footnote anchors and bibliography URLs use the same print-only blue **#1565c0**.
-The Contents heading and ordinary body heading numbers stay in normal ink.
+The Contents page references, dot leaders, Contents heading and ordinary body
+heading numbers stay in normal ink.
 Existing underline choices and destinations are preserved; colour does not add
 or repair cross-note destinations stripped by native export. Reading/editor/UI
 link colours remain unchanged.
@@ -528,7 +537,7 @@ All sixteen currently enabled snippets are mapped below. Source files live in
 | `compact-display-math` | Compact equations plus the spacing helper's independent source-aware gaps. |
 | `heading-decorator-levels` | Matches prose heading numbers to heading ink at full opacity, with a 0.5em gap after before-heading labels; hides only H4–H6 labels, preserving heading text, counters and fold controls. |
 | `compact-lists` | Compact interiors and 6px prose lead-ins; 1rem list-to-prose gaps, including Reading-view wrappers; larger heading breaks preserved. |
-| `comfortable-spacing` | 1.5 line height, 1.5rem prose gaps, 6px compact gaps; body-sized left-aligned rendered tables, Source-only soft-wrapped table rows; 1rem prose gaps / 2rem heading margin in Reading; structural/math spacing and Source blank lines remain 2rem. |
+| `comfortable-spacing` | Normal-text ink for list bullets/numbers; 1.5 line height, 1.5rem prose gaps, 6px compact gaps; body-sized left-aligned rendered tables, Source-only soft-wrapped table rows; 1rem prose gaps / 2rem heading margin in Reading; structural/math spacing and Source blank lines remain 2rem. |
 | `h1-sections-title` | Reading H1 section rules/gaps and closing rule; separate small-caps filename title. Editing restores the 180px H1 inset and 90px closing gap using measured line/content padding, with paint-only rules rather than in-flow generated blocks. |
 | `column-rails` | Paint-only continuous rails outside the readable column; hidden when too narrow. |
 
@@ -577,7 +586,7 @@ Preview, and only for the supported adjacent paragraph structure.
 | --- | --- | --- |
 | `loupe` | 1.1.5 | Optional desktop extra-file viewer, not required or enabled by recommendation; not a magnifier. |
 | `heading-decorator` | 3.1.2 | Optional legacy alternative; keep disabled when Local heading numbers is enabled. |
-| `local-heading-numbers` | 0.6.1 | Heading exclusions and rendered dashes; native PDF title/TOC/references/bookmarks, exact-mm dialog margins and matching-typeface footers. |
+| `local-heading-numbers` | 0.7.0 | Heading exclusions/dashes; native PDF title/LaTeX-like Contents with verified page references, cited references, bookmarks, exact margins and matching-typeface footers. |
 | `local-fira-math` | 1.0.0 | Offline Fira font and matching MathJax metrics. |
 | `obsidian-latex` | 0.5.0 | Extended MathJax shared preamble. |
 | `better-pandoc-reference-list` | 3.1.4 | Desktop citation UI using Pandoc and bibliography. |

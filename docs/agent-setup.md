@@ -291,7 +291,8 @@ Record each item as **pass / fail / deferred**, with what was actually observed:
 - [ ] Heading labels appear in Reading/Live Preview, not literal Source; the
   unnumbered marker is hidden in rendered output and its number is skipped.
 - [ ] Spacing, section dividers, warm-neutral UI, callout and Source table wrapping
-  look correct; switching rendering does not rewrite the test note.
+  look correct; list bullets/numbers match normal text ink in rendered/editor
+  views. Switching rendering does not rewrite the test note.
 - [ ] `.sty`/`.bib`/`.csl`/`.tex` open in the literal source pane. Verify save/undo
   only in a disposable source file; confirm no encoding/EOL rewrite on opening.
 - [ ] Citekey completion/rendering and the note's reference list work. A formatted
@@ -302,7 +303,10 @@ Record each item as **pass / fail / deferred**, with what was actually observed:
 - [ ] Actual exported PDF has filename title/authors, blue linked Contents,
   body12pt, black10pt continuous matching-typeface footers, expected margins,
   title-only cover near40%, cited-only References and embedded hierarchical
-  bookmarks. Click TOC destinations and inspect bookmarks in a capable viewer.
+  bookmarks. Contents has bold section rows, compact subsections, dot leaders
+  and right-aligned page references. Click destinations and compare printed page
+  references against destination footers; an unavailable-page warning is fallback,
+  not a full pass. Inspect bookmarks in a capable viewer.
 - [ ] Export with H1 page breaks off flows body sections while generated
   title/Contents/References boundaries remain separate. A normal export without
   these controls/bookmarks is fallback, **not a full pass**.

@@ -97,11 +97,21 @@ function buildPdfLayout(app, root, context, headings, runtime = {}) {
       // instead becomes an unusable external /URI link.
       a.setAttribute('href', '#' + encodeURIComponent(target(heading, base)));
       if (number) a.append(create('span', 'local-pdf-toc-number', number));
-      headingLabel(heading, a); li.append(a); list.append(li);
+      const entry = create('span', 'local-pdf-toc-entry');
+      const label = create('span', 'local-pdf-toc-label'); headingLabel(heading, label);
+      const leader = create('span', 'local-pdf-toc-leader'); leader.setAttribute('aria-hidden', 'true');
+      entry.append(label, leader); a.append(entry);
+      const page = create('span', 'local-pdf-toc-page');
+      a.append(page); li.append(a); list.append(li);
     };
     headings.filter(h => Number(h.tagName.slice(1)) <= depth).forEach((h, i) => add(h, Number(h.tagName.slice(1)), h.querySelector('[data-local-heading-number]')?.textContent, 'local-pdf-heading-' + (i + 1)));
     if (references) add(references.firstElementChild, 1, null, 'local-pdf-references');
-    toc.append(list); root.insertBefore(toc, front.nextSibling); generated.push(toc);
+    toc.append(list);
+    if (!outline.installed) {
+      toc.dataset.pageNumbers = 'unavailable';
+      toc.append(create('p', 'local-pdf-toc-warning', 'Contents page numbers unavailable. Use the linked entries or PDF bookmarks.'));
+    }
+    root.insertBefore(toc, front.nextSibling); generated.push(toc);
   }
   return () => {
     unbind(); outline.cleanup();

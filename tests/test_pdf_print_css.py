@@ -242,15 +242,29 @@ class PdfPrintCssTests(unittest.TestCase):
         _selector, title = self.rule_for(self.h1_rules, ':has(> .local-pdf-authors)')
         self.assertIn('margin-block-end: 6mm;', title)
 
-    def test_toc_has_its_own_page_number_gap_and_no_invented_page_numbers(self):
+    def test_toc_has_latex_like_hierarchy_fixed_page_column_and_no_css_guesses(self):
         _selector, nav_body = self.rule_for(self.h1_rules, 'nav.local-pdf-toc')
         self.assertIn('break-after: page;', nav_body)
         list_selector, list_body = self.rule_for(self.h1_rules, 'local-pdf-toc-list')
         self.assertIn('list-style: none;', list_body)
         self.assertIn('padding-inline-start: 0;', list_body)
         _number_selector, number_body = self.rule_for(self.h1_rules, 'local-pdf-toc-number')
-        self.assertIn('margin-inline-end: 0.5em;', number_body)
-        # The helper writes no page numbers into the TOC and CSS must not invent any.
+        self.assertIn('margin-inline-end: 0.25em;', number_body)
+        self.assertIn('min-width: 1.5em;', number_body)
+        _selector, links = self.rule_for(self.h1_rules, 'local-pdf-toc-list a')
+        self.assertIn('gap: 0.6em;', links)
+        self.assertIn('font-weight: inherit;', links)  # Native --link-weight must not unbold H1 rows.
+        _selector, page = self.rule_for(self.h1_rules, '.local-pdf-toc-page')
+        for rule in ('flex: 0 0 4ch;', 'text-align: end;', 'color: var(--text-normal);'):
+            self.assertIn(rule, page)
+        _selector, leader = self.rule_for(self.h1_rules, '.local-pdf-toc-leader')
+        self.assertIn('border-block-end: 1px dotted var(--text-normal);', leader)
+        _selector, sections = self.rule_for(self.h1_rules, 'local-pdf-toc-list > [data-toc-level="1"]')
+        self.assertIn('font-weight: bold;', sections)
+        self.assertIn('margin-block-start: 0.85em;', sections)
+        _selector, rows = self.rule_for(self.h1_rules, 'local-pdf-toc-list > li')
+        self.assertIn('margin-block: 0.04em;', rows)
+        # Native PDF destinations supply verified pages; CSS must not guess any.
         for selector, body, _context in self.h1_rules:
             if 'local-pdf-toc' in selector:
                 self.assertNotRegex(body, r'(?:counter\(|target-counter|content:)')
