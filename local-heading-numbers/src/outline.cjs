@@ -46,6 +46,12 @@ function installOutlineBridge(win, { appVersion, mainWindow, loadPdfJs, warn } =
         );
         delete args[0].localPdfSectionPages;
       }
+      if (Object.prototype.hasOwnProperty.call(args[0], 'localPdfIncludeDate')) {
+        if (typeof args[0].localPdfIncludeDate !== 'boolean') throw new Error('Invalid PDF date option; export stopped.');
+        const date = win.document?.querySelector?.('.local-pdf-date');
+        if (date) date.hidden = !args[0].localPdfIncludeDate;
+        delete args[0].localPdfIncludeDate;
+      }
       let style;
       if (rules.length) {
         style = win.document.createElement('style'); style.dataset.localPdfLayout = '';

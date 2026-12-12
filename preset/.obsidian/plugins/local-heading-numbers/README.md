@@ -1,4 +1,4 @@
-# Local heading numbers 0.7.0
+# Local heading numbers 0.7.1
 
 Original local H1–H3 numbering with two equivalent, trailing unnumbered markers:
 
@@ -102,7 +102,7 @@ PDF layout is generated only in that temporary export tree:
 
 1. A title sheet: a large centred small-caps filename title, then the original
    introductory content before the first H1. A title-only cover (with optional
-   authors) optically centres that block about **40% down the printable page
+   authors) optically centres that block about **35% down the printable page
    area**, above the exact midpoint; paper, margins, orientation and print scale
    are respected. Any introductory prose
    retains normal top-aligned flow and natural pagination, not a fixed-height box.
@@ -116,7 +116,8 @@ PDF layout is generated only in that temporary export tree:
    Invalid shapes produce a visible PDF diagnostic instead of partial attribution.
 2. Separate **Contents**, with indented H1–H3 entries by default, bold section
    rows, compact subsection/subsubsection rows, wider number-to-title gaps,
-   dotted subsection leaders and a right-aligned page column. Unnumbered headings
+   widely spaced dotted subsection leaders, subsection text at 93% of the section
+   size, and a right-aligned page column. Unnumbered headings
    still appear, without a section number. Entry links retain real PDF destinations.
    Page numbers are physical PDF pages (including title/Contents), matching footers.
 3. The first real section starts a new page; subsequent H1 sections do so by
@@ -124,6 +125,11 @@ PDF layout is generated only in that temporary export tree:
 4. **References** on a new final page, only when references are cited or a
    citation diagnostic needs attention. Already-rendered CSL bibliography blocks
    are not duplicated. Generated headings are unnumbered.
+
+The export dialog's **Include date** toggle defaults on and remembers explicit
+export choices. It adds the current local date (`yyyy-mm-dd`) beneath the title /
+authors, in the same body typeface; switching it off omits the date. It is
+independent of section pagination and exact margins.
 
 For page references, the reviewed export popup uses Electron's public
 `webContents.printToPDF` to create in-memory drafts with the exact final layout

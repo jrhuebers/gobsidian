@@ -342,6 +342,12 @@ function installOutlineBridge(win, { appVersion, mainWindow, loadPdfJs, warn } =
         );
         delete args[0].localPdfSectionPages;
       }
+      if (Object.prototype.hasOwnProperty.call(args[0], 'localPdfIncludeDate')) {
+        if (typeof args[0].localPdfIncludeDate !== 'boolean') throw new Error('Invalid PDF date option; export stopped.');
+        const date = win.document?.querySelector?.('.local-pdf-date');
+        if (date) date.hidden = !args[0].localPdfIncludeDate;
+        delete args[0].localPdfIncludeDate;
+      }
       let style;
       if (rules.length) {
         style = win.document.createElement('style'); style.dataset.localPdfLayout = '';
@@ -403,6 +409,9 @@ function authorNames(value) {
   if (value == null) return [];
   if (!Array.isArray(value) || value.some(n => typeof n !== 'string' || !n.trim())) return null;
   return value.map(n => n.trim());
+}
+function exportDate(today = new Date()) {
+  return [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
 }
 function headingLabel(heading, anchor) {
   const copy = heading.cloneNode(true);
@@ -477,6 +486,8 @@ function buildPdfLayout(app, root, context, headings, runtime = {}) {
     else authors.forEach(name => block.append(create('div', 'local-pdf-author', name)));
     front.append(block);
   }
+  const date = create('div', 'local-pdf-date', exportDate());
+  front.append(date);
   for (const node of intro) if (node !== title) front.append(node);
   root.insertBefore(front, root.firstChild); generated.push(front);
   if (fm['pdf-toc'] !== false && (headings.length || references)) {
@@ -517,7 +528,7 @@ function buildPdfLayout(app, root, context, headings, runtime = {}) {
     generated.forEach(n => n.remove());
   };
 }
-module.exports = { tocDepth, authorNames, bindFooterFont, buildPdfLayout };
+module.exports = { tocDepth, authorNames, exportDate, bindFooterFont, buildPdfLayout };
 
 return module.exports;
 })();
@@ -573,7 +584,7 @@ function installMarginDialogBridge({ Modal, Setting } = {}, { app, appVersion, g
   }
   function augment(modal, row) {
     const doc = modal.contentEl.ownerDocument, inputs = {}, elements = [];
-    const record = { alive: true, snapshot: null, layoutSnapshot: null, enabled: true, sectionPages: true, lastValid: { ...DEFAULT_MARGINS }, handoff: false };
+    const record = { alive: true, snapshot: null, layoutSnapshot: null, enabled: true, sectionPages: true, includeDate: true, dateSnapshot: null, lastValid: { ...DEFAULT_MARGINS }, handoff: false };
     let previousDisplay = row.style.getPropertyValue('display'), previousPriority = row.style.getPropertyPriority('display');
     let hiding = false;
     const showNative = () => {
@@ -591,10 +602,10 @@ function installMarginDialogBridge({ Modal, Setting } = {}, { app, appVersion, g
     };
     const nativePrint = modal.printToPdf, nativeClose = modal.onClose;
     function print(options, ...args) {
-      const snapshot = record.snapshot, layout = record.layoutSnapshot;
-      record.snapshot = null; record.layoutSnapshot = null;
+      const snapshot = record.snapshot, layout = record.layoutSnapshot, includeDate = record.dateSnapshot;
+      record.snapshot = null; record.layoutSnapshot = null; record.dateSnapshot = null;
       const copied = active && record.alive && layout !== null
-        ? { ...options, localPdfSectionPages: layout, ...(snapshot ? { localPdfMarginsMm: { ...snapshot } } : {}) } : options;
+        ? { ...options, localPdfSectionPages: layout, localPdfIncludeDate: includeDate, ...(snapshot ? { localPdfMarginsMm: { ...snapshot } } : {}) } : options;
       return Reflect.apply(nativePrint, this, [copied, ...args]);
     }
     function close(...args) {
@@ -606,7 +617,7 @@ function installMarginDialogBridge({ Modal, Setting } = {}, { app, appVersion, g
     }
     function cleanup() {
       if (!record.alive) return;
-      record.alive = false; record.snapshot = null; record.layoutSnapshot = null;
+      record.alive = false; record.snapshot = null; record.layoutSnapshot = null; record.dateSnapshot = null;
       modal.ctaEl.removeEventListener('click', capture, true);
       showNative(); elements.forEach(el => el.remove());
       if (Object.getOwnPropertyDescriptor(modal, 'printToPdf')?.value === print) delete modal.printToPdf;
@@ -615,7 +626,7 @@ function installMarginDialogBridge({ Modal, Setting } = {}, { app, appVersion, g
     }
     let errorEl;
     function capture(event) {
-      record.snapshot = null; record.layoutSnapshot = null;
+      record.snapshot = null; record.layoutSnapshot = null; record.dateSnapshot = null;
       if (!active || !record.alive) return;
       const result = validateMargins(Object.fromEntries(SIDES.map(side => [side, inputs[side].value])), modal.pageSize.getValue(), modal.landscape.getValue());
       errorEl.textContent = record.enabled && !result.valid ? result.error : '';
@@ -625,9 +636,10 @@ function installMarginDialogBridge({ Modal, Setting } = {}, { app, appVersion, g
       }
       if (record.enabled) record.snapshot = { ...result.margins };
       record.layoutSnapshot = record.sectionPages;
+      record.dateSnapshot = record.includeDate;
       if (result.valid) record.lastValid = { ...result.margins };
       try {
-        const saved = onPreferences?.({ enabled: record.enabled, newSectionPages: record.sectionPages, ...record.lastValid });
+        const saved = onPreferences?.({ enabled: record.enabled, newSectionPages: record.sectionPages, includeDate: record.includeDate, ...record.lastValid });
         if (saved && typeof saved.then === 'function') Promise.resolve(saved).catch(() => notify('PDF margin preferences could not be saved.'));
       } catch (_) { notify('PDF margin preferences could not be saved.'); }
     }
@@ -642,6 +654,7 @@ function installMarginDialogBridge({ Modal, Setting } = {}, { app, appVersion, g
       const values = initial.valid ? initial.margins : DEFAULT_MARGINS;
       record.enabled = typeof prefs?.enabled === 'boolean' ? prefs.enabled : true;
       record.sectionPages = typeof prefs?.newSectionPages === 'boolean' ? prefs.newSectionPages : true;
+      record.includeDate = typeof prefs?.includeDate === 'boolean' ? prefs.includeDate : true;
       record.lastValid = { top: values.top, right: values.right, bottom: values.bottom, left: values.left };
       const sections = new Setting(modal.contentEl).setName('Start each section on a new page');
       sections.setDesc?.('H1 body sections only. Title, Contents and generated References stay separate.');
@@ -650,6 +663,10 @@ function installMarginDialogBridge({ Modal, Setting } = {}, { app, appVersion, g
       const toggle = new Setting(modal.contentEl).setName('Exact PDF margins (mm)');
       elements.push(toggle.settingEl);
       toggle.addToggle(component => component.setValue(record.enabled).onChange(value => { record.enabled = value; display(); if (!value) errorEl.textContent = ''; }));
+      const date = new Setting(modal.contentEl).setName('Include date');
+      date.setDesc?.('Today’s date on the title page (yyyy-mm-dd).');
+      elements.push(date.settingEl);
+      date.addToggle(component => component.setValue(record.includeDate).onChange(value => { record.includeDate = value; }));
       const fields = new Setting(modal.contentEl).setName('Margins (mm)');
       elements.push(fields.settingEl);
       fields.settingEl.classList.add('local-pdf-margins-values');

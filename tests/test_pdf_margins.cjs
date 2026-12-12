@@ -79,6 +79,16 @@ test('both explicitly reviewed app versions augment the dialog; 1.15.1 needs no 
   }
 });
 
+test('include date defaults on, persists off, snapshots before close and respects saved preferences', () => {
+  const f = fixture(); f.modal.open();
+  const dateToggle = f.modal.contentEl.children.filter(el => el.toggle)[2].toggle;
+  assert.equal(dateToggle.value, true); dateToggle.change(false); f.modal.ctaEl.click();
+  assert.equal(f.saved[0].includeDate, false); dateToggle.change(true);
+  f.modal.printToPdf(Object.freeze({ filepath: 'synthetic.pdf' }));
+  assert.equal(f.calls[0].args[0].localPdfIncludeDate, false); f.bridge.cleanup();
+  const g = fixture({ getPreferences: () => ({ ...DEFAULT_MARGINS, includeDate: false }) }); g.modal.open();
+  assert.equal(g.modal.contentEl.children.filter(el => el.toggle)[2].toggle.value, false); g.bridge.cleanup();
+});
 test('defaults are immutable and validation copies numeric per-side mm', () => {
   assert.equal(Object.isFrozen(DEFAULT_MARGINS), true);
   const input = { top: ' 0 ', right: '12.5', bottom: '12', left: 100 };
@@ -238,6 +248,6 @@ test('captured margin and section snapshots survive subsequent toggle and field 
 test('disabled exact mode persists layout and mode despite stale invalid fields using last valid margins', () => {
   const f = fixture(); f.modal.open(); f.inputs()[0].value = '24'; f.modal.ctaEl.click();
   f.toggle().change(false); f.sectionToggle().change(false); f.inputs()[0].value = ''; f.inputs()[2].value = '2';
-  assert.equal(f.modal.ctaEl.click().stopped, false); assert.deepEqual(f.saved[1], { ...DEFAULT_MARGINS, top: 24, enabled: false, newSectionPages: false });
+  assert.equal(f.modal.ctaEl.click().stopped, false); assert.deepEqual(f.saved[1], { ...DEFAULT_MARGINS, top: 24, enabled: false, newSectionPages: false, includeDate: true });
   f.modal.printToPdf({}); assert.equal(f.calls[0].args[0].localPdfSectionPages, false); assert.equal(f.calls[0].args[0].localPdfMarginsMm, undefined); f.bridge.cleanup();
 });

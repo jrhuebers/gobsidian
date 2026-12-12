@@ -146,8 +146,8 @@ class PdfPrintCssTests(unittest.TestCase):
 
     def test_only_pure_title_author_covers_use_page_area_optical_centering(self):
         selector, body = self.rule_for(self.h1_rules, 'section.local-pdf-frontpage:not(:has(')
-        self.assertIn(':not(.local-pdf-document-title, .local-pdf-authors)', selector)
-        for declaration in ('display: flex;', 'flex-direction: column;', 'justify-content: center;', 'box-sizing: border-box;', 'min-height: 100vh;', 'padding-block-end: 20vh;'):
+        self.assertIn(':not(.local-pdf-document-title, .local-pdf-authors, .local-pdf-date)' , selector)
+        for declaration in ('display: flex;', 'flex-direction: column;', 'justify-content: center;', 'box-sizing: border-box;', 'min-height: 100vh;', 'padding-block-end: 30vh;'):
             self.assertIn(declaration, body)
         self.assertNotRegex(body, r'(?<![-\w])height\s*:|overflow\s*:|position\s*:')
         _, last = self.rule_for(self.h1_rules, 'section.local-pdf-frontpage:not(:has(', '> :last-child')
@@ -258,7 +258,12 @@ class PdfPrintCssTests(unittest.TestCase):
         for rule in ('flex: 0 0 4ch;', 'text-align: end;', 'color: var(--text-normal);'):
             self.assertIn(rule, page)
         _selector, leader = self.rule_for(self.h1_rules, '.local-pdf-toc-leader')
-        self.assertIn('border-block-end: 1px dotted var(--text-normal);', leader)
+        self.assertIn('overflow: hidden;', leader)
+        _selector, dots = self.rule_for(self.h1_rules, '.local-pdf-toc-leader::after')
+        self.assertIn('letter-spacing: 0.55em;', dots)
+        self.assertRegex(dots, r'content:\s*"\.{100,}";')
+        _selector, smaller = self.rule_for(self.h1_rules, 'li:not([data-toc-level="1"])')
+        self.assertIn('font-size: 0.93em;', smaller)
         _selector, sections = self.rule_for(self.h1_rules, 'local-pdf-toc-list > [data-toc-level="1"]')
         self.assertIn('font-weight: bold;', sections)
         self.assertIn('margin-block-start: 0.85em;', sections)
@@ -267,7 +272,9 @@ class PdfPrintCssTests(unittest.TestCase):
         # Native PDF destinations supply verified pages; CSS must not guess any.
         for selector, body, _context in self.h1_rules:
             if 'local-pdf-toc' in selector:
-                self.assertNotRegex(body, r'(?:counter\(|target-counter|content:)')
+                self.assertNotRegex(body, r'(?:counter\(|target-counter)')
+                if 'content:' in body:
+                    self.assertIn('.local-pdf-toc-leader::after', selector)
 
     def test_bibliography_starts_a_page_and_keeps_entries_and_columns_sane(self):
         _selector, section_body = self.rule_for(self.h1_rules, 'section.local-pdf-bibliography')

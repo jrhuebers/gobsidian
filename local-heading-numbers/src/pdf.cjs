@@ -10,6 +10,9 @@ function authorNames(value) {
   if (!Array.isArray(value) || value.some(n => typeof n !== 'string' || !n.trim())) return null;
   return value.map(n => n.trim());
 }
+function exportDate(today = new Date()) {
+  return [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
+}
 function headingLabel(heading, anchor) {
   const copy = heading.cloneNode(true);
   copy.querySelectorAll('[data-local-heading-number],.heading-collapse-indicator').forEach(n => n.remove());
@@ -83,6 +86,8 @@ function buildPdfLayout(app, root, context, headings, runtime = {}) {
     else authors.forEach(name => block.append(create('div', 'local-pdf-author', name)));
     front.append(block);
   }
+  const date = create('div', 'local-pdf-date', exportDate());
+  front.append(date);
   for (const node of intro) if (node !== title) front.append(node);
   root.insertBefore(front, root.firstChild); generated.push(front);
   if (fm['pdf-toc'] !== false && (headings.length || references)) {
@@ -123,4 +128,4 @@ function buildPdfLayout(app, root, context, headings, runtime = {}) {
     generated.forEach(n => n.remove());
   };
 }
-module.exports = { tocDepth, authorNames, bindFooterFont, buildPdfLayout };
+module.exports = { tocDepth, authorNames, exportDate, bindFooterFont, buildPdfLayout };

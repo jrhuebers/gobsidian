@@ -42,6 +42,16 @@ test('section-page switch independently flows body H1s, preserves native margins
  assert.equal(passed.localPdfSectionPages,undefined);assert.equal(passed.margins,input.margins);assert.equal(passed.marginsType,1);assert.equal(input.localPdfSectionPages,false);assert.match(styles[0].textContent,/h1\[data-heading\] \{ break-before: auto/);assert.match(styles[0].textContent,/local-pdf-first-section/);assert.doesNotMatch(styles[0].textContent,/@page/);
  f.win.electron.ipcRenderer.send('print-to-pdf',{filepath:'synthetic.pdf',localPdfSectionPages:true});assert.equal(styles[0].removed,true);assert.equal(styles.length,1);assert.equal(f.calls[1][1].localPdfSectionPages,undefined);bridge.cleanup();
 });
+test('include-date option controls only generated date visibility and never reaches native IPC',()=>{
+ const f=fixture(),date={hidden:false}; f.win.document={querySelector:s=>s==='.local-pdf-date'?date:null};
+ const bridge=installOutlineBridge(f.win,options);
+ const input=Object.freeze({filepath:'synthetic.pdf',localPdfIncludeDate:false});
+ f.win.electron.ipcRenderer.send('print-to-pdf',input); assert.equal(date.hidden,true);
+ assert.equal(f.calls[0][1].localPdfIncludeDate,undefined); assert.equal(input.localPdfIncludeDate,false);
+ f.win.electron.ipcRenderer.send('print-to-pdf',{filepath:'synthetic.pdf',localPdfIncludeDate:true}); assert.equal(date.hidden,false);
+ assert.throws(()=>f.win.electron.ipcRenderer.send('print-to-pdf',{filepath:'synthetic.pdf',localPdfIncludeDate:'no'}),/Invalid PDF date/);
+ bridge.cleanup();
+});
 test('invalid section-page marker cannot silently become a different layout',()=>{
  const f=fixture(),bridge=installOutlineBridge(f.win,options);assert.throws(()=>f.win.electron.ipcRenderer.send('print-to-pdf',{filepath:'synthetic.pdf',localPdfSectionPages:'false'}),/Invalid PDF section-page/);assert.equal(f.calls.length,0);bridge.cleanup();
 });

@@ -212,7 +212,7 @@ Verify, rather than blindly reset, these values:
 | Citation style | Bundled `_bibliography/compact-alphabetic.csl`; the BPR setting uses its public URL, not automatically the local path. Retain configured locale/style behaviour. |
 | Editor | Source default (`livePreview:false`), readable line length on, font16px/line-height1.5; do not change the currently focused pane just to demonstrate it. |
 | Hotkeys | Explain that Cmd/Ctrl+S invokes **whole-note delimiter conversion**, not Markdown Save, and can change literal code examples. Native autosave remains on; source-editor panes handle Save normally. Obtain acceptance or agree a separate shortcut adjustment. |
-| PDF | Body12pt, footer10pt black, same typeface; exact margins20mm by default; independent H1 page-break toggle; title-only cover about40% down printable area. Previously saved native options are not proof that these adapters ran. |
+| PDF | Body12pt, footer10pt black, same typeface; exact margins20mm by default; independent H1 page-break toggle; Include date toggle default on (yyyy-mm-dd); title-only cover about35% down printable area. Previously saved native options are not proof that these adapters ran. |
 
 The starter's real bibliography is intentionally empty. Do not invent real
 records, access a Zotero account or overwrite user bibliography contents. Ask the
@@ -302,7 +302,7 @@ Record each item as **pass / fail / deferred**, with what was actually observed:
   and independent section-page toggle without unsupported-version notices.
 - [ ] Actual exported PDF has filename title/authors, blue linked Contents,
   body12pt, black10pt continuous matching-typeface footers, expected margins,
-  title-only cover near40%, cited-only References and embedded hierarchical
+  title-only cover near35%, optional yyyy-mm-dd date, cited-only References and embedded hierarchical
   bookmarks. Contents has bold section rows, compact subsections, dot leaders
   and right-aligned page references. Click destinations and compare printed page
   references against destination footers; an unavailable-page warning is fallback,

@@ -1,6 +1,10 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const {tocDepth,authorNames,bindFooterFont}=require('../local-heading-numbers/src/pdf.cjs');
+const {tocDepth,authorNames,exportDate,bindFooterFont}=require('../local-heading-numbers/src/pdf.cjs');
+test('export date uses local calendar yyyy-mm-dd, padded independently of locale',()=>{
+ assert.equal(exportDate(new Date(2026,0,2,23,59)), '2026-01-02');
+ assert.equal(exportDate(new Date(2026,11,12)), '2026-12-12');
+});
 test('TOC defaults to useful H1-H3 depth and accepts only levels one through six',()=>{
  assert.equal(tocDepth(undefined),3);assert.equal(tocDepth(0),3);assert.equal(tocDepth(6),6);assert.equal(tocDepth('6'),3);
 });

@@ -297,8 +297,10 @@ screen-only large gaps **on paper only**. The export starts with a dedicated
 large small-caps title sheet and the original pre-first-H1 introductory text,
 with an optional centred `authors` list beneath the title, then a separate
 indented H1–H3 **Contents** list with real PDF destination links, bold section
-rows, compact subsection rows, dotted subsection leaders, a wider number/title
-gap and right-aligned page references. Physical page numbers include the title
+rows, compact subsection rows at 93% size, widely spaced dotted leaders, a wider number/title
+gap and right-aligned page references. The export dialog also offers **Include date** (default on), adding the current
+local date in `yyyy-mm-dd` format beneath the title/authors, using the body font.
+Physical page numbers include the title
 and Contents pages and match the footer. They are read from in-memory native
 PDF drafts using Obsidian's built-in PDF.js, then verified against a second draft
 before the ordinary native save. At most three draft passes are allowed; no
@@ -360,7 +362,7 @@ included in unsupported-version diagnostics. Inspect that update before adding
 another supported version.
 
 **Title-only covers:** when the front page contains only the filename title and
-optional authors, that block is optically centred about **40% down the printable
+optional authors, that block is optically centred about **35% down the printable
 page area**, rather than at its exact midpoint, and stays horizontally centred.
 It follows the chosen paper, margins, orientation
 and print scale. There is no fixed-height clipping: covers with introductory
@@ -586,7 +588,7 @@ Preview, and only for the supported adjacent paragraph structure.
 | --- | --- | --- |
 | `loupe` | 1.1.5 | Optional desktop extra-file viewer, not required or enabled by recommendation; not a magnifier. |
 | `heading-decorator` | 3.1.2 | Optional legacy alternative; keep disabled when Local heading numbers is enabled. |
-| `local-heading-numbers` | 0.7.0 | Heading exclusions/dashes; native PDF title/LaTeX-like Contents with verified page references, cited references, bookmarks, exact margins and matching-typeface footers. |
+| `local-heading-numbers` | 0.7.1 | Heading exclusions/dashes; native PDF title/LaTeX-like Contents with verified page references, cited references, bookmarks, exact margins and matching-typeface footers. |
 | `local-fira-math` | 1.0.0 | Offline Fira font and matching MathJax metrics. |
 | `obsidian-latex` | 0.5.0 | Extended MathJax shared preamble. |
 | `better-pandoc-reference-list` | 3.1.4 | Desktop citation UI using Pandoc and bibliography. |
