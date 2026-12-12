@@ -35,35 +35,37 @@ class Mo {
   em(n) { return `${n}em`; }
 }
 const Scaled = Plugin.operatorWrapper(Mo);
-for (const text of ["⋆", "⊗", "⊙"]) {
-  test(`${text}: native token and effective bbox grow 30%, centred on axis`, () => {
+const sizes = [["⋆", 2], ["⊗", 1.2], ["⊙", 1.2]];
+for (const [text, size] of sizes) {
+  test(`${text}: native token and effective bbox scale ${size}, centred on axis`, () => {
     const raw = new Mo(text); raw.computeBBox(raw.bbox);
     const op = new Scaled(text); op.computeBBox(op.bbox); op.toCHTML();
-    close(op.bbox.scale, 1.3); close(op.bbox.rscale, 1.3);
-    close(op.bbox.h * 1.3, raw.bbox.h * 1.3 - .075);
-    close(op.bbox.d * 1.3, raw.bbox.d * 1.3 + .075);
-    close(op.bbox.w * 1.3, raw.bbox.w * 1.3);
-    close(op.bbox.L * 1.3, raw.bbox.L); close(op.bbox.R * 1.3, raw.bbox.R);
-    assert.equal(op.dom[0].fontSize, "130%");
+    const shift = (size - 1) * .25;
+    close(op.bbox.scale, size); close(op.bbox.rscale, size);
+    close(op.bbox.h * size, raw.bbox.h * size - shift);
+    close(op.bbox.d * size, raw.bbox.d * size + shift);
+    close(op.bbox.w * size, raw.bbox.w * size);
+    close(op.bbox.L * size, raw.bbox.L); close(op.bbox.R * size, raw.bbox.R);
+    assert.equal(op.dom[0].fontSize, `${size * 100}%`);
     const align = op.dom[0]["vertical-align"];
     assert.match(align, /^calc\(0em - /);
-    close(parseFloat(align.split(" - ")[1]) * 1.3, .075);
+    close(parseFloat(align.split(" - ")[1]) * size, shift);
     op.computeBBox(op.bbox); // recomputation must not compound the shift
-    close(op.bbox.h * 1.3, raw.bbox.h * 1.3 - .075);
+    close(op.bbox.h * size, raw.bbox.h * size - shift);
   });
 }
-test("script and scriptscript scales grow by 30%, fixed margins remain fixed", () => {
-  for (const scale of [.707, .5]) {
-    const raw = new Mo("⋆", scale); const op = new Scaled("⋆", scale);
-    close(op.bbox.rscale / raw.bbox.rscale, 1.3);
+test("script and scriptscript apply per-symbol sizes, fixed margins remain fixed", () => {
+  for (const [text, size] of sizes) for (const scale of [.707, .5]) {
+    const raw = new Mo(text, scale); const op = new Scaled(text, scale);
+    close(op.bbox.rscale / raw.bbox.rscale, size);
     close(op.bbox.L * op.bbox.rscale, raw.bbox.L * raw.bbox.rscale);
   }
 });
 test("absolute spacing resolves at original scale, not twice-divided", () => {
-  for (const scale of [1, .707]) {
-    const raw = new Mo("⊗", scale, true); const op = new Scaled("⊗", scale, true);
+  for (const [text, size] of sizes) for (const scale of [1, .707]) {
+    const raw = new Mo(text, scale, true); const op = new Scaled(text, scale, true);
     close(op.bbox.L * op.bbox.rscale, raw.bbox.L * raw.bbox.rscale);
-    close(op.bbox.scale, scale * 1.3);
+    close(op.bbox.scale, scale * size);
   }
 });
 test("other symbols, large forms and multi-character tokens are unchanged", () => {
@@ -82,10 +84,12 @@ test("wrapping is instance-local; base and subsequent wrappers do not compound",
   close(new Mo("⊙").bbox.rscale, 1);
 });
 test("axis adjustment follows and composes with native centering", () => {
-  const op = new Scaled("⊗"); op.nativeOffset = ".02em";
-  op.toCHTML();
-  assert.match(op.dom[0]["vertical-align"], /^calc\(\.02em - /);
-  close(parseFloat(op.dom[0]["vertical-align"].split(" - ")[1]) * 1.3, .075);
+  for (const [text, size] of sizes) {
+    const op = new Scaled(text); op.nativeOffset = ".02em";
+    op.toCHTML();
+    assert.match(op.dom[0]["vertical-align"], /^calc\(\.02em - /);
+    close(parseFloat(op.dom[0]["vertical-align"].split(" - ")[1]) * size, (size - 1) * .25);
+  }
 });
 test("unsupported wrapper interfaces fail closed", () => {
   assert.throws(() => Plugin.operatorWrapper(class {}), /Unsupported/);
