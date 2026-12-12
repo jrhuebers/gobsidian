@@ -5,12 +5,10 @@ its matching MathJax metric/layout data**, not a CSS font replacement or an
 upright math alphabet override. It leaves TeX/source files and explicit alphabet commands
 unchanged. Used by rendered inline/display math in Reading view and Live Preview.
 
-## Operator sizing (local plugin 1.1.1)
+## Operator sizing (local plugin 1.1.0)
 
-`\star` (U+22C6) renders at **200%** of its original size (+100%);
-`\otimes` and `\odot` (U+2297, U+2299) render at **120%** (+20%).
-These are relative to the original sizes, not compounded on earlier trials,
-and include scripts and bold variants. Scaling is
+`\star`, `\otimes` and `\odot` (U+22C6, U+2297, U+2299) render at **130%**
+of their normal Fira size, including in scripts and bold variants. Scaling is
 centred on the math axis. A renderer-owned CHTML operator wrapper uses native
 MathJax scaling with corresponding height/depth/advance bounding boxes; ordinary
 binary spacing, explicit operator margins and TeX/source remain unchanged.

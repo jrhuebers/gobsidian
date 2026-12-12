@@ -1,11 +1,8 @@
 "use strict";
 const { Plugin, Notice, loadMathJax } = require("obsidian");
 const FAMILY = "mathjax-fira";
-const OPERATOR_SCALES = new Map([
-  [0x22C6, 2],   // star: +100% of original size
-  [0x2297, 1.2], // otimes: +20%
-  [0x2299, 1.2]  // odot: +20%
-]);
+const OPERATOR_SCALE = 1.3;
+const SCALED_OPERATORS = new Set([0x22C6, 0x2297, 0x2299]); // star, otimes, odot
 
 module.exports = class LocalFiraMath extends Plugin {
   // A renderer-owned wrapper uses MathJax's native size/bbox machinery. This
@@ -21,8 +18,8 @@ module.exports = class LocalFiraMath extends Plugin {
       getScale() {
         super.getScale();
         const text = this.getText();
-        this.operatorScale = [...text].length === 1
-          ? (OPERATOR_SCALES.get(text.codePointAt(0)) || 1) : 1;
+        this.operatorScale = [...text].length === 1 &&
+          SCALED_OPERATORS.has(text.codePointAt(0)) ? OPERATOR_SCALE : 1;
         this.bbox.scale *= this.operatorScale;
         this.bbox.rscale *= this.operatorScale;
       }

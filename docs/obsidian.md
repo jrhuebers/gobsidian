@@ -113,8 +113,7 @@ plugin create an empty preamble instead of loading your intended definitions.
 layout metrics**. It is not a CSS-only font substitution or a command that turns
 all mathematics upright. Explicit alphabets such as `\mathbb`, `\mathcal` and
 `\mathfrak` keep their mathematical meanings; the note's TeX is unchanged.
-Plugin 1.1.1 renders `\star` at **200%** of its original size, and `\otimes` /
-`\odot` at **120%**. These do not compound earlier trials. Scaling is centred
+Plugin 1.1.0 enlarges only `\star`, `\otimes` and `\odot` to **130%**, centred
 on the math axis, with corresponding height/depth/advance bounding boxes and
 unchanged binary spacing. The existing fallback glyph for `\star` is retained;
 Fira's package lacks that codepoint. This includes scripts/bold forms and native CHTML print output;
@@ -586,7 +585,7 @@ Preview, and only for the supported adjacent paragraph structure.
 | `loupe` | 1.1.5 | Optional desktop extra-file viewer, not required or enabled by recommendation; not a magnifier. |
 | `heading-decorator` | 3.1.2 | Optional legacy alternative; keep disabled when Local heading numbers is enabled. |
 | `local-heading-numbers` | 0.6.1 | Heading exclusions and rendered dashes; native PDF title/TOC/references/bookmarks, exact-mm dialog margins and matching-typeface footers. |
-| `local-fira-math` | 1.1.1 | Offline Fira font/metrics; star at 200%, otimes/odot at 120%, with corresponding bounding boxes. |
+| `local-fira-math` | 1.1.0 | Offline Fira font/metrics; star, otimes and odot at 130% with matching metrics. |
 | `obsidian-latex` | 0.5.0 | Extended MathJax shared preamble. |
 | `better-pandoc-reference-list` | 3.1.4 | Desktop citation UI using Pandoc and bibliography. |
 | `local-math-paragraph-spacing` | 0.1.3 | Source-aware math gaps; updates reused sections without a scroll-disrupting DOM rebuild. |
