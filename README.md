@@ -118,7 +118,7 @@ python3 -m unittest discover -s tests -v
 python3 -m unittest discover -s latex-to-obsidian/tests -v
 node tests/test_math_spacing_refresh.cjs
 node tests/test_source_editor.cjs
-node --test tests/test_fira_operator_scale.cjs tests/test_heading_number_*.cjs tests/test_render_typography.cjs tests/test_pdf_*.cjs
+node --test tests/test_heading_number_*.cjs tests/test_render_typography.cjs tests/test_pdf_*.cjs
 node local-heading-numbers/build.cjs --check
 ```
 

@@ -5,29 +5,6 @@ its matching MathJax metric/layout data**, not a CSS font replacement or an
 upright math alphabet override. It leaves TeX/source files and explicit alphabet commands
 unchanged. Used by rendered inline/display math in Reading view and Live Preview.
 
-## Operator sizing (local plugin 1.1.0)
-
-`\star`, `\otimes` and `\odot` (U+22C6, U+2297, U+2299) render at **130%**
-of their normal Fira size, including in scripts and bold variants. Scaling is
-centred on the math axis. A renderer-owned CHTML operator wrapper uses native
-MathJax scaling with corresponding height/depth/advance bounding boxes; ordinary
-binary spacing, explicit operator margins and TeX/source remain unchanged.
-The official font files/static metrics and shared wrapper classes are not
-modified. Fira's package lacks U+22C6: its existing system-fallback star glyph is
-retained and enlarged too, not silently replaced with another symbol/font.
-Sizing also works after dynamic loading, without cumulative scaling on re-enable.
-Other symbols, including `\bigotimes` and
-`\bigodot`, are unchanged. This applies to Reading, Live Preview and native
-CHTML-based PDF rendering, not literal Source mode or external LaTeX/Pandoc engines.
-
-Reload/re-enable is a human action; already-rendered expressions need reopening.
-To revert just this sizing, restore the previous reviewed plugin code (1.0.0),
-then reload/reopen; disabling the whole plugin instead restores the original
-Obsidian font. No note changes are involved.
-
-Portable metric/CSS checks: `node --test tests/test_fira_operator_scale.cjs` from
-the repository root. Browser/app visual acceptance remains a separate check.
-
 ## Assets and compatibility
 
 - Installed Obsidian: 1.14.5; bundled MathJax: 4.1.3.
