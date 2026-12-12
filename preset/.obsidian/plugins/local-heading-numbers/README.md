@@ -1,4 +1,4 @@
-# Local heading numbers 0.7.2
+# Local heading numbers 0.7.3
 
 Original local H1–H3 numbering with two equivalent, trailing unnumbered markers:
 
@@ -100,7 +100,7 @@ transcluded documents/custom exporters need separate validation.
 
 PDF layout is generated only in that temporary export tree:
 
-1. A title sheet: a large centred small-caps title (filename by default), then the original
+1. A title sheet: a large centred title in ordinary casing (same font and size as before) (filename by default), then the original
    introductory content before the first H1. A title-only cover (with optional
    authors) optically centres that block about **35% down the printable page
    area**, above the exact midpoint; paper, margins, orientation and print scale
@@ -127,9 +127,12 @@ PDF layout is generated only in that temporary export tree:
    are not duplicated. Generated headings are unnumbered.
 
 The export dialog's **Title** text field is prefilled with the current note's
-filename without `.md`. Edits change only this PDF's displayed title, as literal
-text (not HTML/Markdown). They do not rename the note/output file or become a
-global saved title: each new dialog starts from its own note's filename. The
+filename without `.md`. Edits change this PDF's displayed title as literal
+text (not HTML/Markdown), and suggest the same name plus `.pdf` in Save. Unsafe
+filename characters become hyphens; an empty title falls back to the note name.
+The native Save dialog still owns the final path/name and overwrite confirmation.
+The note itself is never renamed, and each new dialog starts from its own
+filename rather than remembering another note's custom title. The
 title is applied before page-number verification.
 
 The export dialog's **Include date** toggle defaults on and remembers explicit

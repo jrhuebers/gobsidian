@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { DEFAULT_MARGINS, validateMargins, installMarginDialogBridge } = require('../local-heading-numbers/src/margins.cjs');
+const { DEFAULT_MARGINS, validateMargins, suggestedPdfBasename, installMarginDialogBridge } = require('../local-heading-numbers/src/margins.cjs');
 
 // Deliberately small DOM model: browser behavior is verified separately by the parent fixture.
 class Element {
@@ -106,6 +106,24 @@ test('title text defaults to the filename per dialog and snapshots literal edits
   f.modal.printToPdf(native); assert.equal(f.calls[1].args[0], native);
   const next = new f.PDF(); next.file.path = 'Other note.md'; next.open();
   assert.equal(next.contentEl.children.find(el => el.text).text.value, 'Other note'); f.bridge.cleanup();
+});
+test('Save dialog suggestion follows title only during synchronous native handoff, never mutating the file', async () => {
+  const f=fixture(); f.modal.open(); const file=f.modal.file;
+  const field=f.modal.contentEl.children.find(el=>el.text).text; field.change('New PDF title');
+  let suggested;f.modal.ctaEl.addEventListener('click',()=>{suggested=f.modal.file.basename+'.pdf'});
+  f.modal.ctaEl.click();assert.equal(suggested,'New PDF title.pdf');assert.notEqual(f.modal.file,file);
+  assert.equal(file.basename,undefined);assert.equal(file.path,'synthetic.md');
+  await Promise.resolve();assert.equal(f.modal.file,file);
+  f.modal.printToPdf(Object.freeze({filepath:'user-picked-another-name.pdf'}));
+  assert.equal(f.calls[0].args[0].filepath,'user-picked-another-name.pdf');assert.equal(f.modal.file,file);
+  field.change('Retry');f.modal.ctaEl.click();const nextOwner={path:'other.md'};f.modal.file=nextOwner;
+  await Promise.resolve();assert.equal(f.modal.file,nextOwner);f.bridge.cleanup();assert.equal(f.modal.file,nextOwner);
+});
+test('PDF filename suggestions keep Unicode, avoid path/filename controls and duplicate extension, and have a blank fallback',()=>{
+ assert.equal(suggestedPdfBasename('Résumé α','Original'),'Résumé α');
+ assert.equal(suggestedPdfBasename(' My title.pdf ','Original'),'My title');
+ assert.equal(suggestedPdfBasename('A/B\\\\C: D?','Original'),'A-B--C- D-');
+ for(const title of ['', '   ', '..', '.pdf'])assert.equal(suggestedPdfBasename(title,'Original'),'Original');
 });
 test('defaults are immutable and validation copies numeric per-side mm', () => {
   assert.equal(Object.isFrozen(DEFAULT_MARGINS), true);

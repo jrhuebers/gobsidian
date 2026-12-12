@@ -572,6 +572,11 @@ function validateMargins(value, pageSize, landscape) {
   if (width - margins.left - margins.right < 30 || height - margins.top - margins.bottom < 40) return fail('Margins must leave at least 30 mm width and 40 mm height.');
   return { valid: true, margins };
 }
+function suggestedPdfBasename(title, fallback) {
+  // A suggestion only: the native Save dialog still owns the final path/name.
+  const clean = String(title).trim().replace(/[\\/:*?"<>|\x00-\x1f\x7f]/g, '-').replace(/[. ]+$/g, '').replace(/\.pdf$/i, '');
+  return clean && !/^\.+$/.test(clean) ? clean : fallback;
+}
 function installMarginDialogBridge({ Modal, Setting } = {}, { app, appVersion, getPreferences, onPreferences, warn } = {}) {
   const skip = reason => ({ installed: false, reason, cleanup() {} });
   if (!['1.14.5', '1.15.1'].includes(appVersion)) return skip('unsupported-app-version');
@@ -595,6 +600,8 @@ function installMarginDialogBridge({ Modal, Setting } = {}, { app, appVersion, g
     if (!modal.modalEl?.classList?.contains('mod-narrow') || !modal.containerEl?.classList?.contains('mod-confirmation')) return null;
     // Do not replace an existing per-instance export/close owner.
     if (Object.hasOwn(modal, 'printToPdf') || Object.hasOwn(modal, 'onClose') || !Object.isExtensible(modal)) return null;
+    const file = Object.getOwnPropertyDescriptor(modal, 'file');
+    if (!file?.writable || !('value' in file)) return null;
     return row;
   }
   function augment(modal, row) {
@@ -616,7 +623,24 @@ function installMarginDialogBridge({ Modal, Setting } = {}, { app, appVersion, g
       for (const input of Object.values(inputs)) input.disabled = !record.enabled;
     };
     const nativePrint = modal.printToPdf, nativeClose = modal.onClose;
+    let suggestedFile;
+    function restoreFile() {
+      if (suggestedFile && modal.file === suggestedFile.after) modal.file = suggestedFile.before;
+      suggestedFile = null;
+    }
+    function suggestFile() {
+      restoreFile();
+      const before = modal.file;
+      const fallback = before.path.split('/').pop().replace(/\.md$/i, '');
+      const after = Object.create(before, { basename: { value: suggestedPdfBasename(record.title, fallback), configurable: true } });
+      suggestedFile = { before, after }; modal.file = after;
+      // Reviewed native click handler reads file.basename synchronously when
+      // opening Save. Restore before its await resumes: never substitute the
+      // research file during rendering, nor patch any shared dialog/IPC object.
+      queueMicrotask(restoreFile);
+    }
     function print(options, ...args) {
+      restoreFile();
       const snapshot = record.snapshot, layout = record.layoutSnapshot, includeDate = record.dateSnapshot, title = record.titleSnapshot;
       record.snapshot = null; record.layoutSnapshot = null; record.dateSnapshot = null; record.titleSnapshot = null;
       const copied = active && record.alive && layout !== null
@@ -632,6 +656,7 @@ function installMarginDialogBridge({ Modal, Setting } = {}, { app, appVersion, g
     }
     function cleanup() {
       if (!record.alive) return;
+      restoreFile();
       record.alive = false; record.snapshot = null; record.layoutSnapshot = null; record.dateSnapshot = null; record.titleSnapshot = null;
       modal.ctaEl.removeEventListener('click', capture, true);
       showNative(); elements.forEach(el => el.remove());
@@ -658,6 +683,7 @@ function installMarginDialogBridge({ Modal, Setting } = {}, { app, appVersion, g
         const saved = onPreferences?.({ enabled: record.enabled, newSectionPages: record.sectionPages, includeDate: record.includeDate, ...record.lastValid });
         if (saved && typeof saved.then === 'function') Promise.resolve(saved).catch(() => notify('PDF margin preferences could not be saved.'));
       } catch (_) { notify('PDF margin preferences could not be saved.'); }
+      if (active && record.alive) suggestFile();
     }
     record.cleanup = cleanup;
     records.set(modal, record);
@@ -673,7 +699,7 @@ function installMarginDialogBridge({ Modal, Setting } = {}, { app, appVersion, g
       record.includeDate = typeof prefs?.includeDate === 'boolean' ? prefs.includeDate : true;
       record.lastValid = { top: values.top, right: values.right, bottom: values.bottom, left: values.left };
       const title = new Setting(modal.contentEl).setName('Title');
-      title.setDesc?.('PDF title only. Defaults to this note’s filename; does not rename the note or output file.');
+      title.setDesc?.('Defaults to this note’s filename. Also suggests the PDF filename in Save; the note itself is unchanged.');
       elements.push(title.settingEl);
       title.addText(component => component.setValue(record.title).onChange(value => { record.title = value; }));
       const sections = new Setting(modal.contentEl).setName('Start each section on a new page');
@@ -728,7 +754,7 @@ function installMarginDialogBridge({ Modal, Setting } = {}, { app, appVersion, g
     for (const record of [...records.values()]) record.cleanup();
   } };
 }
-module.exports = { DEFAULT_MARGINS, validateMargins, installMarginDialogBridge };
+module.exports = { DEFAULT_MARGINS, validateMargins, suggestedPdfBasename, installMarginDialogBridge };
 
 return module.exports;
 })();

@@ -208,7 +208,7 @@ body.theme-dark {
   }
 
   /* The generated front page owns the title sheet. Its only styled child is
-     the moved native filename H1: large, centred and small-caps. The original
+     the moved native filename H1: large and centred, with ordinary casing. The original
      pre-first-H1 prose below it is left as authored, and the whole section
      ends the page before the TOC. */
   .print .markdown-preview-view.markdown-rendered section.local-pdf-frontpage {
@@ -225,7 +225,7 @@ body.theme-dark {
     line-height: 1.15;
     margin-block-end: 12mm;
     text-align: center;
-    font-variant: small-caps;
+    font-variant: normal;
     text-decoration: none;
     break-before: auto;
     break-after: avoid;

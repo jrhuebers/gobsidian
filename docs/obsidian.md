@@ -294,13 +294,15 @@ this top-level native-PDF adapter.
 
 The enabled appearance snippets remove the decorative H1 divider/end rules and
 screen-only large gaps **on paper only**. The export starts with a dedicated
-large small-caps title sheet and the original pre-first-H1 introductory text,
+large title sheet in ordinary casing and the original pre-first-H1 introductory text,
 with an optional centred `authors` list beneath the title, then a separate
 indented H1–H3 **Contents** list with real PDF destination links, bold section
 rows, compact subsection rows at 93% size, widely spaced dotted leaders, a wider number/title
 gap and right-aligned page references. The export dialog's **Title** text field
-starts with the note's filename (without `.md`); edits change only this PDF's
-literal displayed title, not the note name or output filename. Each new dialog
+starts with the note's filename (without `.md`); edits change this PDF's
+literal displayed title and suggest the same name plus `.pdf` in Save. Invalid
+filename characters become hyphens; an empty title uses the note name. The Save
+dialog retains final name/location and overwrite control; the note is not renamed. Each new dialog
 starts from its own filename, rather than remembering another note's custom title.
 The export dialog also offers **Include date** (default on), adding the current
 local date in `yyyy-mm-dd` format beneath the title/authors, using the body font.
@@ -592,7 +594,7 @@ Preview, and only for the supported adjacent paragraph structure.
 | --- | --- | --- |
 | `loupe` | 1.1.5 | Optional desktop extra-file viewer, not required or enabled by recommendation; not a magnifier. |
 | `heading-decorator` | 3.1.2 | Optional legacy alternative; keep disabled when Local heading numbers is enabled. |
-| `local-heading-numbers` | 0.7.2 | Heading exclusions/dashes; native PDF title/LaTeX-like Contents with verified page references, cited references, bookmarks, exact margins and matching-typeface footers. |
+| `local-heading-numbers` | 0.7.3 | Heading exclusions/dashes; native PDF title/LaTeX-like Contents with verified page references, cited references, bookmarks, exact margins and matching-typeface footers. |
 | `local-fira-math` | 1.0.0 | Offline Fira font and matching MathJax metrics. |
 | `obsidian-latex` | 0.5.0 | Extended MathJax shared preamble. |
 | `better-pandoc-reference-list` | 3.1.4 | Desktop citation UI using Pandoc and bibliography. |

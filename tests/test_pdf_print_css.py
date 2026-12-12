@@ -205,7 +205,7 @@ class PdfPrintCssTests(unittest.TestCase):
         self.assertIn('section.local-pdf-frontpage > .local-pdf-document-title', title_selector)
         self.assertIn('font-size: 2.5em;', title_body)
         self.assertIn('text-align: center;', title_body)
-        self.assertIn('font-variant: small-caps;', title_body)
+        self.assertIn('font-variant: normal;', title_body)
         for reset in ('margin-block-start: 0;', 'padding-block-start: 0;',
                       'border-block-start: 0;', 'border-image: none;'):
             self.assertIn(reset, title_body)

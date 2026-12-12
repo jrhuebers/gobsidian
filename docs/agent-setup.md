@@ -301,8 +301,10 @@ Record each item as **pass / fail / deferred**, with what was actually observed:
 - [ ] Human invokes native Export to PDF. Reviewed dialog shows four mm fields
   and independent section-page toggle without unsupported-version notices.
 - [ ] Export Title field defaults to the filename without `.md`; a custom literal
-  title changes the PDF heading but not the note/output filename. New dialogs
-  default to their own filename.
+  title changes the PDF heading and the suggested Save filename (`Title.pdf`),
+  but never renames the note. Final Save name/location remains user-controlled.
+  New dialogs default to their own filename. PDF title is not small caps and
+  retains its existing size.
 - [ ] Actual exported PDF has the selected title/authors, blue linked Contents,
   body12pt, black10pt continuous matching-typeface footers, expected margins,
   title-only cover near35%, optional yyyy-mm-dd date, cited-only References and embedded hierarchical
