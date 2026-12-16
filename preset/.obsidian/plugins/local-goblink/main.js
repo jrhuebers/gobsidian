@@ -128,10 +128,10 @@ module.exports = class LocalGoblink extends Plugin {
     this.registerEvent(this.app.workspace.on('file-menu', (menu, file) => {
       if (!file || typeof file.path !== 'string') return;
       if (isReference(file)) {
+        // Deleting the pointer is ordinary file deletion: it is a separate small
+        // file, so the native menu already leaves the linked note untouched.
         menu.addItem(item => item.setTitle('Open referenced note').setIcon('arrow-up-right')
           .onClick(() => this.openReference(file)));
-        menu.addItem(item => item.setTitle('Delete reference (keeps the note)').setIcon('trash-2')
-          .onClick(() => this.deleteReference(file)));
         return;
       }
       if (typeof file.extension !== 'string') return; // Never offer it for folders.
@@ -163,20 +163,6 @@ module.exports = class LocalGoblink extends Plugin {
     if (!resolved.target) { new Notice('Local .goblink: ' + this.describeFailure(resolved)); return null; }
     await this.app.workspace.getLeaf(false).openFile(resolved.target);
     return resolved.target;
-  }
-
-  // Only the tiny pointer file is removed; the target is never read-modified.
-  async deleteReference(file) {
-    if (!isReference(file)) return false;
-    try {
-      if (typeof this.app.fileManager?.trashFile === 'function') await this.app.fileManager.trashFile(file);
-      else await this.app.vault.delete(file);
-      return true;
-    } catch (error) {
-      new Notice('Local .goblink: the reference could not be deleted.');
-      console.error('Local .goblink:', error);
-      return false;
-    }
   }
 
   async resolve(start) {

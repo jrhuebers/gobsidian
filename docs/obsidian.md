@@ -600,7 +600,7 @@ Preview, and only for the supported adjacent paragraph structure.
 | `better-pandoc-reference-list` | 3.1.4 | Desktop citation UI using Pandoc and bibliography. |
 | `local-math-paragraph-spacing` | 0.1.3 | Source-aware math gaps; updates reused sections without a scroll-disrupting DOM rebuild. |
 | `local-math-delimiters` | 0.1.0 | Explicit whole-active-note delimiter conversion. |
-| `local-goblink` | 0.1.1 | Small `.goblink` pointer files that list a note in additional folders without moving or copying it. |
+| `local-goblink` | 0.1.2 | Small `.goblink` pointer files that list a note in additional folders without moving or copying it. |
 | `local-source-editor` | 0.1.1 | Literal 14px monospace in-pane editing and file-browser registration for `.csl`, `.sty`, `.tex`, `.bib`; load before Loupe. |
 
 Loupe registers extra extensions so files appear/open in its own view. The
@@ -639,8 +639,9 @@ folder, **Local .goblink references** creates a tiny pointer file there:
 - Pointer entries are italic with a `↗` badge, are ordinary draggable files, and
   can be renamed or moved like any other file.
 - Clicking one (Cmd/Ctrl+click for a new tab) opens the target note in that tab.
-- Right-click a pointer → **Open referenced note** or **Delete reference (keeps
-  the note)**; deletion removes only the pointer.
+- Right-click a pointer → **Open referenced note**. Deleting the pointer is a
+  normal file deletion of that small file; the note is never affected, so the
+  plugin adds no duplicate delete command.
 - Broken, invalid or looping references show an explanatory pane.
 
 Why not a filesystem symlink: Obsidian's own indexer resolves each symlink and

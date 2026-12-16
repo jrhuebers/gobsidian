@@ -17,7 +17,7 @@ class TFile extends TAbstractFile {
 class TFolder extends TAbstractFile { constructor(path) { super(path); this.extension = undefined; } }
 
 function load() {
-  const notices = [], warnings = [], errors = [], creates = [], trashes = [], deletions = [];
+  const notices = [], warnings = [], errors = [], creates = [], deletions = [];
   let viewFactory, registered = null, menuHandler = null, commands = [];
   const files = new Map(), texts = new Map();
 
@@ -35,12 +35,6 @@ function load() {
           read: async file => { const text = texts.get(file.path); if (typeof text !== 'string') throw Error('unreadable'); return text; },
           create: async (p, data) => { const file = new TFile(p); creates.push({ path: p, data }); files.set(p, file); texts.set(p, data); return file; },
           delete: async file => { deletions.push(file.path); files.delete(file.path); texts.delete(file.path); }
-        },
-        fileManager: {
-          trashFile: async file => {
-            if (!(file instanceof TFile) || file.extension !== 'goblink') throw Error('not a reference');
-            trashes.push(file.path); files.delete(file.path); texts.delete(file.path);
-          }
         },
         workspace: {
           on: (name, fn) => { assert.equal(name, 'file-menu'); menuHandler = fn; return { name }; },
@@ -74,7 +68,7 @@ function load() {
   plugin.onload();
   return {
     tick: () => new Promise(resolve => setTimeout(resolve, 5)),
-    PluginClass, plugin, notices, warnings, errors, creates, trashes, deletions, files, texts,
+    PluginClass, plugin, notices, warnings, errors, creates, deletions, files, texts,
     view: () => viewFactory(plugin.leaf), menu: () => menuHandler, commands,
     registered: () => registered,
     add(file, text) { files.set(file.path, file); if (text !== undefined) texts.set(file.path, text); return file; }
@@ -178,25 +172,23 @@ test('file menu offers creation on files only and pointer actions on references 
   assert.deepEqual(list(captureMenu(handler, new TFile('A/note.md'))).map(i => i.title), ['Create .goblink reference here']);
   assert.deepEqual(list(captureMenu(handler, new TFile('A/other.tex'))).map(i => i.title), ['Create .goblink reference here']);
   assert.deepEqual(list(captureMenu(handler, new TFolder('A'))).map(i => i.title), []);
+  // The plugin adds no destructive action: native Delete on a pointer already
+  // removes only that small file, never the linked note.
   const pointer = captureMenu(handler, new TFile('B/ref.goblink'));
-  assert.deepEqual(list(pointer).map(i => i.title), ['Open referenced note', 'Delete reference (keeps the note)']);
-  assert.deepEqual(list(pointer).map(i => i.icon), ['arrow-up-right', 'trash-2']);
+  assert.deepEqual(list(pointer).map(i => i.title), ['Open referenced note']);
+  assert.deepEqual(list(pointer).map(i => i.icon), ['arrow-up-right']);
 });
 
-test('clicking a reference opens the target note; deleting removes only the pointer', async () => {
+test('clicking a reference opens the target note and offers no plugin delete action', async () => {
   const h = load(), P = h.PluginClass;
   const note = h.add(new TFile('A/real.md'), '# real');
   const pointer = h.add(new TFile('B/ref.goblink'), P.formatReference('A/real.md'));
-  const [open] = captureMenu(h.menu(), pointer);
-  await open.click();
-  assert.equal(h.plugin.openedFile, note);
   const items = captureMenu(h.menu(), pointer);
-  await items[1].click();
-  assert.deepEqual(list(h.trashes), ['B/ref.goblink']);
+  assert.equal(items.length, 1);
+  await items[0].click();
+  assert.equal(h.plugin.openedFile, note);
+  assert.equal(typeof h.plugin.deleteReference, 'undefined', 'no duplicate delete implementation');
   assert.equal(h.texts.get('A/real.md'), '# real');
-  assert.equal(h.deletions.length, 0);
-  assert.equal(await h.plugin.deleteReference(note), false, 'a normal note is never deleted through this action');
-  assert.deepEqual(list(h.trashes), ['B/ref.goblink']);
 });
 
 test('the view follows Obsidian\'s real lifecycle: onOpen before setState, redirect afterwards', async () => {

@@ -1,4 +1,4 @@
-# Local .goblink references 0.1.1
+# Local .goblink references 0.1.2
 
 List one note in several vault folders without moving or copying it.
 
@@ -25,8 +25,10 @@ it cannot be confused with, or duplicate, the linked note.
 - In the explorer, pointers are italic and carry a small `↗` marker.
 - Click a pointer (or Cmd/Ctrl+click for a new tab) → the referenced note opens
   in that tab.
-- Right-click a pointer → **Open referenced note** or **Delete reference (keeps
-  the note)**. Deletion removes only the pointer file; the note is untouched.
+- Right-click a pointer → **Open referenced note** (useful if automatic follow
+  ever fails). Deleting a pointer uses Obsidian's ordinary delete: the pointer is
+  a separate small file, so the linked note is never touched. The plugin adds no
+  second, duplicate delete action.
 - Moving the pointer file keeps working, because the target path is absolute
   from the vault root.
 
