@@ -18,17 +18,12 @@ class TFolder extends TAbstractFile { constructor(path) { super(path); this.exte
 
 function load() {
   const notices = [], warnings = [], errors = [], creates = [], trashes = [], deletions = [];
-  let viewFactory, registered = null, menuHandler = null, commands = [], pickers = [];
+  let viewFactory, registered = null, menuHandler = null, commands = [];
   const files = new Map(), texts = new Map();
 
   class ItemView {
     constructor(leaf) { this.leaf = leaf; this.app = leaf?.app; this.contentEl = null; }
     getViewType() { return 'unset'; }
-  }
-  class FuzzySuggestModal {
-    constructor(app) { this.app = app; this.placeholder = null; pickers.push(this); }
-    setPlaceholder(text) { this.placeholder = text; return this; }
-    open() { this.opened = true; }
   }
   class Plugin {
     constructor() {
@@ -66,7 +61,7 @@ function load() {
     require(name) {
       assert.equal(name, 'obsidian');
       return {
-        Plugin, ItemView, FuzzySuggestModal, TFile, TFolder,
+        Plugin, ItemView, TFile, TFolder,
         normalizePath: p => p.replace(/\/{2,}/g, '/').replace(/\/$/, ''),
         Notice: class { constructor(text) { notices.push(String(text)); } }
       };
@@ -78,7 +73,7 @@ function load() {
   plugin.onload();
   return {
     PluginClass, plugin, notices, warnings, errors, creates, trashes, deletions, files, texts,
-    view: () => viewFactory(plugin.leaf), menu: () => menuHandler, pickers, commands,
+    view: () => viewFactory(plugin.leaf), menu: () => menuHandler, commands,
     registered: () => registered,
     add(file, text) { files.set(file.path, file); if (text !== undefined) texts.set(file.path, text); return file; }
   };
@@ -127,24 +122,29 @@ test('reference names are deterministic and collision-free for every folder', ()
   assert.equal(PluginClass.referencePath('/', '', () => false), 'reference.goblink');
 });
 
-test('creating a reference never touches the source note and writes only the pointer', async () => {
+test('a new reference lands in the source note\'s own folder and never touches the note', async () => {
   const h = load();
   const note = h.add(new TFile('Generative modeling/Diffusion models.md'), '# Diffusion');
-  h.add(new TFile('Statistics/Diffusion models.goblink'), h.PluginClass.formatReference('x.md'));
-  h.add(new TFolder('Statistics'));
+  h.add(new TFolder('Generative modeling'));
+  h.add(new TFile('Generative modeling/Diffusion models.goblink'), h.PluginClass.formatReference('old.md'));
 
-  h.plugin.pickFolder(note);
-  const picker = h.pickers[0];
-  assert.match(picker.placeholder, /Diffusion models/);
-  assert.deepEqual(list(picker.getItems()).map(f => f.path), ['Statistics']);
-  assert.equal(picker.getItemText({ path: '/' }), '/ (vault root)');
+  const [item] = captureMenu(h.menu(), note);
+  assert.equal(item.title, 'Create .goblink reference here');
+  await item.click();
 
-  await picker.onChooseItem(h.files.get('Statistics'));
   assert.equal(h.creates.length, 1);
-  assert.equal(h.creates[0].path, 'Statistics/Diffusion models 2.goblink');
+  // Sibling naming keeps both the first pointer and a second, non-colliding one.
+  assert.equal(h.creates[0].path, 'Generative modeling/Diffusion models 2.goblink');
   assert.deepEqual(plain(h.PluginClass.parseReference(h.creates[0].data)), { target: 'Generative modeling/Diffusion models.md' });
   assert.equal(h.texts.get('Generative modeling/Diffusion models.md'), '# Diffusion', 'source note is unchanged');
-  assert.match(h.notices[0], /Reference created: Statistics\/Diffusion models 2\.goblink/);
+  assert.match(h.notices[0], /Reference created: Generative modeling\/Diffusion models 2\.goblink/);
+  assert.match(h.notices[0], /drag it to another folder/);
+
+  // A note at the vault root gets a root-level pointer; no folder choice is asked.
+  const rootNote = h.add(new TFile('Root note.md'), '# root');
+  await h.plugin.createReference(rootNote);
+  assert.equal(h.creates[1].path, 'Root note.goblink');
+  assert.equal(h.pickers, undefined);
 });
 
 test('resolution follows chains and fails closed on loops, missing, invalid or unreadable pointers', async () => {
@@ -173,8 +173,8 @@ test('resolution follows chains and fails closed on loops, missing, invalid or u
 
 test('file menu offers creation on files only and pointer actions on references only', () => {
   const h = load(), handler = h.menu();
-  assert.deepEqual(list(captureMenu(handler, new TFile('A/note.md'))).map(i => i.title), ['Create .goblink reference…']);
-  assert.deepEqual(list(captureMenu(handler, new TFile('A/other.tex'))).map(i => i.title), ['Create .goblink reference…']);
+  assert.deepEqual(list(captureMenu(handler, new TFile('A/note.md'))).map(i => i.title), ['Create .goblink reference here']);
+  assert.deepEqual(list(captureMenu(handler, new TFile('A/other.tex'))).map(i => i.title), ['Create .goblink reference here']);
   assert.deepEqual(list(captureMenu(handler, new TFolder('A'))).map(i => i.title), []);
   const pointer = captureMenu(handler, new TFile('B/ref.goblink'));
   assert.deepEqual(list(pointer).map(i => i.title), ['Open referenced note', 'Delete reference (keeps the note)']);

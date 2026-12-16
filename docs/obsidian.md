@@ -600,7 +600,7 @@ Preview, and only for the supported adjacent paragraph structure.
 | `better-pandoc-reference-list` | 3.1.4 | Desktop citation UI using Pandoc and bibliography. |
 | `local-math-paragraph-spacing` | 0.1.3 | Source-aware math gaps; updates reused sections without a scroll-disrupting DOM rebuild. |
 | `local-math-delimiters` | 0.1.0 | Explicit whole-active-note delimiter conversion. |
-| `local-goblink` | 0.1.0 | Small `.goblink` pointer files that list a note in additional folders without moving or copying it. |
+| `local-goblink` | 0.1.1 | Small `.goblink` pointer files that list a note in additional folders without moving or copying it. |
 | `local-source-editor` | 0.1.1 | Literal 14px monospace in-pane editing and file-browser registration for `.csl`, `.sty`, `.tex`, `.bib`; load before Loupe. |
 
 Loupe registers extra extensions so files appear/open in its own view. The
@@ -631,8 +631,11 @@ folder, **Local .goblink references** creates a tiny pointer file there:
 { "version": 1, "target": "Generative modeling/Diffusion models.md" }
 ```
 
-- Right-click a file in the explorer → **Create .goblink reference…** → choose
-  the destination folder. Names are `Note.goblink`, then `Note 2.goblink`, ….
+- Right-click a file in the explorer → **Create .goblink reference here**. The
+  pointer is created in that note's own folder (`Note.goblink`, then
+  `Note 2.goblink`, …) and then dragged to the folder(s) that should list the
+  note. Creating it beside the original keeps the action immediate and lets you
+  see where it came from.
 - Pointer entries are italic with a `↗` badge, are ordinary draggable files, and
   can be renamed or moved like any other file.
 - Clicking one (Cmd/Ctrl+click for a new tab) opens the target note in that tab.

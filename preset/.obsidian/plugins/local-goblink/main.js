@@ -6,9 +6,9 @@
    explorer. A registered file type can, while staying out of the note index:
    quick switcher, graph, backlinks, search and unresolved-link counts never
    see it as a note.
-   Public API only: vault I/O, workspace file-menu/file-open, a registered
-   ItemView and FuzzySuggestModal. No DOM surgery, no native patching. */
-const { Plugin, ItemView, Notice, TFile, TFolder, FuzzySuggestModal, normalizePath } = require('obsidian');
+   Public API only: vault I/O, workspace file-menu/file-open and a registered
+   ItemView. No DOM surgery, no native patching. */
+const { Plugin, ItemView, Notice, normalizePath } = require('obsidian');
 
 const EXTENSION = 'goblink';
 const VIEW_TYPE = 'local-goblink';
@@ -41,25 +41,6 @@ function referencePath(folderPath, basename, exists) {
   for (let n = 1; ; n++) {
     const path = candidate(stem + (n === 1 ? '' : ' ' + n) + '.' + EXTENSION);
     if (!exists(path)) return path;
-  }
-}
-
-class FolderPicker extends FuzzySuggestModal {
-  constructor(app, source, onChoose) {
-    super(app);
-    this.source = source;
-    this.onChoose = onChoose;
-    this.setPlaceholder('Folder for a reference to "' + source.basename + '"');
-  }
-  getItems() {
-    return this.app.vault.getAllLoadedFiles().filter(file => file instanceof TFolder);
-  }
-  getItemText(folder) {
-    return folder.path === '/' ? '/ (vault root)' : folder.path + '/';
-  }
-  onChooseItem(folder) {
-    // Returning the promise keeps the async work awaitable for tests/other callers.
-    return this.onChoose(folder);
   }
 }
 
@@ -140,21 +121,21 @@ module.exports = class LocalGoblink extends Plugin {
         return;
       }
       if (typeof file.extension !== 'string') return; // Never offer it for folders.
-      menu.addItem(item => item.setTitle('Create .goblink reference…').setIcon('file-symlink')
-        .onClick(() => this.pickFolder(file)));
+      // No dialog: the pointer appears in the note's own folder, where you can
+      // see and drag it to the folder that should also list the note.
+      menu.addItem(item => item.setTitle('Create .goblink reference here').setIcon('file-symlink')
+        .onClick(() => this.createReference(file)));
     }));
   }
 
-  pickFolder(file) {
-    new FolderPicker(this.app, file, folder => this.createReference(file, folder)).open();
-  }
-
-  async createReference(file, folder) {
+  // `folderPath` is only used by tests/tools; the menu always uses the source
+  // file's own folder.
+  async createReference(file, folderPath = file.path.split('/').slice(0, -1).join('/')) {
     try {
-      const path = normalizePath(referencePath(folder?.path, file.basename,
+      const path = normalizePath(referencePath(folderPath, file.basename,
         candidate => !!this.app.vault.getAbstractFileByPath(candidate)));
       const created = await this.app.vault.create(path, formatReference(file.path));
-      new Notice('Reference created: ' + path);
+      new Notice('Reference created: ' + path + ' — drag it to another folder to list the note there.');
       return created;
     } catch (error) {
       new Notice('Local .goblink: could not create the reference.');

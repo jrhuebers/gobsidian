@@ -1,4 +1,4 @@
-# Local .goblink references 0.1.0
+# Local .goblink references 0.1.1
 
 List one note in several vault folders without moving or copying it.
 
@@ -18,8 +18,10 @@ it cannot be confused with, or duplicate, the linked note.
 
 ## Usage
 
-- Right-click any file → **Create .goblink reference…** → choose the folder. The
-  pointer is created as `Note.goblink` (then `Note 2.goblink`, … if taken).
+- Right-click any file → **Create .goblink reference here**. The pointer appears
+  next to that note as `Note.goblink` (then `Note 2.goblink`, … if taken), and a
+  notice reminds you to drag it. Move it to the folder(s) that should also list
+  the note; no dialog is involved.
 - In the explorer, pointers are italic and carry a small `↗` marker.
 - Click a pointer (or Cmd/Ctrl+click for a new tab) → the referenced note opens
   in that tab.
