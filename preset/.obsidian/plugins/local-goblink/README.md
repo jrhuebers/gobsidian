@@ -1,0 +1,43 @@
+# Local .goblink references 0.1.0
+
+List one note in several vault folders without moving or copying it.
+
+A `.goblink` file is a tiny JSON pointer, for example:
+
+```json
+{
+  "version": 1,
+  "target": "Generative modeling/Diffusion models.md"
+}
+```
+
+It is a real file in a real folder, so the file explorer shows it, and you can
+rename or drag it anywhere. It is **not** a Markdown note: the note index, quick
+switcher, graph, backlinks, search and unresolved-link counts never see it, so
+it cannot be confused with, or duplicate, the linked note.
+
+## Usage
+
+- Right-click any file → **Create .goblink reference…** → choose the folder. The
+  pointer is created as `Note.goblink` (then `Note 2.goblink`, … if taken).
+- In the explorer, pointers are italic and carry a small `↗` marker.
+- Click a pointer (or Cmd/Ctrl+click for a new tab) → the referenced note opens
+  in that tab.
+- Right-click a pointer → **Open referenced note** or **Delete reference (keeps
+  the note)**. Deletion removes only the pointer file; the note is untouched.
+- Moving the pointer file keeps working, because the target path is absolute
+  from the vault root.
+
+Broken pointers (renamed/moved/deleted target, invalid JSON, or a reference loop)
+show an explanatory pane instead of failing silently.
+
+## Boundaries
+
+- Never edits, moves, copies or deletes the target note.
+- No filesystem symlinks: Obsidian's own indexer skips symlinks that resolve
+  inside the watched vault, so they cannot appear in the explorer.
+- No DOM surgery, no patching of native handlers; public plugin API only.
+- The pointer is an ordinary synced file. If you rename or move the **target**,
+  re-create the pointer (or edit its `target` value).
+- Disabling this plugin returns `.goblink` handling to the app default (external
+  open); the pointer files themselves stay in place.

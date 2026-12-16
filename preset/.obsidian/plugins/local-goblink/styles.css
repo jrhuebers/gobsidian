@@ -1,0 +1,13 @@
+/* Paint-only marking for .goblink pointer files in the file explorer.
+   No layout, tree or click behaviour changes; the entry stays an ordinary
+   draggable file that Obsidian can rename, move and delete normally. */
+:is(.nav-file-title, .tree-item-self)[data-path$=".goblink"] :is(.nav-file-title-content, .tree-item-inner) {
+  font-style: italic;
+}
+:is(.nav-file-title, .tree-item-self)[data-path$=".goblink"] :is(.nav-file-title-content, .tree-item-inner)::after {
+  content: "↗";
+  margin-inline-start: 0.35em;
+  font-size: 0.9em;
+  font-style: normal;
+  opacity: 0.6;
+}

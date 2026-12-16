@@ -34,7 +34,7 @@ class AgentSetupDocumentationTests(unittest.TestCase):
         self.assertEqual(len(order), len(set(order)))
         required = set(data['bundled_local_plugins']) | {'obsidian-latex', 'better-pandoc-reference-list'}
         self.assertEqual(set(order), required)
-        self.assertEqual(len(order), 7)
+        self.assertEqual(len(order), 8)
         self.assertNotIn('loupe', order)
         self.assertNotIn('heading-decorator', order)
         self.assertTrue(data['community_plugins']['loupe']['optional'])

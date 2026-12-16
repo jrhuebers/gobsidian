@@ -149,7 +149,9 @@ class NeutralAppearanceTests(unittest.TestCase):
         self.assertIn('padding-block-end: calc(var(--editor-closing-gap) + 2px + var(--editor-closing-tail));', css)
         self.assertIn('.markdown-preview-view h1', css)
         self.assertIn('.markdown-preview-view > .markdown-preview-section::after', css)
-        self.assertIn('--inline-title-size: 1.5em;', css)
+        self.assertIn('--inline-title-size: 1.75em;', css)
+        # Screen-only title gap; the PDF title sheet has its own geometry.
+        self.assertRegex(css, r'@media screen \{\s*body\.theme-light,\s*body\.theme-dark \{\s*--inline-title-margin-bottom: 1\.4em;')
 
     def test_ribbon_corner_matches_primary_without_changing_drag_geometry(self):
         css = (SNIPPETS / 'green-notes.css').read_text()

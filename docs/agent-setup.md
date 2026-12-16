@@ -122,7 +122,7 @@ it does not verify installed applications, upstream release assets or
 `dependencies.json`. `--pandoc` records a string; bootstrap does not prove that
 the path is executable or compatible. Validate that separately.
 
-The copy already includes five local plugins, their offline Fira assets, sixteen
+The copy already includes six local plugins, their offline Fira assets, sixteen
 snippets, shared preamble, compact CSL, plugin configuration and an **empty**
 bibliography. Community activation remains `[]`, core Obsidian Sync is off, and
 bootstrap neither opens the app nor downloads/enables anything. No notes or
@@ -288,6 +288,12 @@ Record each item as **pass / fail / deferred**, with what was actually observed:
 - [ ] Native math and shared macros render without errors; Fira appears with
   sensible fraction/superscript positioning and no compatibility notice. An
   enabled plugin ID alone does not prove successful font loading.
+- [ ] On screen, the filename title is larger than before with a wider gap to the
+  first block, in both Reading and Live Preview. PDF title geometry is separate.
+- [ ] `.goblink`: create a reference from an unrelated synthetic note's context
+  menu, confirm the italic `↗` entry appears in the chosen folder, opens the
+  target in a tab, survives a move/rename, and that deleting it leaves the note
+  intact. Do not test this on research notes that matter.
 - [ ] Heading labels appear in Reading/Live Preview, not literal Source; the
   unnumbered marker is hidden in rendered output and its number is skipped.
 - [ ] Spacing, section dividers, warm-neutral UI, callout and Source table wrapping

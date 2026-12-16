@@ -1,0 +1,212 @@
+'use strict';
+/* .goblink reference files: a tiny JSON pointer in ANY folder that lists a note
+   somewhere else in the vault without moving, copying or re-indexing it.
+   Obsidian's indexer deliberately skips symlinks that point inside the vault
+   (see docs/obsidian.md), so a filesystem symlink cannot appear in the file
+   explorer. A registered file type can, while staying out of the note index:
+   quick switcher, graph, backlinks, search and unresolved-link counts never
+   see it as a note.
+   Public API only: vault I/O, workspace file-menu/file-open, a registered
+   ItemView and FuzzySuggestModal. No DOM surgery, no native patching. */
+const { Plugin, ItemView, Notice, TFile, TFolder, FuzzySuggestModal, normalizePath } = require('obsidian');
+
+const EXTENSION = 'goblink';
+const VIEW_TYPE = 'local-goblink';
+const MAX_HOPS = 8;
+const SCHEMA = 1;
+
+function isReference(file) {
+  return !!file && typeof file === 'object' && typeof file.path === 'string' &&
+    typeof file.extension === 'string' && file.extension.toLowerCase() === EXTENSION;
+}
+function formatReference(target) {
+  return JSON.stringify({ version: SCHEMA, target }, null, 2) + '\n';
+}
+function parseReference(text) {
+  if (typeof text !== 'string') return null;
+  let value;
+  try { value = JSON.parse(text); } catch (_) { return null; }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  if (value.version !== SCHEMA || typeof value.target !== 'string') return null;
+  const target = value.target.trim();
+  if (!target || target.startsWith('/') || target.includes('\\')) return null;
+  if (target.split('/').some(part => !part || part === '.' || part === '..')) return null;
+  return { target };
+}
+// Deterministic, collision-free sibling name: "Note.goblink", "Note 2.goblink", ...
+function referencePath(folderPath, basename, exists) {
+  const directory = !folderPath || folderPath === '/' ? '' : String(folderPath).replace(/\/+$/, '');
+  const stem = String(basename || 'reference').replace(/\.goblink$/i, '');
+  const candidate = suffix => (directory ? directory + '/' + suffix : suffix);
+  for (let n = 1; ; n++) {
+    const path = candidate(stem + (n === 1 ? '' : ' ' + n) + '.' + EXTENSION);
+    if (!exists(path)) return path;
+  }
+}
+
+class FolderPicker extends FuzzySuggestModal {
+  constructor(app, source, onChoose) {
+    super(app);
+    this.source = source;
+    this.onChoose = onChoose;
+    this.setPlaceholder('Folder for a reference to "' + source.basename + '"');
+  }
+  getItems() {
+    return this.app.vault.getAllLoadedFiles().filter(file => file instanceof TFolder);
+  }
+  getItemText(folder) {
+    return folder.path === '/' ? '/ (vault root)' : folder.path + '/';
+  }
+  onChooseItem(folder) {
+    // Returning the promise keeps the async work awaitable for tests/other callers.
+    return this.onChoose(folder);
+  }
+}
+
+class GoblinkView extends ItemView {
+  constructor(leaf, plugin) {
+    super(leaf);
+    this.plugin = plugin;
+    this.path = null;
+    this.redirected = false;
+  }
+  getViewType() { return VIEW_TYPE; }
+  get api() { return this.plugin.app || this.app; }
+  getDisplayText() {
+    const file = this.path ? this.api.vault.getAbstractFileByPath(this.path) : null;
+    return file && file.basename ? file.basename : 'Reference';
+  }
+  getIcon() { return 'file-symlink'; }
+  async setState(state, result) {
+    if (state && typeof state.file === 'string') this.path = state.file;
+    if (typeof ItemView.prototype.setState === 'function') return super.setState(state, result);
+    return undefined;
+  }
+  async onOpen() { await this.follow(); }
+  // Clicking the entry (or Cmd+clicking it into a new tab) opens this view in
+  // that leaf; it then hands the leaf to the real note, so normal tab semantics
+  // are preserved without touching the explorer's click handling.
+  async follow() {
+    if (this.redirected) return;
+    this.redirected = true;
+    const file = this.path ? this.api.vault.getAbstractFileByPath(this.path) : null;
+    if (!isReference(file)) { this.showUnresolved('This file is not a .goblink reference.'); return; }
+    const resolved = await this.plugin.resolve(file);
+    if (resolved.target && this.leaf?.openFile) {
+      try { await this.leaf.openFile(resolved.target); return; }
+      catch (error) {
+        console.error('Local .goblink:', error);
+        // Manual fallback: never leave the user with an unexplained blank pane.
+        this.showUnresolved('The referenced note could not be opened automatically.', resolved.target, file);
+        return;
+      }
+    }
+    this.showUnresolved(this.plugin.describeFailure(resolved));
+  }
+  showUnresolved(message, target, file) {
+    const content = this.contentEl;
+    if (!content || typeof content.empty !== 'function') return;
+    content.empty();
+    content.createEl('p', { text: message });
+    if (target && typeof content.createEl === 'function') {
+      const button = content.createEl('button', { text: 'Open referenced note' });
+      button.addEventListener?.('click', () => this.plugin.openReference(file));
+    }
+    content.createEl('p', { text: 'The reference itself can be deleted from the file explorer; the linked note is never touched.' });
+  }
+}
+
+module.exports = class LocalGoblink extends Plugin {
+  static get EXTENSION() { return EXTENSION; }
+  static isReference = isReference;
+  static formatReference = formatReference;
+  static parseReference = parseReference;
+  static referencePath = referencePath;
+
+  onload() {
+    this.registerView(VIEW_TYPE, leaf => new GoblinkView(leaf, this));
+    try { this.registerExtensions([EXTENSION], VIEW_TYPE); }
+    catch (error) {
+      new Notice('Local .goblink: the .goblink extension is already owned by another plugin; references are unchanged.');
+      console.warn('Local .goblink: extension registration failed', error);
+    }
+    this.registerEvent(this.app.workspace.on('file-menu', (menu, file) => {
+      if (!file || typeof file.path !== 'string') return;
+      if (isReference(file)) {
+        menu.addItem(item => item.setTitle('Open referenced note').setIcon('arrow-up-right')
+          .onClick(() => this.openReference(file)));
+        menu.addItem(item => item.setTitle('Delete reference (keeps the note)').setIcon('trash-2')
+          .onClick(() => this.deleteReference(file)));
+        return;
+      }
+      if (typeof file.extension !== 'string') return; // Never offer it for folders.
+      menu.addItem(item => item.setTitle('Create .goblink reference…').setIcon('file-symlink')
+        .onClick(() => this.pickFolder(file)));
+    }));
+  }
+
+  pickFolder(file) {
+    new FolderPicker(this.app, file, folder => this.createReference(file, folder)).open();
+  }
+
+  async createReference(file, folder) {
+    try {
+      const path = normalizePath(referencePath(folder?.path, file.basename,
+        candidate => !!this.app.vault.getAbstractFileByPath(candidate)));
+      const created = await this.app.vault.create(path, formatReference(file.path));
+      new Notice('Reference created: ' + path);
+      return created;
+    } catch (error) {
+      new Notice('Local .goblink: could not create the reference.');
+      console.error('Local .goblink:', error);
+      return null;
+    }
+  }
+
+  async openReference(file) {
+    const resolved = await this.resolve(file);
+    if (!resolved.target) { new Notice('Local .goblink: ' + this.describeFailure(resolved)); return null; }
+    await this.app.workspace.getLeaf(false).openFile(resolved.target);
+    return resolved.target;
+  }
+
+  // Only the tiny pointer file is removed; the target is never read-modified.
+  async deleteReference(file) {
+    if (!isReference(file)) return false;
+    try {
+      if (typeof this.app.fileManager?.trashFile === 'function') await this.app.fileManager.trashFile(file);
+      else await this.app.vault.delete(file);
+      return true;
+    } catch (error) {
+      new Notice('Local .goblink: the reference could not be deleted.');
+      console.error('Local .goblink:', error);
+      return false;
+    }
+  }
+
+  async resolve(start) {
+    const seen = new Set();
+    let current = start;
+    for (let hop = 0; hop <= MAX_HOPS; hop++) {
+      if (!current || seen.has(current.path)) return { failure: 'loop' };
+      seen.add(current.path);
+      let text;
+      try { text = await this.app.vault.read(current); }
+      catch (_) { return { failure: 'unreadable' }; }
+      const parsed = parseReference(text);
+      if (!parsed) return { failure: 'invalid' };
+      const next = this.app.vault.getAbstractFileByPath(parsed.target);
+      if (!next || typeof next.path !== 'string') return { failure: 'missing', missing: parsed.target };
+      if (!isReference(next)) return { target: next };
+      current = next;
+    }
+    return { failure: 'loop' };
+  }
+
+  describeFailure(resolved) {
+    if (resolved?.failure === 'missing') return 'The referenced note no longer exists (' + resolved.missing + ').';
+    if (resolved?.failure === 'loop') return 'These references point at each other in a loop.';
+    if (resolved?.failure === 'unreadable') return 'The reference file could not be read.';
+    return 'This reference does not contain a valid target note.';
+  }
+};

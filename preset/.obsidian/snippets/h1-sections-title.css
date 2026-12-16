@@ -116,11 +116,21 @@
   pointer-events: none;
 }
 
-/* Native filename title, separate from the note's real H1 section headings. */
+/* Native filename title, separate from the note's real H1 section headings.
+   Screen only: in-flow title size and its gap to the content below. PDF has a
+   separate generated title sheet, and print geometry stays untouched. */
 body.theme-light,
 body.theme-dark {
-  --inline-title-size: 1.5em;
+  --inline-title-size: 1.75em;
   --inline-title-variant: small-caps;
+}
+@media screen {
+  body.theme-light,
+  body.theme-dark {
+    /* Native default is 0.5em; more air between title and first block, in both
+       Reading and Live Preview. Ordinary block margin, measured by CodeMirror. */
+    --inline-title-margin-bottom: 1.4em;
+  }
 }
 .inline-title:not([data-level]) {
   text-decoration: none;

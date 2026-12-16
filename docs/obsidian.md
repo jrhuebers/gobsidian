@@ -600,6 +600,7 @@ Preview, and only for the supported adjacent paragraph structure.
 | `better-pandoc-reference-list` | 3.1.4 | Desktop citation UI using Pandoc and bibliography. |
 | `local-math-paragraph-spacing` | 0.1.3 | Source-aware math gaps; updates reused sections without a scroll-disrupting DOM rebuild. |
 | `local-math-delimiters` | 0.1.0 | Explicit whole-active-note delimiter conversion. |
+| `local-goblink` | 0.1.0 | Small `.goblink` pointer files that list a note in additional folders without moving or copying it. |
 | `local-source-editor` | 0.1.1 | Literal 14px monospace in-pane editing and file-browser registration for `.csl`, `.sty`, `.tex`, `.bib`; load before Loupe. |
 
 Loupe registers extra extensions so files appear/open in its own view. The
@@ -609,8 +610,8 @@ app**; the manifest's broad Office description does not mean every format has
 an in-app renderer. HTML uses a sandboxed iframe with scripts allowed and can
 inline local assets: preview trusted HTML only, not arbitrary active content.
 
-The recommended activation order in `dependencies.json` records **seven** plugins:
-five local plugins plus Extended MathJax and Better Pandoc Reference List. Local
+The recommended activation order in `dependencies.json` records **eight** plugins:
+six local plugins plus Extended MathJax and Better Pandoc Reference List. Local
 heading numbers replaces Heading Decorator. Loupe is optional and omitted; if
 chosen, load it after Local source editor. Installation
 alone does not change the existing live activation list. A saved ID is not proof that a plugin
@@ -620,6 +621,37 @@ After installation, review/trust plugins in Settings → Community plugins and
 enable deliberately. Reopen a note after presentation changes; reload/reopen
 the vault after preamble or plugin-code changes. Do not use automatic reloads
 against a working vault. Obsidian's runtime CLI is disabled here and not needed.
+
+## Cross-listing a note in several folders: `.goblink`
+
+A note can only live in one folder. To make it *appear* under a second topical
+folder, **Local .goblink references** creates a tiny pointer file there:
+
+```json
+{ "version": 1, "target": "Generative modeling/Diffusion models.md" }
+```
+
+- Right-click a file in the explorer → **Create .goblink reference…** → choose
+  the destination folder. Names are `Note.goblink`, then `Note 2.goblink`, ….
+- Pointer entries are italic with a `↗` badge, are ordinary draggable files, and
+  can be renamed or moved like any other file.
+- Clicking one (Cmd/Ctrl+click for a new tab) opens the target note in that tab.
+- Right-click a pointer → **Open referenced note** or **Delete reference (keeps
+  the note)**; deletion removes only the pointer.
+- Broken, invalid or looping references show an explanatory pane.
+
+Why not a filesystem symlink: Obsidian's own indexer resolves each symlink and
+deliberately skips it when the target lies inside an already-watched path
+(`reconcileSymbolicLinkCreation` returns early for targets under the vault
+root), specifically to prevent duplicate/looping index entries. An in-vault
+symlink therefore never reaches the file explorer. A registered, non-note file
+type is the supported equivalent: it is listed, draggable and deletable, while
+staying out of quick switcher, graph, backlinks, search and unresolved links.
+
+Boundaries: the target is never modified or copied; renaming/moving the
+**target** breaks the pointer (re-create or edit its `target`); pointers are
+ordinary synced files; disabling the plugin returns `.goblink` handling to the
+app default.
 
 ## Moving to another machine: choose one path
 

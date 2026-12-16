@@ -36,7 +36,7 @@ component descriptions and a proposed future bundle are not installation plans.
 
 - Distinguish new/empty reconstruction, existing-vault transfer and installing
   features into an unrelated existing vault. The third requires a separate plan.
-- Loupe is optional; recommended setup is five local plugins, Extended MathJax,
+- Loupe is optional; recommended setup is six local plugins, Extended MathJax,
   Better Pandoc Reference List and Minimal. Do not install Heading Decorator as
   an additional numbering provider.
 - Preserve bootstrap-provided plugin data.json when adding runtime assets; compare

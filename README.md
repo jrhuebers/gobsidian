@@ -75,8 +75,9 @@ Before expecting the complete setup, execute the [agent runbook](docs/agent-setu
    Reference List**. Compare actual versions/assets against `dependencies.json`;
    catalog updates are not automatically reviewed. Exact manual destinations and
    hash verification are in the runbook. Preserve supplied plugin `data.json`.
-3. The human enables the seven plugins in `desired_enabled_order`. The five local
-   plugin directories are already copied; starter activation is deliberately `[]`.
+3. The human enables the plugins in `desired_enabled_order` (eight by default).
+   The six local plugin directories are already copied; starter activation is
+   deliberately `[]`.
    Keep Heading Decorator disabled when Local heading numbers is enabled.
    **Loupe is optional, not required**; if chosen, load Local source editor before
    it because both register `.tex`. Do not rewrite activation lists.
