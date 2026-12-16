@@ -131,6 +131,15 @@ body.theme-dark {
        Reading and Live Preview. Ordinary block margin, measured by CodeMirror. */
     --inline-title-margin-bottom: 1.4em;
   }
+  /* Notes with no introductory paragraph already get the H1 section inset
+     (180px, split at the rule). Adding the enlarged title gap on top would make
+     that boundary additive, so those keep the native title gap. Reading puts the
+     title in `.mod-header`; the editor prepends it to `.cm-sizer`, directly
+     before `.cm-content`. */
+  .markdown-preview-view .mod-header:has(+ .el-h1) > .inline-title,
+  .markdown-source-view.mod-cm6 .cm-sizer:has(> .inline-title + .cm-content > .cm-line:first-child.HyperMD-header-1) > .inline-title {
+    --inline-title-margin-bottom: 0.5em;
+  }
 }
 .inline-title:not([data-level]) {
   text-decoration: none;

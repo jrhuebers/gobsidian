@@ -152,6 +152,12 @@ class NeutralAppearanceTests(unittest.TestCase):
         self.assertIn('--inline-title-size: 1.75em;', css)
         # Screen-only title gap; the PDF title sheet has its own geometry.
         self.assertRegex(css, r'@media screen \{\s*body\.theme-light,\s*body\.theme-dark \{\s*--inline-title-margin-bottom: 1\.4em;')
+        # The enlarged gap must not stack on the 180px H1 section inset when the
+        # note has no introductory paragraph (title directly above the first H1).
+        self.assertIn('.mod-header:has(+ .el-h1) > .inline-title', css)
+        self.assertIn('.cm-line:first-child.HyperMD-header-1) > .inline-title', css)
+        collapse = re.search(r'\.markdown-preview-view \.mod-header:has\(\+ \.el-h1\)[^{]*\{([^}]+)\}', css)[1]
+        self.assertIn('--inline-title-margin-bottom: 0.5em;', collapse)
 
     def test_ribbon_corner_matches_primary_without_changing_drag_geometry(self):
         css = (SNIPPETS / 'green-notes.css').read_text()
