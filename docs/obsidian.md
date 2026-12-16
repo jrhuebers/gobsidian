@@ -39,7 +39,10 @@ Other current basics: readable line length and line numbers are on, spellcheck
 is off, strict line breaks are off, and links update automatically when renamed.
 A blank line separates paragraphs; an ordinary single newline need not force a
 new rendered line. Obsidian's usual autosave continues to save edits. The saved native PDF-export
-preset is Letter/portrait, filename included, margin `0`, downscale 100%; that
+preset is Letter/portrait, filename included, margin `0`, downscale 100%. New
+notes open in **Reading view** (`defaultViewMode: "preview"`); writing still uses
+the literal Source editor (`livePreview: false`), so "default view" is separate
+from the Source/Live-Preview editing style. That
 is distinct from a source LaTeX project's page size or Pandoc export.
 
 ## Editing LaTeX and bibliography source files
@@ -600,7 +603,7 @@ Preview, and only for the supported adjacent paragraph structure.
 | `better-pandoc-reference-list` | 3.1.4 | Desktop citation UI using Pandoc and bibliography. |
 | `local-math-paragraph-spacing` | 0.1.3 | Source-aware math gaps; updates reused sections without a scroll-disrupting DOM rebuild. |
 | `local-math-delimiters` | 0.1.0 | Explicit whole-active-note delimiter conversion. |
-| `local-goblink` | 0.1.2 | Small `.goblink` pointer files that list a note in additional folders without moving or copying it. |
+| `local-goblink` | 0.2.0 | Small `.goblink` pointer files that list a note in additional folders without moving or copying it. |
 | `local-source-editor` | 0.1.1 | Literal 14px monospace in-pane editing and file-browser registration for `.csl`, `.sty`, `.tex`, `.bib`; load before Loupe. |
 
 Loupe registers extra extensions so files appear/open in its own view. The
@@ -642,6 +645,9 @@ folder, **Local .goblink references** creates a tiny pointer file there:
 - Right-click a pointer → **Open referenced note**. Deleting the pointer is a
   normal file deletion of that small file; the note is never affected, so the
   plugin adds no duplicate delete command.
+- Pointers follow their note: renaming/moving the target (or a folder above it)
+  rewrites the affected `target` values automatically (debounced, matching
+  records only). Moving the pointer itself never changes its target.
 - Broken, invalid or looping references show an explanatory pane.
 
 Why not a filesystem symlink: Obsidian's own indexer resolves each symlink and

@@ -1,4 +1,4 @@
-# Local .goblink references 0.1.2
+# Local .goblink references 0.2.0
 
 List one note in several vault folders without moving or copying it.
 
@@ -31,6 +31,16 @@ it cannot be confused with, or duplicate, the linked note.
   second, duplicate delete action.
 - Moving the pointer file keeps working, because the target path is absolute
   from the vault root.
+
+## Moves and renames
+
+Pointers follow their note. When the target file — or any folder above it — is
+renamed or moved inside the vault, the plugin rewrites the affected `target`
+values (debounced ~120 ms, only pointing at records that actually matched, and
+never touching unrelated or unparsable pointers). Native "Automatically update
+internal links" only covers Markdown links, so this is done explicitly here.
+Moving a pointer file itself never changes its target. If the plugin was
+disabled while files moved, re-create the pointer (or edit its `target`).
 
 Broken pointers (renamed/moved/deleted target, invalid JSON, or a reference loop)
 show an explanatory pane instead of failing silently.

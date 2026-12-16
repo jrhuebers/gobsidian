@@ -14,6 +14,7 @@ const EXTENSION = 'goblink';
 const VIEW_TYPE = 'local-goblink';
 const MAX_HOPS = 8;
 const SCHEMA = 1;
+const RENAME_DEBOUNCE = 120;
 
 function isReference(file) {
   return !!file && typeof file === 'object' && typeof file.path === 'string' &&
@@ -32,6 +33,16 @@ function parseReference(text) {
   if (!target || target.startsWith('/') || target.includes('\\')) return null;
   if (target.split('/').some(part => !part || part === '.' || part === '..')) return null;
   return { target };
+}
+// Apply recorded moves to one stored target. Returns the new path, or null when
+// the pointer is unaffected. Longer source paths are applied first so a nested
+// rename is not rewritten twice by its parent folder mapping.
+function retarget(target, moves) {
+  for (const [from, to] of moves) {
+    if (target === from) return to;
+    if (target.startsWith(from + '/')) return to + target.slice(from.length);
+  }
+  return null;
 }
 // Deterministic, collision-free sibling name: "Note.goblink", "Note 2.goblink", ...
 function referencePath(folderPath, basename, exists) {
@@ -117,14 +128,21 @@ module.exports = class LocalGoblink extends Plugin {
   static formatReference = formatReference;
   static parseReference = parseReference;
   static referencePath = referencePath;
+  static retarget = retarget;
 
   onload() {
+    this.pendingRenames = new Map();
+    this.renameTimer = null;
     this.registerView(VIEW_TYPE, leaf => new GoblinkView(leaf, this));
     try { this.registerExtensions([EXTENSION], VIEW_TYPE); }
     catch (error) {
       new Notice('Local .goblink: the .goblink extension is already owned by another plugin; references are unchanged.');
       console.warn('Local .goblink: extension registration failed', error);
     }
+    // Keep pointers valid when their note (or a folder above it) is renamed or
+    // moved inside the vault. Native links get this from alwaysUpdateLinks;
+    // .goblink targets are plain JSON, so the plugin rewrites them explicitly.
+    this.registerEvent(this.app.vault.on('rename', (file, oldPath) => this.queueRename(file, oldPath)));
     this.registerEvent(this.app.workspace.on('file-menu', (menu, file) => {
       if (!file || typeof file.path !== 'string') return;
       if (isReference(file)) {
@@ -140,6 +158,43 @@ module.exports = class LocalGoblink extends Plugin {
       menu.addItem(item => item.setTitle('Create .goblink reference here').setIcon('file-symlink')
         .onClick(() => this.createReference(file)));
     }));
+  }
+
+  queueRename(file, oldPath) {
+    if (!file || typeof file.path !== 'string' || typeof oldPath !== 'string') return;
+    if (file.path === oldPath || isReference(file)) return; // A pointer moving is not a target change.
+    this.pendingRenames.set(oldPath, file.path);
+    if (this.renameTimer) return;
+    this.renameTimer = setTimeout(() => {
+      this.renameTimer = null;
+      void this.flushRenames();
+    }, RENAME_DEBOUNCE);
+  }
+
+  async flushRenames() {
+    const moves = [...this.pendingRenames.entries()].sort((a, b) => b[0].length - a[0].length);
+    this.pendingRenames.clear();
+    if (!moves.length) return 0;
+    let updated = 0, failed = 0;
+    for (const pointer of this.app.vault.getFiles().filter(isReference)) {
+      let text;
+      try { text = await this.app.vault.read(pointer); }
+      catch (_) { continue; }
+      const parsed = parseReference(text);
+      if (!parsed) continue;
+      const next = retarget(parsed.target, moves);
+      if (!next || next === parsed.target) continue;
+      try {
+        await this.app.vault.modify(pointer, formatReference(next));
+        updated++;
+      } catch (error) {
+        failed++;
+        console.error('Local .goblink: could not update ' + pointer.path, error);
+      }
+    }
+    if (updated) new Notice(updated === 1 ? '1 reference updated for the moved note.' : updated + ' references updated for the moved notes.');
+    if (failed) new Notice('Local .goblink: ' + failed + ' reference(s) could not be updated.');
+    return updated;
   }
 
   // `folderPath` is only used by tests/tools; the menu always uses the source

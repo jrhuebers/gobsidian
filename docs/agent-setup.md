@@ -288,12 +288,15 @@ Record each item as **pass / fail / deferred**, with what was actually observed:
 - [ ] Native math and shared macros render without errors; Fira appears with
   sensible fraction/superscript positioning and no compatibility notice. An
   enabled plugin ID alone does not prove successful font loading.
+- [ ] A newly opened note starts in Reading view, and switching to edit shows the
+  literal Source editor (not Live Preview).
 - [ ] On screen, the filename title is larger than before with a wider gap to the
   first block, in both Reading and Live Preview. PDF title geometry is separate.
 - [ ] `.goblink`: create a reference from an unrelated synthetic note's context
   menu, confirm the italic `↗` entry appears **in that note's own folder**, drag
   it to another folder, confirm it opens the target in a tab, survives the move,
-  and that deleting it with Obsidian's normal delete leaves the note intact. Do not test this on research notes
+  and that deleting it with Obsidian's normal delete leaves the note intact. Then
+  rename the *target* note and confirm the pointer's `target` value follows it. Do not test this on research notes
   that matter.
 - [ ] Heading labels appear in Reading/Live Preview, not literal Source; the
   unnumbered marker is hidden in rendered output and its number is skipped.

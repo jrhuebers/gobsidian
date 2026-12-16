@@ -17,7 +17,7 @@ class TFile extends TAbstractFile {
 class TFolder extends TAbstractFile { constructor(path) { super(path); this.extension = undefined; } }
 
 function load() {
-  const notices = [], warnings = [], errors = [], creates = [], deletions = [];
+  const notices = [], warnings = [], errors = [], creates = [], deletions = [], modifies = [], events = {};
   let viewFactory, registered = null, menuHandler = null, commands = [];
   const files = new Map(), texts = new Map();
 
@@ -34,6 +34,12 @@ function load() {
           getAbstractFileByPath: p => files.get(p) || null,
           read: async file => { const text = texts.get(file.path); if (typeof text !== 'string') throw Error('unreadable'); return text; },
           create: async (p, data) => { const file = new TFile(p); creates.push({ path: p, data }); files.set(p, file); texts.set(p, data); return file; },
+          getFiles: () => [...files.values()].filter(f => f instanceof TFile),
+          modify: async (file, data) => {
+            if (self.modifyFails?.has(file.path)) throw Error('EACCES');
+            modifies.push({ path: file.path, data }); texts.set(file.path, data);
+          },
+          on: (name, fn) => { events[name] = fn; return { name }; },
           delete: async file => { deletions.push(file.path); files.delete(file.path); texts.delete(file.path); }
         },
         workspace: {
@@ -67,8 +73,8 @@ function load() {
   const plugin = new PluginClass();
   plugin.onload();
   return {
-    tick: () => new Promise(resolve => setTimeout(resolve, 5)),
-    PluginClass, plugin, notices, warnings, errors, creates, deletions, files, texts,
+    tick: (ms = 5) => new Promise(resolve => setTimeout(resolve, ms)),
+    PluginClass, plugin, notices, warnings, errors, creates, deletions, modifies, events, files, texts,
     view: () => viewFactory(plugin.leaf), menu: () => menuHandler, commands,
     registered: () => registered,
     add(file, text) { files.set(file.path, file); if (text !== undefined) texts.set(file.path, text); return file; }
@@ -257,4 +263,70 @@ test('a failed automatic redirect leaves a manual Open button, never a blank pan
   h.plugin.leaf.openFile = async file => { h.plugin.openedFile = file; };
   await button.click();
   assert.equal(h.plugin.openedFile, note);
+});
+
+test('retarget applies the longest matching move once and ignores unrelated pointers', () => {
+  const { PluginClass } = load();
+  const moves = [['A/B', 'X/Y'], ['A/B/C.md', 'Z/C.md']].sort((a, b) => b[0].length - a[0].length);
+  assert.equal(PluginClass.retarget('A/B/C.md', moves), 'Z/C.md');
+  assert.equal(PluginClass.retarget('A/B/other.md', moves), 'X/Y/other.md');
+  assert.equal(PluginClass.retarget('A/Other.md', moves), null);
+  assert.equal(PluginClass.retarget('A/B.md', moves), null);
+  assert.equal(PluginClass.retarget('A/B/C.md', [['A', 'Q']]), 'Q/B/C.md');
+  assert.equal(PluginClass.retarget('Elsewhere.md', []), null);
+});
+
+test('moving a note rewrites only the pointers that target it', async () => {
+  const h = load(), P = h.PluginClass;
+  const note = h.add(new TFile('A/real.md'), '# real');
+  const other = h.add(new TFile('A/other.md'), '# other');
+  h.add(new TFile('B/ref.goblink'), P.formatReference('A/real.md'));
+  h.add(new TFile('B/keep.goblink'), P.formatReference('A/other.md'));
+  h.add(new TFile('B/broken.goblink'), 'not json');
+
+  // Obsidian delivers the already-updated file object plus its previous path.
+  note.path = 'B/real.md';
+  h.events.rename(note, 'A/real.md');
+  assert.equal(h.modifies.length, 0, 'writes are debounced, never synchronous');
+  await h.tick(200);
+
+  assert.deepEqual(h.modifies.map(m => m.path), ['B/ref.goblink']);
+  assert.deepEqual(plain(P.parseReference(h.texts.get('B/ref.goblink'))), { target: 'B/real.md' });
+  assert.deepEqual(plain(P.parseReference(h.texts.get('B/keep.goblink'))), { target: 'A/other.md' });
+  assert.equal(h.texts.get('B/broken.goblink'), 'not json', 'invalid pointers are left alone');
+  assert.equal(h.notices.filter(n => /reference updated/.test(n)).length, 1);
+});
+
+test('a folder move retargets every nested pointer, and pointer moves are ignored', async () => {
+  const h = load(), P = h.PluginClass;
+  const folder = new TFolder('Old');
+  h.add(folder);
+  h.add(new TFile('Refs/a.goblink'), P.formatReference('Old/deep/a.md'));
+  h.add(new TFile('Refs/b.goblink'), P.formatReference('Old/b.md'));
+  h.add(new TFile('Refs/c.goblink'), P.formatReference('Elsewhere/c.md'));
+  h.add(new TFile('Refs/d.goblink'), P.formatReference('Old/deep/a.md'));
+
+  folder.path = 'New';
+  h.events.rename(folder, 'Old');
+  h.events.rename(h.files.get('Refs/d.goblink'), 'Refs/d.goblink'); // pointer itself moved
+  await h.tick(200);
+
+  assert.deepEqual(plain(P.parseReference(h.texts.get('Refs/a.goblink'))), { target: 'New/deep/a.md' });
+  assert.deepEqual(plain(P.parseReference(h.texts.get('Refs/b.goblink'))), { target: 'New/b.md' });
+  assert.deepEqual(plain(P.parseReference(h.texts.get('Refs/c.goblink'))), { target: 'Elsewhere/c.md' });
+  assert.deepEqual(plain(P.parseReference(h.texts.get('Refs/d.goblink'))), { target: 'New/deep/a.md' });
+  assert.equal(h.modifies.length, 3);
+});
+
+test('a failed rewrite is reported and leaves the other pointers updated', async () => {
+  const h = load(), P = h.PluginClass;
+  const note = h.add(new TFile('A/a.md'), '# a');
+  h.add(new TFile('R/one.goblink'), P.formatReference('A/a.md'));
+  h.add(new TFile('R/two.goblink'), P.formatReference('A/a.md'));
+  h.plugin.modifyFails = new Set(['R/one.goblink']);
+  note.path = 'B/a.md'; h.events.rename(note, 'A/a.md');
+  await h.tick(200);
+  assert.equal(h.modifies.length, 1);
+  assert.deepEqual(plain(P.parseReference(h.texts.get('R/two.goblink'))), { target: 'B/a.md' });
+  assert.match(h.notices.join(' '), /could not be updated/);
 });
