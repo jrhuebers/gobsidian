@@ -49,7 +49,7 @@ class GoblinkView extends ItemView {
     super(leaf);
     this.plugin = plugin;
     this.path = null;
-    this.redirected = false;
+    this.scheduled = false;
   }
   getViewType() { return VIEW_TYPE; }
   get api() { return this.plugin.app || this.app; }
@@ -58,18 +58,32 @@ class GoblinkView extends ItemView {
     return file && file.basename ? file.basename : 'Reference';
   }
   getIcon() { return 'file-symlink'; }
+  // Obsidian opens the view (onOpen) BEFORE it delivers the file state, so the
+  // redirect must be driven by setState as well; onOpen alone sees no path.
   async setState(state, result) {
-    if (state && typeof state.file === 'string') this.path = state.file;
-    if (typeof ItemView.prototype.setState === 'function') return super.setState(state, result);
-    return undefined;
+    if (state && typeof state.file === 'string' && state.file !== this.path) {
+      this.path = state.file;
+      this.scheduled = false;
+    }
+    const base = typeof ItemView.prototype.setState === 'function'
+      ? super.setState(state, result) : undefined;
+    this.follow();
+    return base;
   }
-  async onOpen() { await this.follow(); }
+  async onOpen() { this.follow(); }
+  // Deferred by one macrotask: the leaf is still inside setViewState here, and a
+  // re-entrant openFile would be dropped by that guard. Never latches before a
+  // path is known, and never schedules twice for the same file.
+  follow() {
+    if (this.scheduled || !this.path) return;
+    this.scheduled = true;
+    const view = this;
+    setTimeout(() => { void view.redirect(); }, 0);
+  }
   // Clicking the entry (or Cmd+clicking it into a new tab) opens this view in
   // that leaf; it then hands the leaf to the real note, so normal tab semantics
   // are preserved without touching the explorer's click handling.
-  async follow() {
-    if (this.redirected) return;
-    this.redirected = true;
+  async redirect() {
     const file = this.path ? this.api.vault.getAbstractFileByPath(this.path) : null;
     if (!isReference(file)) { this.showUnresolved('This file is not a .goblink reference.'); return; }
     const resolved = await this.plugin.resolve(file);

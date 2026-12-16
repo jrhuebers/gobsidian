@@ -57,6 +57,7 @@ function load() {
 
   const context = {
     module: { exports: {} },
+    setTimeout,
     console: { warn: (...a) => warnings.push(a), error: (...a) => errors.push(a) },
     require(name) {
       assert.equal(name, 'obsidian');
@@ -72,6 +73,7 @@ function load() {
   const plugin = new PluginClass();
   plugin.onload();
   return {
+    tick: () => new Promise(resolve => setTimeout(resolve, 5)),
     PluginClass, plugin, notices, warnings, errors, creates, trashes, deletions, files, texts,
     view: () => viewFactory(plugin.leaf), menu: () => menuHandler, commands,
     registered: () => registered,
@@ -197,7 +199,7 @@ test('clicking a reference opens the target note; deleting removes only the poin
   assert.deepEqual(list(h.trashes), ['B/ref.goblink']);
 });
 
-test('the registered view hands its own leaf to the target and explains broken pointers', async () => {
+test('the view follows Obsidian\'s real lifecycle: onOpen before setState, redirect afterwards', async () => {
   const h = load();
   assert.deepEqual(plain(h.registered()), { extensions: ['goblink'], type: 'local-goblink' });
   const note = h.add(new TFile('A/real.md'), '# real');
@@ -205,11 +207,19 @@ test('the registered view hands its own leaf to the target and explains broken p
   const view = h.view();
   assert.equal(view.getViewType(), 'local-goblink');
   assert.equal(view.getIcon(), 'file-symlink');
+
+  // Obsidian: setViewState -> view.onOpen() (no file state yet) -> view.setState().
+  await view.onOpen();
+  assert.equal(h.plugin.openedFile, undefined, 'onOpen alone has no path; nothing is opened or shown');
   await view.setState({ file: 'B/ref.goblink' });
   assert.equal(view.getDisplayText(), 'ref');
+  await h.tick();
+  assert.equal(h.plugin.openedFile, note, 'the pointer hands its own leaf to the target note');
+
+  // A recycled view must not schedule a second redirect for the same file.
   await view.onOpen();
-  assert.equal(h.plugin.openedFile, note);
-  await view.onOpen(); // A recycled view must not re-open or fight the new owner.
+  await view.setState({ file: 'B/ref.goblink' });
+  await h.tick();
   assert.equal(h.plugin.openedFile, note);
 });
 
@@ -222,8 +232,9 @@ test('a broken pointer stays in a readable pane instead of opening anything', as
     empty() { created.length = 0; },
     createEl: (tag, options) => { created.push(options?.text ?? ''); return options; }
   };
-  await view.setState({ file: 'B/broken.goblink' });
   await view.onOpen();
+  await view.setState({ file: 'B/broken.goblink' });
+  await h.tick();
   assert.equal(h.plugin.openedFile, undefined);
   assert.match(created[0], /no longer exists/);
   assert.match(created.join(' '), /never touched/);
@@ -247,7 +258,7 @@ test('a failed automatic redirect leaves a manual Open button, never a blank pan
   };
   h.plugin.leaf.openFile = async () => { throw Error('leaf busy'); };
   await view.setState({ file: 'B/ref.goblink' });
-  await view.onOpen();
+  await h.tick();
   assert.equal(h.plugin.openedFile, undefined);
   assert.match(created[0], /could not be opened automatically/);
   assert.equal(h.errors.length, 1);
