@@ -158,7 +158,7 @@ leaves the compact CSS fallback rather than guessing. Live Preview already
 shows source blank lines and gets compact widget padding instead.
 
 Blank-line-only edits can leave the HTML unchanged, causing Obsidian to reuse
-old spacing markers. Helper 0.1.3 invalidates affected open previews on editor/vault
+old spacing markers. Helper 0.1.4 invalidates affected open previews on editor/vault
 changes and coalesces metadata-only refreshes with a cancellable 150ms debounce.
 Retained postprocessor contexts supply current source positions; mounted and
 cached sections update without clearing/rebuilding the preview. This avoids the
@@ -496,7 +496,12 @@ to end the list, not a request for an extra-large visual break; additional blank
 lines are not counted. If the list ends with a display equation, its trailing
 source-paragraph margin is suppressed at that boundary: the following paragraph
 owns the 16px gap, rather than stacking it with another 32px equation margin.
-Math followed by prose within the list item keeps its own spacing. Before an
+When a display ends an item, its own below-display margin supplies the gap to
+the next item: the current item's bottom padding and the next item's top padding
+are suppressed (normally 1.6px each at 16px text). Text-aware markers cover tight
+and loose lists without guessing from the last element alone. Normal item
+spacing and genuine source paragraph breaks are unchanged. Math followed by
+prose or a sublist within the item keeps its normal list padding. Before an
 H2–H6 heading, a list instead supplies a **minimum 2rem (32px) break**; H4–H6
 run-ins and their body move together. H1 retains its special section geometry.
 The terminal equation margin is not stacked at these heading boundaries either.
@@ -547,7 +552,7 @@ All sixteen currently enabled snippets are mapped below. Source files live in
 | `bold-headings` | Weight 700 for all six heading levels, editor and Reading. |
 | `compact-display-math` | Compact equations plus the spacing helper's independent source-aware gaps. |
 | `heading-decorator-levels` | Matches prose heading numbers to heading ink at full opacity, with a 0.5em gap after before-heading labels; hides only H4–H6 labels, preserving heading text, counters and fold controls. |
-| `compact-lists` | Compact interiors and 6px prose lead-ins; 1rem list-to-prose gaps, including Reading-view wrappers; larger heading breaks preserved. |
+| `compact-lists` | Compact interiors and 6px prose lead-ins; terminal displays own the inter-item gap without extra item padding; 1rem list-to-prose gaps, including Reading-view wrappers; larger heading breaks preserved. |
 | `comfortable-spacing` | Normal-text ink for list bullets/numbers; 1.5 line height, 1.5rem prose gaps, 6px compact gaps; body-sized left-aligned rendered tables, Source-only soft-wrapped table rows; 1rem prose gaps / 2rem heading margin in Reading; structural/math spacing and Source blank lines remain 2rem. |
 | `h1-sections-title` | Reading H1 section rules/gaps and closing rule; separate small-caps filename title. Editing restores the 180px H1 inset and 90px closing gap using measured line/content padding, with paint-only rules rather than in-flow generated blocks. |
 | `column-rails` | Paint-only continuous rails outside the readable column; hidden when too narrow. |
@@ -601,7 +606,7 @@ Preview, and only for the supported adjacent paragraph structure.
 | `local-fira-math` | 1.0.0 | Offline Fira font and matching MathJax metrics. |
 | `obsidian-latex` | 0.5.0 | Extended MathJax shared preamble. |
 | `better-pandoc-reference-list` | 3.1.4 | Desktop citation UI using Pandoc and bibliography. |
-| `local-math-paragraph-spacing` | 0.1.3 | Source-aware math gaps; updates reused sections without a scroll-disrupting DOM rebuild. |
+| `local-math-paragraph-spacing` | 0.1.4 | Source-aware math gaps and text-aware terminal-list markers; updates reused sections without a scroll-disrupting DOM rebuild. |
 | `local-math-delimiters` | 0.1.0 | Explicit whole-active-note delimiter conversion. |
 | `local-goblink` | 0.2.0 | Small `.goblink` pointer files that list a note in additional folders without moving or copying it. |
 | `local-source-editor` | 0.1.1 | Literal 14px monospace in-pane editing and file-browser registration for `.csl`, `.sty`, `.tex`, `.bib`; load before Loupe. |
@@ -721,7 +726,7 @@ not something Cmd+S runs, and not required for normal Obsidian editing.
 | Even `$x^2$` fails | Native syntax/view and Obsidian's MathJax; try an approved scratch note without custom macros. |
 | Plain math works, `\E` fails | Extended MathJax enabled, correct preamble path, reload after changes. |
 | Math works but font is wrong | Local Fira notice/console, 4.1 CHTML compatibility, complete local assets; refresh rendered notes. |
-| Equation gaps look wrong/stay stale after edits | Source blank lines on each side, spacing helper 0.1.3 loaded (toggle off/on once after update), both CSS snippets enabled; Reading vs Live Preview. |
+| Equation gaps look wrong/stay stale after edits | Source blank lines on each side, spacing helper 0.1.4 loaded (toggle off/on once after update), both CSS snippets enabled; Reading vs Live Preview. |
 | Cmd+S does nothing | Active Markdown editor, delimiter plugin enabled, hotkey conflict; already-dollar math needs no conversion. |
 | Cmd+S changed code examples | Expected whole-note conversion; undo once with Cmd+Z. |
 | Citekeys stay unresolved | Plugin activation, Pandoc executable, bibliography path/key, then CSL/network; diagnose separately. |

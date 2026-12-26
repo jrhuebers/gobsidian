@@ -68,20 +68,29 @@ function clearEdges(node) {
 function markEdges(element, nodes, owns = () => true) {
   if (element.matches(edgeSelector) && owns(element)) clearEdges(element);
   element.querySelectorAll(edgeSelector).forEach(node => { if (owns(node)) clearEdges(node); });
-  const paragraphs = new Set(), sections = new Set();
+  const paragraphs = new Set(), listItems = new Set(), sections = new Set();
   for (const node of nodes) {
     const paragraph = node.closest?.("p");
     const section = node.closest?.(".el-p, .el-div") || (element.nodeType === 1 ? element : null);
     if (paragraph) paragraphs.add(paragraph);
+    // Tight lists have no <p>. Mark the actual item boundary too, checking text
+    // siblings rather than :last-child (which would miss trailing prose).
+    // An embedded render must never claim a containing, host-owned list item.
+    const listItem = node.closest?.("li");
+    if (listItem && (listItem === element || element.contains(listItem))) listItems.add(listItem);
     if (section) sections.add(section);
   }
   paragraphs.forEach(clearEdges);
+  listItems.forEach(clearEdges);
   sections.forEach(clearEdges);
   for (const node of nodes) {
     for (const paragraph of paragraphs) {
       if (!paragraph.contains(node)) continue;
       if (atEdge(node, paragraph, "previousSibling")) paragraph.dataset.mathEdgeStart = "true";
       if (atEdge(node, paragraph, "nextSibling")) paragraph.dataset.mathEdgeEnd = "true";
+    }
+    for (const item of listItems) {
+      if (item.contains(node) && atEdge(node, item, "nextSibling")) item.dataset.mathEdgeEnd = "true";
     }
     for (const section of sections) {
       if (!section.contains(node)) continue;

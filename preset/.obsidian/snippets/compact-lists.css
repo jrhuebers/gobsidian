@@ -8,6 +8,17 @@
   margin-block: 0;
 }
 
+/* A display ending an item already owns its below-equation gap. Do not add
+   the two adjacent items' padding there as well. Text-aware helper markers
+   cover tight/loose lists, but never equations followed by prose or a sublist.
+   Keep the display margin, source paragraph breaks and all other item padding. */
+.markdown-rendered :is(ul, ol) > li[data-math-edge-end] {
+  padding-block-end: 0;
+}
+.markdown-rendered :is(ul, ol) > li[data-math-edge-end] + li {
+  padding-block-start: 0;
+}
+
 /* Direct siblings: embeds/callouts and non-sectioned Markdown rendering. */
 .markdown-rendered p:has(+ :is(ul, ol)) {
   margin-block-end: var(--compact-block-gap, 4px);
