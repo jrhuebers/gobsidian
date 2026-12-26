@@ -7,6 +7,12 @@
 .markdown-rendered .math-block {
   margin-block: 0;
 }
+/* Inside lists only, use a 4px compact gap on each side of the display.
+   Localize the variable to the math wrapper, not the list: ordinary item/list
+   spacing stays unchanged. Source paragraph gaps still use --p-spacing. */
+.markdown-rendered :is(ul, ol) .math-block {
+  --compact-block-gap: 4px;
+}
 
 /* The local helper marks real paragraph edges, inspecting text nodes too.
    An equation in the middle of a paragraph changes neither outer margin. */

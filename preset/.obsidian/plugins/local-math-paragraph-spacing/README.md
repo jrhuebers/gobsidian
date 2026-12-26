@@ -4,7 +4,7 @@ Local offline helper for this vault's `compact-display-math` CSS snippet.
 
 In Reading view, Obsidian can turn a multi-line `$$` display into its own block whether or not the source has a blank line before/after it. CSS alone cannot reliably recover that distinction. This plugin reads the existing render context's section text/line coordinates and marks each display's two sides independently:
 
-- no source blank line: `tight` (the compact gap configured by CSS, currently 6px with `comfortable-spacing`, otherwise 4px);
+- no source blank line: `tight` (the compact gap configured by CSS, currently 4px inside lists and 6px elsewhere with `comfortable-spacing`, otherwise 4px);
 - source blank line: `paragraph` (the theme's paragraph spacing).
 
 Therefore a paragraph break **after** an equation creates extra space below, not a matching gap above. If there is a blank line on both sides, both sides get paragraph spacing. A quoted empty line (`>`) counts as a blank line inside a callout. Fenced code, frontmatter, and inline code are excluded.

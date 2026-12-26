@@ -117,6 +117,18 @@ test('an embedded render does not mark its host list item',()=>{
   assert.equal(host.dataset.mathEdgeEnd,undefined);
 });
 
+test('list-only display compact gap is local to math, not ordinary list spacing',()=>{
+  const css=fs.readFileSync(path.join(__dirname,'../preset/.obsidian/snippets/compact-display-math.css'),'utf8');
+  const selector='.markdown-rendered :is(ul, ol) .math-block';
+  const start=css.indexOf(selector+' {');assert.notEqual(start,-1);
+  const block=css.slice(start+selector.length+2,css.indexOf('}',start)).trim();
+  assert.equal(block,'--compact-block-gap: 4px;');
+  assert.match(css,/\[data-math-gap-before="paragraph"\]\s*\{\s*--display-math-gap-before: var\(--p-spacing, 1em\);/);
+  assert.match(css,/\[data-math-gap-after="paragraph"\]\s*\{\s*--display-math-gap-after: var\(--p-spacing, 1em\);/);
+  const ordinary=fs.readFileSync(path.join(__dirname,'../preset/.obsidian/snippets/comfortable-spacing.css'),'utf8');
+  assert.match(ordinary,/--compact-block-gap: 6px;/);
+});
+
 test('CSS removes only the two item paddings, never math margins or normal list spacing',()=>{
   const css=fs.readFileSync(path.join(__dirname,'../preset/.obsidian/snippets/compact-lists.css'),'utf8');
   const pattern=/\.markdown-rendered :is\(ul, ol\) > li\[data-math-edge-end\]( \+ li)?\s*\{([^}]+)\}/g;

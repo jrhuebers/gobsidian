@@ -137,7 +137,8 @@ note/vault refresh. Ordinary dollar math should still render in the default font
 The `compact-display-math` snippet and **Source-aware Math Spacing** work together.
 In Reading view, a source blank line before a display requests paragraph space
 **above** it; one after requests paragraph space **below** it. The two sides are
-independent. Without a blank line, the current compact gap is **6px**.
+independent. Without a blank line, the current compact gap is **6px**, or
+**4px for displays inside lists**.
 With one, the source-aware equation gap remains **2rem (32px at 16px body
 text)**. This is separate from the tighter 24px ordinary-prose paragraph rhythm.
 When a display ends a callout body's final paragraph, or is its final standalone
@@ -486,8 +487,9 @@ not a request to reload the app, change citation keys or insert static reference
 
 Minimal supplies the baseline theme; snippets are independent adjustments.
 The current body rhythm is **1.5 line height**, **1.5rem ordinary rendered
-paragraph separation** (24px at the default size), and **6px compact math/list
-interior gaps**. Prose-to-list lead-ins use the compact **6px** gap;
+paragraph separation** (24px at the default size), and **6px compact gaps**,
+with **4px above/below display math inside lists only**. Ordinary list spacing
+is unchanged; prose-to-list lead-ins use the **6px** gap;
 list-to-prose transitions remain **1rem (16px)**. Pre-heading separation is protected independently, including
 H4–H6 run-ins; structural `--p-spacing` and Source-mode blank lines remain 2rem,
 so tightening prose does not shrink H1 rules, other heading breaks or math gaps. A new paragraph
