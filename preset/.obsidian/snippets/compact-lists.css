@@ -8,6 +8,17 @@
   margin-block: 0;
 }
 
+/* Tight Reading list items keep inline maths as direct children. A floated
+   bullet stays at line-top when a tall fraction lowers the text baseline.
+   Let the existing inline-flex marker share that baseline instead; balance its
+   native -0.8em start margin to preserve the text/marker columns. Leave items
+   with displays in native flow (an inline marker before a leading display could
+   create an empty line). Loose <p>-wrapped items, tasks and Source stay native. */
+.markdown-preview-view ul > li:has(> .math-inline):not(:has(> .math-block)):not(.task-list-item) > .list-bullet {
+  float: none;
+  margin-inline-end: 0.8em;
+}
+
 /* A display ending an item already owns its below-equation gap. Do not add
    the two adjacent items' padding there as well. Text-aware helper markers
    cover tight/loose lists, but never equations followed by prose or a sublist.

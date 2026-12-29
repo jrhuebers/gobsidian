@@ -503,7 +503,12 @@ the next item: the current item's bottom padding and the next item's top padding
 are suppressed (normally 1.6px each at 16px text). Text-aware markers cover tight
 and loose lists without guessing from the last element alone. Normal item
 spacing and genuine source paragraph breaks are unchanged. Math followed by
-prose or a sublist within the item keeps its normal list padding. Before an
+prose or a sublist within the item keeps its normal list padding. In tight
+Reading-view unordered lists, custom bullets in inline-math-only items follow the
+text baseline instead of floating at line-top: a tall inline fraction no longer leaves
+the bullet above its text. Indentation, item height and native marker paint are
+preserved. Source, task, ordered, display-containing and paragraph-wrapped
+loose-list markers keep their native positioning. Before an
 H2–H6 heading, a list instead supplies a **minimum 2rem (32px) break**; H4–H6
 run-ins and their body move together. H1 retains its special section geometry.
 The terminal equation margin is not stacked at these heading boundaries either.
@@ -554,7 +559,7 @@ All sixteen currently enabled snippets are mapped below. Source files live in
 | `bold-headings` | Weight 700 for all six heading levels, editor and Reading. |
 | `compact-display-math` | Compact equations plus the spacing helper's independent source-aware gaps. |
 | `heading-decorator-levels` | Matches prose heading numbers to heading ink at full opacity, with a 0.5em gap after before-heading labels; hides only H4–H6 labels, preserving heading text, counters and fold controls. |
-| `compact-lists` | Compact interiors and 6px prose lead-ins; terminal displays own the inter-item gap without extra item padding; 1rem list-to-prose gaps, including Reading-view wrappers; larger heading breaks preserved. |
+| `compact-lists` | Compact interiors and 6px prose lead-ins; baseline-aligned tight-list bullets beside inline math; terminal displays own the inter-item gap without extra item padding; 1rem list-to-prose gaps, including Reading-view wrappers; larger heading breaks preserved. |
 | `comfortable-spacing` | Normal-text ink for list bullets/numbers; 1.5 line height, 1.5rem prose gaps, 6px compact gaps; body-sized left-aligned rendered tables, Source-only soft-wrapped table rows; 1rem prose gaps / 2rem heading margin in Reading; structural/math spacing and Source blank lines remain 2rem. |
 | `h1-sections-title` | Reading H1 section rules/gaps and closing rule; separate small-caps filename title. Editing restores the 180px H1 inset and 90px closing gap using measured line/content padding, with paint-only rules rather than in-flow generated blocks. |
 | `column-rails` | Paint-only continuous rails outside the readable column; hidden when too narrow. |
