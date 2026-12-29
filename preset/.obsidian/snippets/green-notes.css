@@ -18,6 +18,13 @@ body.theme-dark {
   --accent-l: 64%;
 }
 
+/* Slightly warmer grey chrome only: white paper/ink and print stay unchanged. */
+@media screen {
+  body.theme-light {
+    --bg2: hsl(var(--base-h), 18%, var(--base-l));
+  }
+}
+
 /* Minimal otherwise makes the right sidebar use the note's primary surface.
    Use its shared secondary surface, matching the left sidebar in either theme.
    Keep the non-top tab strip aligned with that surface too. */
