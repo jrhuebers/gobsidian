@@ -622,7 +622,7 @@ Preview, and only for the supported adjacent paragraph structure.
 | `better-pandoc-reference-list` | 3.1.4 | Desktop citation UI using Pandoc and bibliography. |
 | `local-math-paragraph-spacing` | 0.1.4 | Source-aware math gaps and text-aware terminal-list markers; updates reused sections without a scroll-disrupting DOM rebuild. |
 | `local-math-delimiters` | 0.2.0 | Explicit active-note delimiter conversion/basic math formatting; code protected, one undo step. |
-| `local-goblink` | 0.2.0 | Small `.goblink` pointer files that list a note in additional folders without moving or copying it. |
+| `local-goblink` | 0.3.0 | Small `.goblink` note references, plus macOS **Copy file** to the native clipboard. |
 | `local-source-editor` | 0.1.1 | Literal 14px monospace in-pane editing and file-browser registration for `.csl`, `.sty`, `.tex`, `.bib`; load before Loupe. |
 
 Loupe registers extra extensions so files appear/open in its own view. The
@@ -643,6 +643,22 @@ After installation, review/trust plugins in Settings → Community plugins and
 enable deliberately. Reopen a note after presentation changes; reload/reopen
 the vault after preamble or plugin-code changes. Do not use automatic reloads
 against a working vault. Obsidian's runtime CLI is disabled here and not needed.
+
+## Copying a file to Finder or another app
+
+On macOS desktop, **Local .goblink references** also adds **Copy file** to the
+file-explorer context menu. This copies the selected file as a native clipboard
+file object, not path text or Markdown contents. Paste with Cmd+V into Finder or
+an app that accepts files. The original stays in place; the receiving app handles
+the paste. A `.goblink` selection copies the pointer itself, not its target note.
+The action replaces the clipboard only when clicked, never on menu opening.
+Folders/multiple selections and non-macOS platforms are not handled by this action.
+
+Uses built-in macOS JXA and public NSPasteboard/NSURL APIs, not Finder scripting,
+shell interpolation, a native Obsidian patch or clipboard monitoring. No extra
+installation or Automation/Accessibility grants are needed. Errors produce a
+notice rather than silently copying path text. After updating JavaScript, the
+human toggles **Local .goblink references** off/on; no app-wide reload is required.
 
 ## Cross-listing a note in several folders: `.goblink`
 
@@ -677,10 +693,11 @@ symlink therefore never reaches the file explorer. A registered, non-note file
 type is the supported equivalent: it is listed, draggable and deletable, while
 staying out of quick switcher, graph, backlinks, search and unresolved links.
 
-Boundaries: the target is never modified or copied; renaming/moving the
-**target** breaks the pointer (re-create or edit its `target`); pointers are
-ordinary synced files; disabling the plugin returns `.goblink` handling to the
-app default.
+Boundaries: creating/following references never modifies or copies the target.
+Target moves are tracked while the plugin is active; moves while disabled may
+need pointer repair. Pointers are ordinary synced files; disabling the plugin
+returns `.goblink` handling to the app default. **Copy file** is a separate,
+explicit action on whichever file is selected.
 
 ## Moving to another machine: choose one path
 

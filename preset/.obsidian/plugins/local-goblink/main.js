@@ -6,15 +6,32 @@
    explorer. A registered file type can, while staying out of the note index:
    quick switcher, graph, backlinks, search and unresolved-link counts never
    see it as a note.
-   Public API only: vault I/O, workspace file-menu/file-open and a registered
-   ItemView. No DOM surgery, no native patching. */
-const { Plugin, ItemView, Notice, normalizePath } = require('obsidian');
+   Public plugin API: vault I/O, workspace file-menu/file-open and a registered
+   ItemView. macOS Copy file uses the OS's public NSPasteboard/NSURL APIs via JXA.
+   No DOM surgery, no native Obsidian patching. */
+const { Plugin, ItemView, Notice, normalizePath, Platform } = require('obsidian');
 
 const EXTENSION = 'goblink';
 const VIEW_TYPE = 'local-goblink';
 const MAX_HOPS = 8;
 const SCHEMA = 1;
 const RENAME_DEBOUNCE = 120;
+
+// A native file object, not clipboard text or the file's contents. Keep the
+// program static; the path is a separate UTF-8 argument (never shell/script
+// interpolation). No Finder/System Events, app activation or Automation access.
+const COPY_FILE_SCRIPT = String.raw`
+ObjC.import('AppKit');
+function run(argv) {
+  if (argv.length !== 1) throw new Error('Expected one file');
+  var url = $.NSURL.fileURLWithPath(argv[0]);
+  if (!url.checkResourceIsReachableAndReturnError(null)) throw new Error('File unavailable');
+  var objects = $.NSArray.arrayWithObject(url);
+  var pasteboard = $.NSPasteboard.generalPasteboard;
+  pasteboard.clearContents;
+  if (!pasteboard.writeObjects(objects)) throw new Error('Clipboard write failed');
+}
+`;
 
 function isReference(file) {
   return !!file && typeof file === 'object' && typeof file.path === 'string' &&
@@ -144,7 +161,11 @@ module.exports = class LocalGoblink extends Plugin {
     // .goblink targets are plain JSON, so the plugin rewrites them explicitly.
     this.registerEvent(this.app.vault.on('rename', (file, oldPath) => this.queueRename(file, oldPath)));
     this.registerEvent(this.app.workspace.on('file-menu', (menu, file) => {
-      if (!file || typeof file.path !== 'string') return;
+      if (!file || typeof file.path !== 'string' || typeof file.extension !== 'string') return;
+      if (this.canCopyFile()) {
+        menu.addItem(item => item.setTitle('Copy file').setIcon('copy')
+          .onClick(() => this.copyFile(file)));
+      }
       if (isReference(file)) {
         // Deleting the pointer is ordinary file deletion: it is a separate small
         // file, so the native menu already leaves the linked note untouched.
@@ -152,12 +173,41 @@ module.exports = class LocalGoblink extends Plugin {
           .onClick(() => this.openReference(file)));
         return;
       }
-      if (typeof file.extension !== 'string') return; // Never offer it for folders.
       // No dialog: the pointer appears in the note's own folder, where you can
       // see and drag it to the folder that should also list the note.
       menu.addItem(item => item.setTitle('Create .goblink reference here').setIcon('file-symlink')
         .onClick(() => this.createReference(file)));
     }));
+  }
+
+  canCopyFile() {
+    return !!(Platform?.isDesktopApp && Platform?.isMacOS &&
+      typeof this.app.vault.adapter?.getBasePath === 'function');
+  }
+
+  async copyFile(file) {
+    try {
+      if (!this.canCopyFile() || !file || typeof file.path !== 'string' ||
+          typeof file.extension !== 'string' ||
+          this.app.vault.getAbstractFileByPath(file.path) !== file) throw new Error('File unavailable');
+      const path = require('path');
+      const base = this.app.vault.adapter.getBasePath();
+      if (!path.isAbsolute(base) || path.isAbsolute(file.path) || file.path.includes('\0')) throw new Error('Invalid file path');
+      // Resolve at click time, so an already-renamed file uses its current path.
+      const fullPath = path.resolve(base, file.path), relative = path.relative(base, fullPath);
+      if (!relative || relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) throw new Error('Outside vault');
+      await new Promise((resolve, reject) => {
+        require('child_process').execFile('/usr/bin/osascript',
+          ['-l', 'JavaScript', '-e', COPY_FILE_SCRIPT, '--', fullPath],
+          { timeout: 5000, maxBuffer: 16384 }, error => error ? reject(error) : resolve());
+      });
+      new Notice('File copied — paste it into Finder or another app that accepts files.');
+      return true;
+    } catch (error) {
+      new Notice('Copy file: could not copy the file to the clipboard.');
+      console.error('Local .goblink: Copy file failed', error);
+      return false;
+    }
   }
 
   queueRename(file, oldPath) {

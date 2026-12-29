@@ -22,7 +22,7 @@ This is the canonical source; dotfiles now contains migration pointers only.
 
 | Path | Purpose |
 | --- | --- |
-| `preset/` | Reviewed settings, all 16 enabled CSS snippets, five custom plugins with offline Fira assets/licenses, shared notation, empty bibliography. |
+| `preset/` | Reviewed settings, all 16 enabled CSS snippets, six custom plugins with offline Fira assets/licenses, shared notation, empty bibliography. |
 | `dependencies.json` | Observed app/MathJax/theme/plugin versions, desired activation order, upstream repositories, installed-file SHA-256s and deliberate starter differences. Third-party plugin/theme binaries are **not** vendored. |
 | `snapshot.json` | SHA-256 for every preset file. A consistency check, not a signed upstream authenticity guarantee. |
 | `bootstrap.py` | Standard-library Python tool: verifies the preset, then copies into an absent or **completely empty** destination. No merge, overwrite, download, activation or reload. |
@@ -114,6 +114,11 @@ not reformat it. It neither compiles LaTeX nor reloads MathJax after preamble
 edits. See the [source-file guide](docs/obsidian.md#editing-latex-and-bibliography-source-files)
 for activation, registration conflicts and editing details.
 
+On macOS, **Local .goblink references** also adds **Copy file** to a file's
+context menu: copy the actual file to the clipboard, then paste into Finder or
+an app that accepts files. This is separate from **Copy path** and copies a
+`.goblink` itself, not its target. See the [file-copy guide](docs/obsidian.md#copying-a-file-to-finder-or-another-app).
+
 ## Verify without touching research
 
 ```sh
@@ -121,7 +126,7 @@ python3 bootstrap.py --check
 python3 -m unittest discover -s tests -v
 python3 -m unittest discover -s latex-to-obsidian/tests -v
 node tests/test_math_spacing_refresh.cjs
-node --test tests/test_math_list_edges.cjs tests/test_math_formatting.cjs
+node --test tests/test_math_list_edges.cjs tests/test_math_formatting.cjs tests/test_goblink_plugin.cjs
 node tests/test_source_editor.cjs
 node --test tests/test_heading_number_*.cjs tests/test_render_typography.cjs tests/test_pdf_*.cjs
 node local-heading-numbers/build.cjs --check

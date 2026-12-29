@@ -298,6 +298,10 @@ Record each item as **pass / fail / deferred**, with what was actually observed:
   and that deleting it with Obsidian's normal delete leaves the note intact. Then
   rename the *target* note and confirm the pointer's `target` value follows it. Do not test this on research notes
   that matter.
+- [ ] macOS **Copy file**: the human chooses it on a disposable test file and
+  pastes into an approved scratch Finder folder. Confirm a real file is copied,
+  not path text; the source stays unchanged. For `.goblink`, it is the pointer,
+  not its target. Agent tests must not replace the human's general clipboard.
 - [ ] Heading labels appear in Reading/Live Preview, not literal Source; the
   unnumbered marker is hidden in rendered output and its number is skipped.
 - [ ] Spacing, section dividers, warm-neutral UI, callout and Source table wrapping

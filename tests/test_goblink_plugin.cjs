@@ -16,8 +16,8 @@ class TFile extends TAbstractFile {
 }
 class TFolder extends TAbstractFile { constructor(path) { super(path); this.extension = undefined; } }
 
-function load() {
-  const notices = [], warnings = [], errors = [], creates = [], deletions = [], modifies = [], events = {};
+function load(options = {}) {
+  const notices = [], warnings = [], errors = [], creates = [], deletions = [], modifies = [], events = {}, copies = [];
   let viewFactory, registered = null, menuHandler = null, commands = [];
   const files = new Map(), texts = new Map();
 
@@ -30,6 +30,7 @@ function load() {
       const self = this;
       this.app = {
         vault: {
+          adapter: options.noAdapter ? {} : { getBasePath: () => options.basePath || '/synthetic/vault' },
           getAllLoadedFiles: () => [...files.values()],
           getAbstractFileByPath: p => files.get(p) || null,
           read: async file => { const text = texts.get(file.path); if (typeof text !== 'string') throw Error('unreadable'); return text; },
@@ -60,9 +61,14 @@ function load() {
     setTimeout,
     console: { warn: (...a) => warnings.push(a), error: (...a) => errors.push(a) },
     require(name) {
+      if (name === 'path') return path;
+      if (name === 'child_process') return { execFile: (executable, args, settings, callback) => {
+        copies.push({ executable, args, settings }); callback(options.copyError || null);
+      } };
       assert.equal(name, 'obsidian');
       return {
         Plugin, ItemView, TFile, TFolder,
+        Platform: options.platform || { isDesktopApp: false, isMacOS: false },
         normalizePath: p => p.replace(/\/{2,}/g, '/').replace(/\/$/, ''),
         Notice: class { constructor(text) { notices.push(String(text)); } }
       };
@@ -74,7 +80,7 @@ function load() {
   plugin.onload();
   return {
     tick: (ms = 5) => new Promise(resolve => setTimeout(resolve, ms)),
-    PluginClass, plugin, notices, warnings, errors, creates, deletions, modifies, events, files, texts,
+    PluginClass, plugin, notices, warnings, errors, creates, deletions, modifies, events, files, texts, copies,
     view: () => viewFactory(plugin.leaf), menu: () => menuHandler, commands,
     registered: () => registered,
     add(file, text) { files.set(file.path, file); if (text !== undefined) texts.set(file.path, text); return file; }
@@ -98,6 +104,97 @@ function captureMenu(handler, file) {
   } }, file);
   return items;
 }
+
+const mac = { isDesktopApp: true, isMacOS: true };
+
+test('macOS Copy file is offered for every file, including the pointer itself, never folders', () => {
+  const h = load({ platform: mac });
+  for (const name of ['note.md', 'image.png', 'paper.pdf', 'source.tex', 'no-extension']) {
+    assert.deepEqual(captureMenu(h.menu(), new TFile(name)).map(i => i.title),
+      ['Copy file', 'Create .goblink reference here']);
+  }
+  assert.deepEqual(captureMenu(h.menu(), new TFile('ref.goblink')).map(i => i.title), ['Copy file', 'Open referenced note']);
+  assert.deepEqual(captureMenu(h.menu(), new TFolder('folder')).map(i => i.title), []);
+  assert.equal(h.copies.length, 0, 'opening a menu never changes the clipboard');
+});
+
+test('Copy file passes a literal UTF-8 path separately to a static native pasteboard program', async () => {
+  const h = load({ platform: mac });
+  const name = 'A/é 中文 "quote" \'single\' $(touch unsafe)\nline.md';
+  const file = h.add(new TFile(name), '# Unchanged');
+  assert.equal(await captureMenu(h.menu(), file)[0].click(), true);
+  assert.equal(h.copies.length, 1);
+  const call = h.copies[0];
+  assert.equal(call.executable, '/usr/bin/osascript');
+  assert.deepEqual(Array.from(call.args.slice(0, 3)), ['-l', 'JavaScript', '-e']);
+  assert.equal(call.args.length, 6);
+  assert.equal(call.args[4], '--');
+  assert.equal(call.args[5], '/synthetic/vault/' + name);
+  assert.ok(!call.args[3].includes(name), 'filename is never interpolated into code');
+  assert.match(call.args[3], /NSPasteboard\.generalPasteboard/);
+  assert.match(call.args[3], /NSURL\.fileURLWithPath\(argv\[0\]\)/);
+  assert.match(call.args[3], /writeObjects\(objects\)/);
+  assert.ok(call.args[3].indexOf('checkResourceIsReachable') < call.args[3].indexOf('clearContents'));
+  assert.doesNotMatch(call.args[3], /Application\(|System Events|setString|writeText/);
+  assert.deepEqual(plain(call.settings), { timeout: 5000, maxBuffer: 16384 });
+  assert.equal(call.settings.shell, undefined);
+  assert.match(h.notices[0], /File copied/);
+  assert.equal(h.texts.get(name), '# Unchanged');
+  assert.equal(h.creates.length + h.modifies.length + h.deletions.length, 0);
+});
+
+test('Copy file uses a pointer file, not its resolved target or contents', async () => {
+  const h = load({ platform: mac });
+  h.add(new TFile('Target.md'), '# Target');
+  const pointer = h.add(new TFile('R/ref.goblink'), h.PluginClass.formatReference('Target.md'));
+  await captureMenu(h.menu(), pointer)[0].click();
+  assert.equal(h.copies[0].args[5], '/synthetic/vault/R/ref.goblink');
+  assert.equal(h.plugin.openedFile, undefined);
+});
+
+test('Copy file resolves an already-renamed file at click time and rejects stale deleted objects', async () => {
+  const h = load({ platform: mac });
+  const file = h.add(new TFile('Before.md'), '# note');
+  const item = captureMenu(h.menu(), file)[0];
+  h.files.delete(file.path); file.path = 'After.md'; h.files.set(file.path, file);
+  await item.click();
+  assert.equal(h.copies[0].args[5], '/synthetic/vault/After.md');
+  h.files.delete(file.path);
+  assert.equal(await item.click(), false);
+  assert.equal(h.copies.length, 1);
+});
+
+test('Copy file is unavailable on other platforms and non-filesystem adapters', async () => {
+  for (const options of [{}, { platform: { isDesktopApp: true, isMacOS: false } },
+    { platform: { isDesktopApp: false, isMacOS: true } }, { platform: mac, noAdapter: true }]) {
+    const h = load(options), file = h.add(new TFile('Note.md'));
+    assert.ok(!captureMenu(h.menu(), file).some(i => i.title === 'Copy file'));
+    assert.equal(await h.plugin.copyFile(file), false);
+    assert.equal(h.copies.length, 0);
+  }
+});
+
+test('Copy file rejects invalid/outside-vault paths before spawning any process', async () => {
+  for (const name of ['../outside.md', '/tmp/outside.md', 'A/../../outside.md', 'bad\0name.md']) {
+    const h = load({ platform: mac }), file = h.add(new TFile(name));
+    assert.equal(await h.plugin.copyFile(file), false, JSON.stringify(name));
+    assert.equal(h.copies.length, 0);
+  }
+  const h = load({ platform: mac, basePath: 'not-absolute' }), file = h.add(new TFile('Note.md'));
+  assert.equal(await h.plugin.copyFile(file), false);
+  assert.equal(h.copies.length, 0);
+});
+
+test('Copy file reports OS errors/timeouts without a misleading success or file writes', async () => {
+  for (const error of [Error('EACCES'), Error('Timed out')]) {
+    const h = load({ platform: mac, copyError: error }), file = h.add(new TFile('Note.md'), '# safe');
+    assert.equal(await h.plugin.copyFile(file), false);
+    assert.equal(h.copies.length, 1);
+    assert.deepEqual(h.notices, ['Copy file: could not copy the file to the clipboard.']);
+    assert.equal(h.texts.get(file.path), '# safe');
+    assert.equal(h.creates.length + h.modifies.length + h.deletions.length, 0);
+  }
+});
 
 test('pointer text is a small, literal, versioned JSON target with no ambient authority', () => {
   const { PluginClass } = load();
