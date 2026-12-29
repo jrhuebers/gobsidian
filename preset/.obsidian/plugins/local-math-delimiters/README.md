@@ -20,6 +20,11 @@ Command palette: **Local math delimiters: Format math (whole active note)**.
 - Normalize ordinary whitespace, space `=`, `<`, `>`, common ASCII relation
   pairs, selected relation commands (`\leq`, `\geq`, `\approx`, `\in`, etc.) and
   binary `+`. Unary signs and binary minus are not inferred/reformatted.
+- Separate plainly adjacent subscripted letters: `z_jd_j` → `z_j d_j`.
+  This source-only space does not change rendering. The small rule handles plain
+  letters with unbraced single-letter/digit indices, outside grouped expressions
+  and before any macro in that expression. It leaves groups, macro arguments,
+  superscripts and uncertain runs alone; it never infers multiplication/grouping.
 - Preserve commands and explicit spacing (`\,`, `\!`, `\;`, `\quad`, `\ `, `~`).
   Text-like and braced/optional unknown macro arguments are opaque: their literal
   contents are not reformatted. Known math arguments such as those of `\frac`
@@ -31,6 +36,7 @@ For example:
 
 ```tex
 $ a=b+c $                 → $a = b + c$
+$z_jd_j$                  → $z_j d_j$
 \[x=y\]                  → $$ x = y $$
 ```
 

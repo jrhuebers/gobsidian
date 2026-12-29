@@ -174,12 +174,15 @@ in Community plugins to load it; subsequent spacing edits need no restart.
 ### Cmd+S formats math; it does not mean “save now”
 
 **Local math delimiters: Format math (whole active note)** is bound to **Cmd+S**
-on macOS (**Ctrl+S** elsewhere) in Source mode or Live Preview. Version 0.2.0
+on macOS (**Ctrl+S** elsewhere) in Source mode or Live Preview. Version 0.2.1
 extends delimiter conversion with small, conservative formatting rules:
 
 - Pair `\(…\)`, `\[…\]`, `$…$` and `$$…$$`, converting the first two to dollars.
 - Trim inline delimiter-edge whitespace; normalize ordinary whitespace and
   spacing around relations and binary `+`, without inferring unary signs/minus.
+- Separate plain adjacent subscripted letters (`z_jd_j` → `z_j d_j`) without a
+  rendering change. This narrow rule leaves grouped expressions and macro-led
+  remainders alone rather than guessing arguments or script grouping.
 - Single logical display rows use `$$ expression $$`; explicit rows and supported
   structured environments use opening/closing `$$` on separate lines.
 - Preserve explicit TeX spacing, row commands/spacing, literal text and unknown
@@ -621,7 +624,7 @@ Preview, and only for the supported adjacent paragraph structure.
 | `obsidian-latex` | 0.5.0 | Extended MathJax shared preamble. |
 | `better-pandoc-reference-list` | 3.1.4 | Desktop citation UI using Pandoc and bibliography. |
 | `local-math-paragraph-spacing` | 0.1.4 | Source-aware math gaps and text-aware terminal-list markers; updates reused sections without a scroll-disrupting DOM rebuild. |
-| `local-math-delimiters` | 0.2.0 | Explicit active-note delimiter conversion/basic math formatting; code protected, one undo step. |
+| `local-math-delimiters` | 0.2.1 | Explicit active-note delimiter conversion/basic math formatting; code protected, one undo step. |
 | `local-goblink` | 0.3.0 | Small `.goblink` note references, plus macOS **Copy file** to the native clipboard. |
 | `local-source-editor` | 0.1.1 | Literal 14px monospace in-pane editing and file-browser registration for `.csl`, `.sty`, `.tex`, `.bib`; load before Loupe. |
 

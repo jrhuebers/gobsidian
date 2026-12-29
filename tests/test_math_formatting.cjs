@@ -45,6 +45,36 @@ const fixtures=[
  ['unary plus/minus','$x=-1+2+(-3)+(+4)$','$x = -1 + 2 + (-3) + (+4)$'],
  ['subscript and superscript','$x_{i+1}=a^{+2}$','$x_{i + 1} = a^{+2}$'],
  ['binary minus left alone','$a-b=c$','$a-b = c$'],
+ ['adjacent subscripted letters','$z_jd_j$','$z_j d_j$'],
+ ['adjacent scripted chain','$a_ib_jc_k$','$a_i b_j c_k$'],
+ ['numeric single-token indices','$x_1y_2$','$x_1 y_2$'],
+ ['scripted products alongside operators','$a=z_jd_j+u_kv_l$','$a = z_j d_j + u_k v_l$'],
+ ['existing script gap','$z_j d_j$','$z_j d_j$'],
+ ['source newline already separates factors','$z_j\nd_j$','$z_j d_j$'],
+ ['single-row scripted display','$$z_jd_j$$','$$ z_j d_j $$'],
+ ['script product before macro',String.raw`$z_jd_j+\alpha$`,String.raw`$z_j d_j + \alpha$`],
+ ['grouped subscript remains grouped','$z_{jd_j}$','$z_{jd_j}$'],
+ ['second grouped subscript left alone','$z_jd_{jk}$','$z_jd_{jk}$'],
+ ['braced math group left alone','${z_jd_j}$','${z_jd_j}$'],
+ ['literal parenthesis cannot close a brace group','${)z_jd_j}$','${)z_jd_j}$'],
+ ['literal parenthesis cannot close a bracket group','$[)z_jd_j]$','$[)z_jd_j]$'],
+ ['literal bracket cannot close a parenthesis group','$(]z_jd_j)$','$(]z_jd_j)$'],
+ ['unmatched nested delimiters stay conservative','${(}z_jd_j$','${(}z_jd_j$'],
+ ['a completed group does not hide a later plain pair','${x}z_jd_j$','${x}z_j d_j$'],
+ ['parenthesized group left alone','$(z_jd_j)$','$(z_jd_j)$'],
+ ['bracketed group left alone','$[z_jd_j]$','$[z_jd_j]$'],
+ ['known macro argument unchanged by script rule',String.raw`$\frac{z_jd_j}{n}$`,String.raw`$\frac{z_jd_j}{n}$`],
+ ['literal scripted text',String.raw`$\text{z_jd_j}$`,String.raw`$\text{z_jd_j}$`],
+ ['opaque scripted macro argument',String.raw`$\custom[z_jd_j]{z_jd_j}$`,String.raw`$\custom[z_jd_j]{z_jd_j}$`],
+ ['bare macro arguments not inferred',String.raw`$\custom z_jd_j$`,String.raw`$\custom z_jd_j$`],
+ ['macro tail remains conservative across operators',String.raw`$\custom+a=z_jd_j$`,String.raw`$\custom + a = z_jd_j$`],
+ ['bare scripted argument is not a new base','$x^a_ib_j$','$x^a_ib_j$'],
+ ['malformed repeated script is not a new base','$x_a_ib_j$','$x_a_ib_j$'],
+ ['unbraced superscripts not inferred','$x^ay^b$','$x^ay^b$'],
+ ['multi-character bare index not inferred','$x_12y_3$','$x_12y_3$'],
+ ['ordinary adjacent symbols not inferred','$z_jd$','$z_jd$'],
+ ['explicit script spacing intact',String.raw`$z_j\,d_j$`,String.raw`$z_j\,d_j$`],
+ ['protected scripted code','`$z_jd_j$`','`$z_jd_j$`'],
  ['unicode','$𝟙_A=α+β$','$𝟙_A = α + β$'],
  ['intentional Unicode spacing','$a\u2009b=x$','$a\u2009b = x$'],
  ['Unicode delimiter-edge spacing','$\u2009x\u2009$','$\u2009x\u2009$'],
@@ -170,13 +200,13 @@ test('diagnostics use original source line numbers',()=>{
 });
 test('command retains its hotkey ID and uses one undoable native transaction',()=>{
  new Formatter().onload();assert.equal(command.id,'convert-to-dollars');assert.equal(command.hotkeys[0].key,'S');
- let text='😀 $ a=b $ and \\[c=d\\]',transactions=0;const undo=[];
+ let text='😀 $ a=b $ and \\[c=d\\] and $z_jd_j$',transactions=0;const undo=[];
  const toOffset=pos=>{let offset=0;const lines=text.split('\n');for(let i=0;i<pos.line;i++)offset+=lines[i].length+1;return offset+pos.ch;};
  const editor={getValue:()=>text,offsetToPos(offset){const before=text.slice(0,offset);return{line:before.split('\n').length-1,ch:offset-(before.lastIndexOf('\n')+1)};},transaction(spec,event){
   assert.equal(event,'math-delimiters');assert.deepEqual(Object.keys(spec),['changes']);transactions++;undo.push(text);
   text=apply(text,spec.changes.map(c=>({from:toOffset(c.from),to:toOffset(c.to),text:c.text})));
  }};
- const original=text;command.editorCallback(editor);assert.equal(text,'😀 $a = b$ and $$ c = d $$');assert.equal(transactions,1);
+ const original=text;command.editorCallback(editor);assert.equal(text,'😀 $a = b$ and $$ c = d $$ and $z_j d_j$');assert.equal(transactions,1);
  command.editorCallback(editor);assert.equal(transactions,1,'already formatted is a no-op');
  text=undo.pop();assert.equal(text,original,'one undo restores exact original bytes');
 });

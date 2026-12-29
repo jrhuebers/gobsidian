@@ -92,15 +92,39 @@ function mathTokens(body) {
   if (environments.length) return { reason: "unclosed environment" };
   return { tokens, multiline };
 }
+// Separate only plainly adjacent subscripted letters, e.g. z_jd_j. Groups
+// and the remainder after a macro are excluded rather than inferring arguments.
+function scriptedSymbolGaps(tokens) {
+  const gaps = new Set(), letter = t => t?.type === "atom" && /^[A-Za-z]$/.test(t.text);
+  const index = t => t?.type === "atom" && /^[A-Za-z0-9]$/.test(t.text);
+  const groups = [], matching = { "}": "{", "]": "[", ")": "(" };
+  let afterMacro = false, previous = null;
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i], text = token.text;
+    if (token.type === "space") continue;
+    if (token.type === "atom" && ["{", "[", "("].includes(text)) groups.push(text);
+    else if (token.type === "atom" && Object.hasOwn(matching, text)) {
+      if (groups.at(-1) === matching[text]) groups.pop();
+    } else if (!groups.length) {
+      if (text.startsWith("\\")) afterMacro = true;
+      if (!afterMacro && !["_", "^"].includes(previous?.text) &&
+          letter(token) && tokens[i + 1]?.text === "_" && index(tokens[i + 2]) &&
+          letter(tokens[i + 3]) && tokens[i + 4]?.text === "_" && index(tokens[i + 5])) gaps.add(i + 3);
+    }
+    previous = token;
+  }
+  return gaps;
+}
 function formatBody(body) {
   if (/\n[ \t]*\n/.test(body)) return { reason: "blank line inside math" };
   const parsed = mathTokens(body);
   if (parsed.reason) return parsed;
-  const { tokens, multiline } = parsed, out = [];
+  const { tokens, multiline } = parsed, out = [], scriptGaps = scriptedSymbolGaps(tokens);
   const trimSpace = () => { while (out.at(-1)?.type === "space" && !out.at(-1).text.includes("\n")) out.pop(); };
   const space = () => { if (out.length && out.at(-1).type !== "space") out.push({ type: "space", text: " " }); };
   let previous = null;
-  for (const token of tokens) {
+  for (const [at, token] of tokens.entries()) {
+    if (scriptGaps.has(at)) space();
     if (token.type === "space") {
       const text = multiline && /[\r\n]/.test(token.text) ? "\n" : " ";
       if (out.length && out.at(-1).type !== "space") out.push({ type: "space", text });

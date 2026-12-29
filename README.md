@@ -97,7 +97,8 @@ that plugin is enabled; native autosave still works. It converts delimiters and
 applies basic source formatting across the active note in one undoable edit.
 Code examples/metadata are protected; uncertain math is left unchanged with a
 warning. Single-row displays stay on one source line; multiline displays put
-`$$` on its own lines. See the [rules](preset/.obsidian/plugins/local-math-delimiters/README.md).
+`$$` on its own lines. Plain adjacent subscripted letters gain a source-only
+space (`z_jd_j` → `z_j d_j`). See the [rules](preset/.obsidian/plugins/local-math-delimiters/README.md).
 
 The bibliography is intentionally empty: native `[@key]` citations need your own
 matching BibTeX entries. The bundled `_bibliography/compact-alphabetic.csl`
