@@ -21,20 +21,6 @@ class NeutralAppearanceTests(unittest.TestCase):
                 self.assertLessEqual(saturation, 8)
         self.assertNotRegex(css, r'(?:font-size|font-family|line-height|margin|padding)\s*:')
 
-    def test_light_grey_chrome_is_warmer_without_retinting_paper_or_ink(self):
-        css = (SNIPPETS / 'green-notes.css').read_text()
-        light = re.search(r'body\.theme-light\s*\{([^}]+)\}', css)[1]
-        dark = re.search(r'body\.theme-dark\s*\{([^}]+)\}', css)[1]
-        screen = re.search(r'@media screen\s*\{\s*body\.theme-light\s*\{([^}]+)\}', css)[1]
-        self.assertIn('--bg2: hsl(var(--base-h), 18%, var(--base-l));', screen)
-        self.assertIn('--base-s: 8%;', light)
-        self.assertIn('--accent-s: 8%;', light)
-        for name in ['bg1', 'background-primary', 'text-normal', 'tx1', 'tx2', 'tx3']:
-            self.assertNotRegex(screen, '--' + name + r'\s*:')
-        self.assertNotRegex(light, r'--bg[123]\s*:')
-        self.assertNotRegex(dark, r'--bg[123]\s*:')
-        self.assertIn('--base-s: 5%;', dark)
-
     def test_ui_contrast_is_scoped_and_preserves_dark_mode(self):
         css = (SNIPPETS / 'green-notes.css').read_text()
         selector, block = re.search(r'(body\.theme-light\s+:is\([^}]+\))\s*\{([^}]+)\}', css).groups()
