@@ -5,7 +5,7 @@ Status: **proposal, not an implemented merge or marketplace submission**.
 ## Goal and boundaries
 
 Distribute the first-party gobsidian runtime as one modular community plugin:
-heading numbers, PDF layout, math spacing, explicit delimiter conversion, source
+heading numbers, PDF layout, math spacing, explicit math formatting/delimiter conversion, source
 editing, and opt-in appearance modules. The existing preset and standalone
 LaTeX converter remain separate tools, not code that installs dependencies or
 rewrites an existing vault from plugin startup.

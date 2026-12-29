@@ -211,7 +211,7 @@ Verify, rather than blindly reset, these values:
 | Better Pandoc Reference List | `pathToPandoc`: verified absolute executable; bibliography `_bibliography/refs.bib` unless an approved user path replaces it; Zotero pulling off unless explicitly requested. |
 | Citation style | Bundled `_bibliography/compact-alphabetic.csl`; the BPR setting uses its public URL, not automatically the local path. Retain configured locale/style behaviour. |
 | Editor | Source default (`livePreview:false`), readable line length on, font16px/line-height1.5; do not change the currently focused pane just to demonstrate it. |
-| Hotkeys | Explain that Cmd/Ctrl+S invokes **whole-note delimiter conversion**, not Markdown Save, and can change literal code examples. Native autosave remains on; source-editor panes handle Save normally. Obtain acceptance or agree a separate shortcut adjustment. |
+| Hotkeys | Explain that Cmd/Ctrl+S invokes **active-note math formatting/delimiter conversion**, not Markdown Save: code/metadata protected, uncertain math skipped with a warning, one undo step. Single-row displays stay on one line; multiline displays put `$$` on its own lines. Native autosave remains on; source-editor panes handle Save normally. Obtain acceptance or agree a separate shortcut adjustment. |
 | PDF | Body12pt, footer10pt black, same typeface; exact margins20mm by default; independent H1 page-break toggle; Include date toggle default on (yyyy-mm-dd); title-only cover about35% down printable area. Previously saved native options are not proof that these adapters ran. |
 
 The starter's real bibliography is intentionally empty. Do not invent real

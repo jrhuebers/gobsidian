@@ -92,9 +92,12 @@ The starter also disables the Obsidian Sync **core capability** to discourage a
 second sync mechanism. The observed live `sync: true` capability flag was not
 proof of an active Sync account. No account settings were inspected or exported.
 
-**Cmd+S is mapped to the local delimiter-conversion command.** It does nothing
-until that plugin is enabled; native autosave still works. The conversion affects
-the whole active note, including literal code examples, and is one undoable edit.
+**Cmd+S is mapped to the local math-formatting command.** It does nothing until
+that plugin is enabled; native autosave still works. It converts delimiters and
+applies basic source formatting across the active note in one undoable edit.
+Code examples/metadata are protected; uncertain math is left unchanged with a
+warning. Single-row displays stay on one source line; multiline displays put
+`$$` on its own lines. See the [rules](preset/.obsidian/plugins/local-math-delimiters/README.md).
 
 The bibliography is intentionally empty: native `[@key]` citations need your own
 matching BibTeX entries. The bundled `_bibliography/compact-alphabetic.csl`
@@ -118,7 +121,7 @@ python3 bootstrap.py --check
 python3 -m unittest discover -s tests -v
 python3 -m unittest discover -s latex-to-obsidian/tests -v
 node tests/test_math_spacing_refresh.cjs
-node --test tests/test_math_list_edges.cjs
+node --test tests/test_math_list_edges.cjs tests/test_math_formatting.cjs
 node tests/test_source_editor.cjs
 node --test tests/test_heading_number_*.cjs tests/test_render_typography.cjs tests/test_pdf_*.cjs
 node local-heading-numbers/build.cjs --check

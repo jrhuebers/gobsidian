@@ -22,7 +22,7 @@ machine's GUI setup. Paths/version observations here are not portable defaults.
 2. Switch to **Reading view** to see the finished page, equations and callouts.
 3. Use **Live Preview** only if you prefer rendered pieces while editing.
 4. Use dollar delimiters for math. Obsidian already understands them.
-5. Treat **Cmd+S as a text-conversion command**, not a necessary save action.
+5. Treat **Cmd+S as a math-formatting command**, not a necessary save action.
 
 | View | What it is for | What to expect here |
 | --- | --- | --- |
@@ -171,29 +171,36 @@ mapping remains approximate because Source and Reading layouts differ.
 After updating the plugin code, toggle **Source-aware Math Spacing** off/on once
 in Community plugins to load it; subsequent spacing edits need no restart.
 
-### Cmd+S converts delimiters; it does not mean “save now”
+### Cmd+S formats math; it does not mean “save now”
 
-The local delimiter plugin provides **Convert LaTeX math delimiters to dollars
-(whole active note)** in the command palette, bound to **Cmd+S** on macOS
-(**Ctrl+S** on other platforms). Use it in Source mode or Live Preview.
+**Local math delimiters: Format math (whole active note)** is bound to **Cmd+S**
+on macOS (**Ctrl+S** elsewhere) in Source mode or Live Preview. Version 0.2.0
+extends delimiter conversion with small, conservative formatting rules:
 
-- Every unescaped `\(` / `\)` becomes `$`; `\[` / `\]` becomes `$$`.
-- It processes the **entire active note, not just a selection**.
-- **Literal examples inside inline code and fenced code are included.**
-- Existing dollars, surrounding whitespace, macros and line breaks stay as-is.
-- Escaped backslashes and TeX row-spacing syntax such as `\\[2pt]` are preserved.
-- It does not parse/pair delimiters, repair equations, trim whitespace or batch
-  convert the vault. Check the result yourself.
-- All replacements form **one native editor transaction**: Cmd+Z undoes them
-  together, with native cursor/multiple-selection mapping.
+- Pair `\(…\)`, `\[…\]`, `$…$` and `$$…$$`, converting the first two to dollars.
+- Trim inline delimiter-edge whitespace; normalize ordinary whitespace and
+  spacing around relations and binary `+`, without inferring unary signs/minus.
+- Single logical display rows use `$$ expression $$`; explicit rows and supported
+  structured environments use opening/closing `$$` on separate lines.
+- Preserve explicit TeX spacing, row commands/spacing, literal text and unknown
+  macro arguments. Source blank lines outside math keep their existing meaning.
+- **Skip code examples, initial YAML and Markdown comments.** This deliberately
+  replaces the older conversion-inside-code behaviour. Indented code is treated
+  conservatively, including ambiguous four-space-indented list content.
+- Leave uncertain constructs unchanged and show a brief source-line warning.
+  Comments/definitions and unsupported environments are not rewritten. If pairing
+  is ambiguous, stop there rather than reinterpret later prose as math.
+- Process only the active note, in **one native undoable editor transaction**.
+  This is not a full TeX/MathJax checker, algebra tool, or batch-vault action.
 
-The native `editor:save-file` hotkey is explicitly unbound to avoid a conflict.
-**Native autosave is unaffected**: this plugin has no custom file writes,
-timers or background conversion. A no-op conversion makes no edit. To remove
-this workflow, disable the plugin and remove its hotkey override; also remove
+Native autosave is unaffected; there are no custom file writes, timers or
+background formatting. Existing command/hotkey IDs are retained and native
+`editor:save-file` remains unbound in Markdown to avoid conflict. Toggle **Local
+math delimiters** off/on after updating its JavaScript. A no-op makes no edit.
+To remove this workflow, disable the plugin/remove its hotkey override, and remove
 the empty native-save override to restore Obsidian's default shortcut. See
 [hotkeys.json](../preset/.obsidian/hotkeys.json) and the
-[delimiter README](../preset/.obsidian/plugins/local-math-delimiters/README.md).
+[formatter README](../preset/.obsidian/plugins/local-math-delimiters/README.md).
 
 ## Callouts, headings and labels
 
@@ -614,7 +621,7 @@ Preview, and only for the supported adjacent paragraph structure.
 | `obsidian-latex` | 0.5.0 | Extended MathJax shared preamble. |
 | `better-pandoc-reference-list` | 3.1.4 | Desktop citation UI using Pandoc and bibliography. |
 | `local-math-paragraph-spacing` | 0.1.4 | Source-aware math gaps and text-aware terminal-list markers; updates reused sections without a scroll-disrupting DOM rebuild. |
-| `local-math-delimiters` | 0.1.0 | Explicit whole-active-note delimiter conversion. |
+| `local-math-delimiters` | 0.2.0 | Explicit active-note delimiter conversion/basic math formatting; code protected, one undo step. |
 | `local-goblink` | 0.2.0 | Small `.goblink` pointer files that list a note in additional folders without moving or copying it. |
 | `local-source-editor` | 0.1.1 | Literal 14px monospace in-pane editing and file-browser registration for `.csl`, `.sty`, `.tex`, `.bib`; load before Loupe. |
 
@@ -734,8 +741,8 @@ not something Cmd+S runs, and not required for normal Obsidian editing.
 | Plain math works, `\E` fails | Extended MathJax enabled, correct preamble path, reload after changes. |
 | Math works but font is wrong | Local Fira notice/console, 4.1 CHTML compatibility, complete local assets; refresh rendered notes. |
 | Equation gaps look wrong/stay stale after edits | Source blank lines on each side, spacing helper 0.1.4 loaded (toggle off/on once after update), both CSS snippets enabled; Reading vs Live Preview. |
-| Cmd+S does nothing | Active Markdown editor, delimiter plugin enabled, hotkey conflict; already-dollar math needs no conversion. |
-| Cmd+S changed code examples | Expected whole-note conversion; undo once with Cmd+Z. |
+| Cmd+S does nothing | Active Markdown editor, formatter plugin enabled, hotkey conflict; already-formatted math is a no-op; check any warning. |
+| Cmd+S changed code examples | Old delimiter plugin still loaded: 0.2.0 protects code. Undo once, then user-controlled plugin toggle. |
 | Citekeys stay unresolved | Plugin activation, Pandoc executable, bibliography path/key, then CSL/network; diagnose separately. |
 | Layout/rails/headings differ | Minimal installed/selected, readable width on, enabled snippet list, pane width and view mode. |
 | Numbering is absent in Source | Expected: Local heading numbers decorates Reading/Live Preview, not literal Source; H4–H6 have no labels. |

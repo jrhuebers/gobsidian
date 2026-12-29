@@ -54,8 +54,9 @@ the new device. Use the [system guide](obsidian.md) and `../dependencies.json`:
   check the shared bibliography path and compact-alphabetic style/locale cache.
 - Check Extended MathJax's shared preamble path. Reload a specific plugin or the
   vault only when needed and under user control.
-- Check enabled snippets, readable width, hotkeys and the whole-note delimiter
-  shortcut. Native autosave and literal-code conversion behavior are documented.
+- Check enabled snippets, readable width, hotkeys and the active-note math
+  formatting/delimiter shortcut. Native autosave stays on; code/metadata are
+  protected and uncertain math is left unchanged with a warning.
 - Desktop Pandoc plugins/render adapters are not a verified mobile setup.
 
 Do not copy accounts, authentication files, Syncthing identities or workspace

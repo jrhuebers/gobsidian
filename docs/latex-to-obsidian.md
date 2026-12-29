@@ -1,7 +1,7 @@
 # LaTeX research projects → native Obsidian notes
 
 This is an **optional import tool**, not a requirement for everyday writing.
-It is separate from the Cmd+S delimiter shortcut. Read [obsidian.md](obsidian.md)
+It is separate from the Cmd+S math-formatting/delimiter shortcut. Read [obsidian.md](obsidian.md)
 first if you want to understand the note-taking system itself.
 
 The repository carries the tool's source in
