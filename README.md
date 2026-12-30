@@ -119,6 +119,9 @@ On macOS, **Local .goblink references** also adds **Copy file** to a file's
 context menu: copy the actual file to the clipboard, then paste into Finder or
 an app that accepts files. This is separate from **Copy path** and copies a
 `.goblink` itself, not its target. See the [file-copy guide](docs/obsidian.md#copying-a-file-to-finder-or-another-app).
+The same plugin adds **Copy note source** for Markdown notes: copy the entire raw
+source as text, including LaTeX and pending editor changes, without formatting
+or saving. See the [source-copy guide](docs/obsidian.md#copying-the-full-note-source).
 
 ## Verify without touching research
 

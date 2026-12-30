@@ -302,6 +302,12 @@ Record each item as **pass / fail / deferred**, with what was actually observed:
   pastes into an approved scratch Finder folder. Confirm a real file is copied,
   not path text; the source stays unchanged. For `.goblink`, it is the pointer,
   not its target. Agent tests must not replace the human's general clipboard.
+- [ ] **Copy note source**: the human invokes it on a disposable Markdown note
+  and pastes into an approved scratch text editor. Confirm the full source,
+  including frontmatter/code/LaTeX and pending Source/Live Preview edits, is
+  copied unchanged rather than only the selection or rendered text. Check
+  Reading mode against saved source. Do not overwrite the general clipboard
+  automatically merely to test; synthetic clipboard contract tests are separate.
 - [ ] Heading labels appear in Reading/Live Preview, not literal Source; the
   unnumbered marker is hidden in rendered output and its number is skipped.
 - [ ] Spacing, section dividers, warm-neutral UI, callout and Source table wrapping

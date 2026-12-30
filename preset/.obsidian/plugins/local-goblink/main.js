@@ -9,7 +9,7 @@
    Public plugin API: vault I/O, workspace file-menu/file-open and a registered
    ItemView. macOS Copy file uses the OS's public NSPasteboard/NSURL APIs via JXA.
    No DOM surgery, no native Obsidian patching. */
-const { Plugin, ItemView, Notice, normalizePath, Platform } = require('obsidian');
+const { Plugin, ItemView, MarkdownView, Notice, normalizePath, Platform } = require('obsidian');
 
 const EXTENSION = 'goblink';
 const VIEW_TYPE = 'local-goblink';
@@ -166,6 +166,10 @@ module.exports = class LocalGoblink extends Plugin {
         menu.addItem(item => item.setTitle('Copy file').setIcon('copy')
           .onClick(() => this.copyFile(file)));
       }
+      if (this.canCopyNoteSource(file)) {
+        menu.addItem(item => item.setTitle('Copy note source').setIcon('file-text')
+          .onClick(() => this.copyNoteSource(file)));
+      }
       if (isReference(file)) {
         // Deleting the pointer is ordinary file deletion: it is a separate small
         // file, so the native menu already leaves the linked note untouched.
@@ -206,6 +210,37 @@ module.exports = class LocalGoblink extends Plugin {
     } catch (error) {
       new Notice('Copy file: could not copy the file to the clipboard.');
       console.error('Local .goblink: Copy file failed', error);
+      return false;
+    }
+  }
+
+  canCopyNoteSource(file) {
+    return !!(file && typeof file.extension === 'string' &&
+      file.extension.toLowerCase() === 'md' &&
+      typeof globalThis.navigator?.clipboard?.writeText === 'function');
+  }
+
+  async copyNoteSource(file) {
+    try {
+      if (!this.canCopyNoteSource(file) ||
+          this.app.vault.getAbstractFileByPath(file.path) !== file) throw new Error('Note unavailable');
+      const workspace = this.app.workspace;
+      const active = workspace.getActiveViewOfType(MarkdownView);
+      const views = [active, ...workspace.getLeavesOfType('markdown').map(leaf => leaf.view)];
+      // A matching editing view contains pending edits. Never use a preview's
+      // possibly stale editor, another note, the selection, or rendered HTML.
+      const view = views.find(view => view instanceof MarkdownView && view.file === file &&
+        view.getMode() === 'source' && typeof view.editor?.getValue === 'function');
+      const source = view ? view.editor.getValue() : await this.app.vault.read(file);
+      if (typeof source !== 'string' || !this.canCopyNoteSource(file) ||
+          this.app.vault.getAbstractFileByPath(file.path) !== file) throw new Error('Note unavailable');
+      await globalThis.navigator.clipboard.writeText(source);
+      new Notice('Note source copied.');
+      return true;
+    } catch (_) {
+      new Notice('Copy note source: could not copy the note to the clipboard.');
+      // Do not log research text or raw clipboard-error payloads.
+      console.warn('Local .goblink: Copy note source failed.');
       return false;
     }
   }

@@ -625,7 +625,7 @@ Preview, and only for the supported adjacent paragraph structure.
 | `better-pandoc-reference-list` | 3.1.4 | Desktop citation UI using Pandoc and bibliography. |
 | `local-math-paragraph-spacing` | 0.1.4 | Source-aware math gaps and text-aware terminal-list markers; updates reused sections without a scroll-disrupting DOM rebuild. |
 | `local-math-delimiters` | 0.2.1 | Explicit active-note delimiter conversion/basic math formatting; code protected, one undo step. |
-| `local-goblink` | 0.3.0 | Small `.goblink` note references, plus macOS **Copy file** to the native clipboard. |
+| `local-goblink` | 0.4.0 | Small `.goblink` note references, macOS **Copy file**, and **Copy note source** as full Markdown text. |
 | `local-source-editor` | 0.1.1 | Literal 14px monospace in-pane editing and file-browser registration for `.csl`, `.sty`, `.tex`, `.bib`; load before Loupe. |
 
 Loupe registers extra extensions so files appear/open in its own view. The
@@ -663,6 +663,26 @@ installation or Automation/Accessibility grants are needed. Errors produce a
 notice rather than silently copying path text. After updating JavaScript, the
 human toggles **Local .goblink references** off/on; no app-wide reload is required.
 
+## Copying the full note source
+
+Right-click a Markdown note → **Copy note source**. This puts the complete source
+on the clipboard as text, including frontmatter, headings, links, code and LaTeX.
+It does not copy only a selection, strip Markdown, render math, reformat or save
+the note. Empty and large notes are not truncated.
+
+The active matching Source/Live Preview buffer is preferred, then an open matching
+editing view, to include pending edits without forcing autosave. Otherwise the
+saved note is read through the public vault API; potentially stale Reading-mode
+editors are ignored. Deleted/replaced notes and clipboard/read errors fail with
+a notice, without logging note text or raw clipboard-error payloads.
+
+This is another action in **Local .goblink references**, separate from **Copy
+file** and **Copy path**. It is offered only for `.md` notes when the standard
+clipboard text API is available. It does not resolve `.goblink` targets or read
+binary files, and never monitors the clipboard or invokes a subprocess/network
+request. The clipboard changes only when clicked. Toggle the plugin off/on once
+after updating JavaScript; no app-wide reload is required.
+
 ## Cross-listing a note in several folders: `.goblink`
 
 A note can only live in one folder. To make it *appear* under a second topical
@@ -699,8 +719,8 @@ staying out of quick switcher, graph, backlinks, search and unresolved links.
 Boundaries: creating/following references never modifies or copies the target.
 Target moves are tracked while the plugin is active; moves while disabled may
 need pointer repair. Pointers are ordinary synced files; disabling the plugin
-returns `.goblink` handling to the app default. **Copy file** is a separate,
-explicit action on whichever file is selected.
+returns `.goblink` handling to the app default. **Copy file** and **Copy note
+source** are separate, explicit actions on the selected file/note.
 
 ## Moving to another machine: choose one path
 

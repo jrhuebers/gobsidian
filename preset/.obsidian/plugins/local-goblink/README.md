@@ -1,4 +1,4 @@
-# Local .goblink references 0.3.0
+# Local .goblink references 0.4.0
 
 List one note in several vault folders without moving or copying it.
 
@@ -50,6 +50,26 @@ or background clipboard monitoring. A bounded subprocess reports failures with
 a notice; it never falls back to copying path text. Like Finder, copying selects
 the on-disk file; the destination app performs the actual paste/copy.
 
+## Copy the full note source as text
+
+Right-click a Markdown note → **Copy note source**. This copies the entire raw
+source as plain clipboard text: frontmatter, headings, links, code fences and
+LaTeX included. No rendering, selection-only copy, trimming, formatting or save
+is performed. Empty and large notes are not truncated.
+
+A matching active Source/Live Preview editor is preferred, then an open matching
+editing view, so pending edits can be copied without forcing a save. Otherwise
+it reads the saved note with the public vault API. Reading-mode editors are not
+used because they may be stale. The selected note is checked before/after a read;
+deleted/replaced files fail with a notice instead of copying another note.
+
+This action uses the standard clipboard text API, separately from macOS **Copy
+file**. It is offered only for `.md` notes when that API is available, not for
+folders, binary attachments or `.goblink` pointer files. Clipboard denial/read
+errors produce a notice, with no research text or raw error payload logged.
+The clipboard changes only on an explicit click; no clipboard monitoring,
+subprocess, network request, app activation or note modification is involved.
+
 ## Moves and renames
 
 Pointers follow their note. When the target file — or any folder above it — is
@@ -66,7 +86,8 @@ show an explanatory pane instead of failing silently.
 ## Boundaries
 
 - Creating/following references never edits, moves, copies or deletes the target
-  note. **Copy file** is an explicit, separate action on the selected file.
+  note. **Copy file** and **Copy note source** are explicit, separate copy actions
+  on the selected file/note.
 - No filesystem symlinks: Obsidian's own indexer skips symlinks that resolve
   inside the watched vault, so they cannot appear in the explorer.
 - No DOM surgery or patching of native handlers; public plugin and macOS APIs.

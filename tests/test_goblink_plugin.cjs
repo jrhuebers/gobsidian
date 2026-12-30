@@ -18,9 +18,17 @@ class TFolder extends TAbstractFile { constructor(path) { super(path); this.exte
 
 function load(options = {}) {
   const notices = [], warnings = [], errors = [], creates = [], deletions = [], modifies = [], events = {}, copies = [];
-  let viewFactory, registered = null, menuHandler = null, commands = [];
+  const reads = [], views = [], textAttempts = [], textCopies = [];
+  let viewFactory, registered = null, menuHandler = null, commands = [], activeView = null;
   const files = new Map(), texts = new Map();
 
+  class MarkdownView {
+    constructor(file, text, mode = 'source') {
+      this.file = file; this.mode = mode;
+      this.editor = { getValue: () => text };
+    }
+    getMode() { return this.mode; }
+  }
   class ItemView {
     constructor(leaf) { this.leaf = leaf; this.app = leaf?.app; this.contentEl = null; }
     getViewType() { return 'unset'; }
@@ -33,7 +41,7 @@ function load(options = {}) {
           adapter: options.noAdapter ? {} : { getBasePath: () => options.basePath || '/synthetic/vault' },
           getAllLoadedFiles: () => [...files.values()],
           getAbstractFileByPath: p => files.get(p) || null,
-          read: async file => { const text = texts.get(file.path); if (typeof text !== 'string') throw Error('unreadable'); return text; },
+          read: async file => { reads.push(file); const text = texts.get(file.path); if (typeof text !== 'string') throw Error('unreadable'); return text; },
           create: async (p, data) => { const file = new TFile(p); creates.push({ path: p, data }); files.set(p, file); texts.set(p, data); return file; },
           getFiles: () => [...files.values()].filter(f => f instanceof TFile),
           modify: async (file, data) => {
@@ -44,6 +52,8 @@ function load(options = {}) {
           delete: async file => { deletions.push(file.path); files.delete(file.path); texts.delete(file.path); }
         },
         workspace: {
+          getActiveViewOfType: type => { assert.equal(type, MarkdownView); return activeView instanceof type ? activeView : null; },
+          getLeavesOfType: type => { assert.equal(type, 'markdown'); return views.map(view => ({ view })); },
           on: (name, fn) => { assert.equal(name, 'file-menu'); menuHandler = fn; return { name }; },
           getLeaf: reuse => { assert.equal(reuse, false); return self.leaf; }
         }
@@ -59,6 +69,11 @@ function load(options = {}) {
   const context = {
     module: { exports: {} },
     setTimeout,
+    navigator: options.textClipboard ? { clipboard: { async writeText(text) {
+      textAttempts.push(text);
+      if (options.textError) throw options.textError;
+      textCopies.push(text);
+    } } } : {},
     console: { warn: (...a) => warnings.push(a), error: (...a) => errors.push(a) },
     require(name) {
       if (name === 'path') return path;
@@ -67,7 +82,7 @@ function load(options = {}) {
       } };
       assert.equal(name, 'obsidian');
       return {
-        Plugin, ItemView, TFile, TFolder,
+        Plugin, ItemView, MarkdownView, TFile, TFolder,
         Platform: options.platform || { isDesktopApp: false, isMacOS: false },
         normalizePath: p => p.replace(/\/{2,}/g, '/').replace(/\/$/, ''),
         Notice: class { constructor(text) { notices.push(String(text)); } }
@@ -81,6 +96,7 @@ function load(options = {}) {
   return {
     tick: (ms = 5) => new Promise(resolve => setTimeout(resolve, ms)),
     PluginClass, plugin, notices, warnings, errors, creates, deletions, modifies, events, files, texts, copies,
+    MarkdownView, reads, views, textAttempts, textCopies, setActive: view => { activeView = view; },
     view: () => viewFactory(plugin.leaf), menu: () => menuHandler, commands,
     registered: () => registered,
     add(file, text) { files.set(file.path, file); if (text !== undefined) texts.set(file.path, text); return file; }
@@ -194,6 +210,137 @@ test('Copy file reports OS errors/timeouts without a misleading success or file 
     assert.equal(h.texts.get(file.path), '# safe');
     assert.equal(h.creates.length + h.modifies.length + h.deletions.length, 0);
   }
+});
+
+test('Copy note source appears only for Markdown with a text clipboard, alongside Copy file', () => {
+  const h = load({ platform: mac, textClipboard: true });
+  assert.deepEqual(captureMenu(h.menu(), new TFile('Note.md')).map(i => i.title),
+    ['Copy file', 'Copy note source', 'Create .goblink reference here']);
+  assert.ok(captureMenu(h.menu(), new TFile('Note.MD')).some(i => i.title === 'Copy note source'));
+  for (const file of [new TFile('ref.goblink'), new TFile('paper.pdf'), new TFile('source.tex'), new TFile('board.canvas'), new TFolder('folder')]) {
+    assert.ok(!captureMenu(h.menu(), file).some(i => i.title === 'Copy note source'));
+  }
+  assert.equal(h.reads.length + h.textAttempts.length + h.copies.length, 0, 'menus are passive');
+});
+
+test('Copy note source copies the entire saved Markdown unchanged, including YAML/math/code/Unicode/EOL', async () => {
+  const h = load({ textClipboard: true, noAdapter: true });
+  const source = '\uFEFF---\r\ntitle: Synthetic\r\n---\r\n# Heading 😀\r\n\r\n' +
+    String.raw`[link](A.md) $z_jd_j$ $$x=y$$ \\(a=b\\)` + '\r\n```tex\r\n' + String.raw`\frac{a}{b}` + '\r\n```\r\n';
+  const file = h.add(new TFile('Source.md'), source);
+  assert.equal(await captureMenu(h.menu(), file).find(i => i.title === 'Copy note source').click(), true);
+  assert.deepEqual(h.textCopies, [source]);
+  assert.deepEqual(h.reads, [file]);
+  assert.deepEqual(h.notices, ['Note source copied.']);
+  assert.equal(h.copies.length + h.creates.length + h.modifies.length + h.deletions.length, 0);
+  assert.equal(h.texts.get(file.path), source);
+});
+
+test('Copy note source uses the matching active editing buffer, not saved text or selection', async () => {
+  const h = load({ textClipboard: true }), file = h.add(new TFile('Note.md'), 'older saved text');
+  const view = new h.MarkdownView(file, '# Full pending source\n$z_jd_j$\n');
+  view.editor.getSelection = () => { throw Error('Must not copy only a selection'); };
+  h.setActive(view); h.views.push(view);
+  assert.equal(await h.plugin.copyNoteSource(file), true);
+  assert.deepEqual(h.textCopies, ['# Full pending source\n$z_jd_j$\n']);
+  assert.equal(h.reads.length + h.modifies.length, 0, 'no save/formatter invoked');
+});
+
+test('Copy note source prefers the active matching editor over another same-note editor', async () => {
+  const h = load({ textClipboard: true }), file = h.add(new TFile('Note.md'), 'disk');
+  h.views.push(new h.MarkdownView(file, 'other buffer'));
+  h.setActive(new h.MarkdownView(file, 'active buffer'));
+  await h.plugin.copyNoteSource(file);
+  assert.deepEqual(h.textCopies, ['active buffer']);
+});
+
+test('Copy note source can use a background matching editor without reading another note', async () => {
+  const h = load({ textClipboard: true }), selected = h.add(new TFile('Selected.md'), 'disk selected');
+  const other = h.add(new TFile('Other.md'), 'other note');
+  const active = new h.MarkdownView(other, 'other buffer');
+  active.editor.getValue = () => { throw Error('Must not read the other note'); };
+  const preview = new h.MarkdownView(selected, 'stale preview editor', 'preview');
+  preview.editor.getValue = () => { throw Error('Must not read preview editor'); };
+  h.setActive(active); h.views.push(active, preview, new h.MarkdownView(selected, 'pending selected'));
+  await h.plugin.copyNoteSource(selected);
+  assert.deepEqual(h.textCopies, ['pending selected']);
+  assert.equal(h.reads.length, 0);
+});
+
+test('Copy note source in Reading uses saved source rather than a stale preview editor', async () => {
+  const h = load({ textClipboard: true }), file = h.add(new TFile('Note.md'), 'fresh saved source');
+  const preview = new h.MarkdownView(file, 'stale', 'preview');
+  preview.editor.getValue = () => { throw Error('Must not read preview editor'); };
+  h.setActive(preview); h.views.push(preview);
+  await h.plugin.copyNoteSource(file);
+  assert.deepEqual(h.textCopies, ['fresh saved source']);
+  assert.deepEqual(h.reads, [file]);
+});
+
+test('Copy note source preserves an empty editor and large source without truncation', async () => {
+  const h = load({ textClipboard: true }), file = h.add(new TFile('Note.md'), 'saved nonempty');
+  h.setActive(new h.MarkdownView(file, ''));
+  assert.equal(await h.plugin.copyNoteSource(file), true);
+  const big = ('# Synthetic 😀\n\n$z_jd_j$\n').repeat(20000);
+  h.setActive(new h.MarkdownView(file, big));
+  assert.equal(await h.plugin.copyNoteSource(file), true);
+  assert.deepEqual(h.textCopies, ['', big]);
+  assert.equal(h.reads.length, 0);
+});
+
+test('Copy note source rejects non-notes, stale objects and absent clipboard without reading', async () => {
+  for (const options of [{}, { textClipboard: true }]) {
+    const h = load(options), stale = new TFile('Missing.md');
+    for (const file of [stale, h.add(new TFile('ref.goblink')), h.add(new TFolder('folder'))]) {
+      assert.equal(await h.plugin.copyNoteSource(file), false);
+    }
+    if (!options.textClipboard) {
+      const file = h.add(new TFile('Note.md'), 'source');
+      assert.ok(!captureMenu(h.menu(), file).some(i => i.title === 'Copy note source'));
+      assert.equal(await h.plugin.copyNoteSource(file), false);
+    }
+    assert.equal(h.reads.length + h.textAttempts.length + h.copies.length, 0);
+  }
+});
+
+test('Copy note source handles read errors without touching the clipboard', async () => {
+  const h = load({ textClipboard: true }), file = h.add(new TFile('Unreadable.md'));
+  assert.equal(await h.plugin.copyNoteSource(file), false);
+  assert.equal(h.textAttempts.length, 0);
+  assert.deepEqual(h.notices, ['Copy note source: could not copy the note to the clipboard.']);
+});
+
+test('Copy note source reports clipboard rejection without logging research text or error payloads', async () => {
+  const h = load({ textClipboard: true, textError: Error('PRIVATE error payload') });
+  const file = h.add(new TFile('Note.md'), 'PRIVATE source');
+  assert.equal(await h.plugin.copyNoteSource(file), false);
+  assert.deepEqual(h.textAttempts, ['PRIVATE source']);
+  assert.equal(h.textCopies.length, 0);
+  assert.deepEqual(h.notices, ['Copy note source: could not copy the note to the clipboard.']);
+  assert.ok(!JSON.stringify([...h.warnings, ...h.errors, ...h.notices]).includes('PRIVATE'));
+  assert.equal(h.creates.length + h.modifies.length + h.deletions.length + h.copies.length, 0);
+});
+
+test('Copy note source refuses a note deleted or replaced during a pending read', async () => {
+  for (const replace of [false, true]) {
+    const h = load({ textClipboard: true }), file = h.add(new TFile('Note.md'), 'old');
+    let finish;
+    h.plugin.app.vault.read = () => new Promise(resolve => { finish = resolve; });
+    const pending = h.plugin.copyNoteSource(file);
+    h.files.delete(file.path);
+    if (replace) h.add(new TFile('Note.md'), 'different note');
+    finish('old source');
+    assert.equal(await pending, false);
+    assert.equal(h.textAttempts.length, 0);
+  }
+});
+
+test('Copy note source uses the file current path after a menu-open rename', async () => {
+  const h = load({ textClipboard: true }), file = h.add(new TFile('Before.md'), 'source');
+  const item = captureMenu(h.menu(), file).find(i => i.title === 'Copy note source');
+  h.files.delete(file.path); h.texts.delete(file.path); file.path = 'After.md'; h.files.set(file.path, file); h.texts.set(file.path, 'current source');
+  await item.click();
+  assert.deepEqual(h.textCopies, ['current source']);
 });
 
 test('pointer text is a small, literal, versioned JSON target with no ambient authority', () => {
