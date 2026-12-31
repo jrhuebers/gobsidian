@@ -50,7 +50,8 @@ never infer permission to replace a nonempty vault, force a reload or enable Syn
 
 **Validated scope:** desktop macOS. Linux/Windows reconstruction has not been
 validated end-to-end; inspect platform paths/shortcuts and report that limitation.
-Mobile is not the full setup: Better Pandoc requires desktop and an external
+Mobile is not the full setup: Reading selection handoff is desktop-only;
+Better Pandoc requires desktop and an external
 Pandoc executable. No full fresh-machine GUI installation is claimed as proven.
 
 | Tool/component | Required for |
@@ -122,7 +123,7 @@ it does not verify installed applications, upstream release assets or
 `dependencies.json`. `--pandoc` records a string; bootstrap does not prove that
 the path is executable or compatible. Validate that separately.
 
-The copy already includes six local plugins, their offline Fira assets, sixteen
+The copy already includes seven local plugins, their offline Fira assets, sixteen
 snippets, shared preamble, compact CSL, plugin configuration and an **empty**
 bibliography. Community activation remains `[]`, core Obsidian Sync is off, and
 bootstrap neither opens the app nor downloads/enables anything. No notes or
@@ -198,7 +199,7 @@ with it. Verify them; do not reinstall the starter's configurations over them.
 If not already open, ask the human to open the prepared directory as an **existing vault**, not create
 another vault inside it. Explain community-code trust before disabling Restricted
 Mode. Minimal must be installed and selected in Appearance; snippets should show
-as enabled. With Loupe absent, enable the seven plugins in
+as enabled. With Loupe absent, enable the nine plugins in
 `dependencies.json`'s `desired_enabled_order`; do not rewrite the activation JSON
 to simulate this handoff. If native registration needs a reopen/reload, ask the
 human to do it when ready. Never force focus, view mode, saving or synchronization.
@@ -212,6 +213,7 @@ Verify, rather than blindly reset, these values:
 | Citation style | Bundled `_bibliography/compact-alphabetic.csl`; the BPR setting uses its public URL, not automatically the local path. Retain configured locale/style behaviour. |
 | Editor | Source default (`livePreview:false`), readable line length on, font16px/line-height1.5; do not change the currently focused pane just to demonstrate it. |
 | Hotkeys | Explain that Cmd/Ctrl+S invokes **active-note math formatting/delimiter conversion**, not Markdown Save: code/metadata protected, uncertain math skipped with a warning, one undo step. Single-row displays stay on one line; multiline displays put `$$` on its own lines. Native autosave remains on; source-editor panes handle Save normally. Obtain acceptance or agree a separate shortcut adjustment. |
+| Reading selection handoff | Independent `local-reading-selection` 0.1.0, desktop-only. Human enables it, then **closes and reopens the note** (or opens a new note) to run the normal postprocessor; cached rendering is not reverse-engineered. Same-pane native Cmd/Ctrl+E or mode button; no replacement shortcut. Exact supported prose and whole `$…$` / `$$…$$` including delimiters, direction retained, one reveal; ambiguity/unsupported generated output leaves native behaviour alone. No note edits, focus calls or native patches. |
 | PDF | Body12pt, footer10pt black, same typeface; exact margins20mm by default; independent H1 page-break toggle; Include date toggle default on (yyyy-mm-dd); title-only cover about35% down printable area. Previously saved native options are not proof that these adapters ran. |
 
 The starter's real bibliography is intentionally empty. Do not invent real
@@ -284,12 +286,20 @@ This heading must not increment the number counter.
 Record each item as **pass / fail / deferred**, with what was actually observed:
 
 - [ ] Human confirms trust/activation, Minimal selected, sixteen snippets enabled,
-  seven required plugins running; no Heading Decorator/Loupe required.
+  nine required plugins running; no Heading Decorator/Loupe required.
 - [ ] Native math and shared macros render without errors; Fira appears with
   sensible fraction/superscript positioning and no compatibility notice. An
   enabled plugin ID alone does not prove successful font loading.
 - [ ] A newly opened note starts in Reading view, and switching to edit shows the
   literal Source editor (not Live Preview).
+- [ ] **Reading selection handoff — actual native timing/visibility DEFERRED**
+  until human acceptance: after enabling and closing/reopening a synthetic note,
+  select the second of two identical words, switch in the same pane with native
+  Cmd/Ctrl+E and the mode button; try backward selection, partial inline/display
+  math and a prose/math passage. Confirm exact prose, whole math including dollar
+  delimiters, retained direction and one visible reveal. Contents stay unchanged;
+  subsequent cursor movement/typing is not overridden. Ambiguous/unsupported
+  generated selections must retain native behaviour.
 - [ ] On screen, the filename title is larger than before with a wider gap to the
   first block, in both Reading and Live Preview. PDF title geometry is separate.
 - [ ] `.goblink`: create a reference from an unrelated synthetic note's context
@@ -348,7 +358,17 @@ Run the commands under [README: Verify](../README.md#verify-without-touching-res
 when Python/Node are available and testing is approved. Converter tests concern
 an optional separate tool, not a prerequisite for everyday editing. No npm
 installation is needed for the documented pure Node tests. Browser/render tests
-have separate prerequisites and do not activate the real app.
+have separate prerequisites and do not activate the real app. For the new helper:
+
+```sh
+node local-reading-selection/build.cjs --check
+node --test tests/test_reading_selection_*.cjs
+node tests/reading-selection-browser.cjs  # optional isolated Chrome; CHROME overrides path
+```
+
+This fixture models native public renderer/view/editor APIs and MathJax-like DOM.
+It is **not** actual native GUI, CodeMirror, MathJax or native parser proof; human
+actual-native timing/visibility acceptance remains **deferred**.
 
 Report: repository commit; route and destination; OS; running/installer/engine
 versions or unknowns; actual dependency versions/hash match status; Pandoc path;

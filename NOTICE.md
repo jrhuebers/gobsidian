@@ -9,6 +9,13 @@ the parent repository's history were deliberately not imported. The original
 history remains available in that repository. This extraction does not apply a
 new blanket license or change the licensing of any included component.
 
+## Original component
+
+**Reading selection handoff** (`local-reading-selection` 0.1.0) is an independent
+original desktop plugin by gobsidian contributors; its source and dependency-free
+builder live in `local-reading-selection/`, with the bundle in the preset. This
+notice does not change the repository-wide licensing boundary above.
+
 ## Bundled third-party components
 
 - **Fira Math font assets**: SIL Open Font License 1.1; retained notice at

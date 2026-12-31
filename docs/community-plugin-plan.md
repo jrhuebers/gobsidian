@@ -6,7 +6,7 @@ Status: **proposal, not an implemented merge or marketplace submission**.
 
 Distribute the first-party gobsidian runtime as one modular community plugin:
 heading numbers, PDF layout, math spacing, explicit math formatting/delimiter conversion, source
-editing, and opt-in appearance modules. The existing preset and standalone
+editing, Reading-selection handoff, and opt-in appearance modules. The existing preset and standalone
 LaTeX converter remain separate tools, not code that installs dependencies or
 rewrites an existing vault from plugin startup.
 
@@ -57,6 +57,14 @@ Validate offline, licensed font/metric embedding before claiming one-install Fir
 support. Do not download executable font modules or write them into the vault at
 runtime as a packaging workaround.
 
+Reading selection currently ships independently as desktop-only
+`local-reading-selection` 0.1.0, not as this proposed bundle. Preserve human
+enablement and close/reopen-note activation, same-pane native Cmd/Ctrl+E/mode
+button, exact supported prose and whole `$…$` / `$$…$$` including delimiters,
+selection direction and one reveal. Ambiguous/unsupported generated output must
+fail closed; no note edits, focus calls or native patches. Keep its ownership and
+cancellation boundaries if a future merge is approved.
+
 ## Existing-vault migration
 
 Migration is an explicit checklist/preview, not an activation side effect:
@@ -88,6 +96,14 @@ Validate release-like fresh installs without the preset, offline font loading,
 repeated feature toggles, conflicting plugins, settings races, unsaved source-file
 handling, unknown-version fallback, default/Minimal themes, and native desktop
 PDF export. Existing synthetic DOM/PDF tests do not establish GUI or mobile proof.
+
+For the independent Reading-selection helper, verify
+`node local-reading-selection/build.cjs --check` and
+`node --test tests/test_reading_selection_*.cjs`; optional isolated Chrome:
+`node tests/reading-selection-browser.cjs`. That fixture models native public APIs
+and MathJax-like DOM; it is not actual native GUI, CodeMirror, MathJax or parser
+proof. Human actual-native timing/visibility acceptance remains **deferred**.
+These tests do not broaden the existing PDF version guard.
 
 ## Submission sequence
 

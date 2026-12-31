@@ -22,11 +22,12 @@ This is the canonical source; dotfiles now contains migration pointers only.
 
 | Path | Purpose |
 | --- | --- |
-| `preset/` | Reviewed settings, all 16 enabled CSS snippets, six custom plugins with offline Fira assets/licenses, shared notation, empty bibliography. |
+| `preset/` | Reviewed settings, all 16 enabled CSS snippets, seven custom plugins with offline Fira assets/licenses, shared notation, empty bibliography. |
 | `dependencies.json` | Observed app/MathJax/theme/plugin versions, desired activation order, upstream repositories, installed-file SHA-256s and deliberate starter differences. Third-party plugin/theme binaries are **not** vendored. |
 | `snapshot.json` | SHA-256 for every preset file. A consistency check, not a signed upstream authenticity guarantee. |
 | `bootstrap.py` | Standard-library Python tool: verifies the preset, then copies into an absent or **completely empty** destination. No merge, overwrite, download, activation or reload. |
 | `tests/` | Disposable starter/no-clobber tests and synthetic plugin refresh/source-editor lifecycle tests, never real-vault tests. |
+| `local-reading-selection/` | Original dependency-free source/builder for desktop Reading-selection handoff. |
 | `local-heading-numbers/` | Original numbering source and dependency-free builder for `{-}` / `{.unnumbered}` heading exclusions. |
 | `latex-to-obsidian/` | Portable converter 0.1.6, including its bounded plan format, renderer and synthetic tests; no machine-local plans or research corpus. |
 | `skills/latex-to-obsidian/SKILL.md` | Optional assistant workflow for faithful, human-planned conversion. |
@@ -75,12 +76,14 @@ Before expecting the complete setup, execute the [agent runbook](docs/agent-setu
    Reference List**. Compare actual versions/assets against `dependencies.json`;
    catalog updates are not automatically reviewed. Exact manual destinations and
    hash verification are in the runbook. Preserve supplied plugin `data.json`.
-3. The human enables the plugins in `desired_enabled_order` (eight by default).
-   The six local plugin directories are already copied; starter activation is
+3. The human enables the plugins in `desired_enabled_order` (nine by default).
+   The seven local plugin directories are already copied; starter activation is
    deliberately `[]`.
    Keep Heading Decorator disabled when Local heading numbers is enabled.
    **Loupe is optional, not required**; if chosen, load Local source editor before
    it because both register `.tex`. Do not rewrite activation lists.
+   For **Reading selection handoff**, enable it yourself, then **close and reopen
+   the note** (or open a new note) so its normal postprocessor runs.
 4. Verify preamble, actual Pandoc executable, bibliography, style URL/cache and
    locale. The starter supplies configuration but not real references.
 5. Request any necessary toggle/reopen/reload from the human and complete the
@@ -123,6 +126,13 @@ The same plugin adds **Copy note source** for Markdown notes: copy the entire ra
 source as text, including LaTeX and pending editor changes, without formatting
 or saving. See the [source-copy guide](docs/obsidian.md#copying-the-full-note-source).
 
+**Reading selection handoff** (`local-reading-selection` 0.1.0) is an independent,
+desktop-only helper for native Cmd/Ctrl+E or the mode button in the same pane.
+It maps supported prose exactly and expands math endpoints to whole `$…$` /
+`$$…$$` expressions including delimiters, preserving direction with one reveal.
+Ambiguity or unsupported generated output fails closed to native behaviour; no
+note edits, focus calls or native patches. See its [scope and activation limits](preset/.obsidian/plugins/local-reading-selection/README.md).
+
 ## Verify without touching research
 
 ```sh
@@ -134,12 +144,18 @@ node --test tests/test_math_list_edges.cjs tests/test_math_formatting.cjs tests/
 node tests/test_source_editor.cjs
 node --test tests/test_heading_number_*.cjs tests/test_render_typography.cjs tests/test_pdf_*.cjs
 node local-heading-numbers/build.cjs --check
+node local-reading-selection/build.cjs --check
+node --test tests/test_reading_selection_*.cjs
+node tests/reading-selection-browser.cjs  # optional isolated Chrome fixture
 ```
 
 The portable checks cover starter safety/integrity, citation style (including
 Pandoc when available), appearance/print/Source-table CSS, heading/render/PDF and
 exact-margin/section-toggle dialog contracts, source-editor lifecycle with 4,000
 seeded Unicode/line-ending edits, and 80 converter tests.
+The optional Reading-selection Chrome fixture models native public APIs and
+MathJax-like DOM; it is not actual native GUI, CodeMirror, MathJax or parser proof.
+Human actual-native timing/visibility acceptance remains **deferred**.
 Rendering/GUI verification is a separate layer; use the system guide and converter
 renderer instructions. Fira needs Obsidian's MathJax **4.1 CHTML** engine and falls
 back with a notice on incompatibility. Desktop Pandoc plugins and the renderer

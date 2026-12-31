@@ -626,6 +626,7 @@ Preview, and only for the supported adjacent paragraph structure.
 | `local-math-paragraph-spacing` | 0.1.4 | Source-aware math gaps and text-aware terminal-list markers; updates reused sections without a scroll-disrupting DOM rebuild. |
 | `local-math-delimiters` | 0.2.1 | Explicit active-note delimiter conversion/basic math formatting; code protected, one undo step. |
 | `local-goblink` | 0.4.0 | Small `.goblink` note references, macOS **Copy file**, and **Copy note source** as full Markdown text. |
+| `local-reading-selection` | 0.1.0 | Independent desktop-only, conservative Reading → editing selection handoff on same-pane native switches. |
 | `local-source-editor` | 0.1.1 | Literal 14px monospace in-pane editing and file-browser registration for `.csl`, `.sty`, `.tex`, `.bib`; load before Loupe. |
 
 Loupe registers extra extensions so files appear/open in its own view. The
@@ -635,8 +636,8 @@ app**; the manifest's broad Office description does not mean every format has
 an in-app renderer. HTML uses a sandboxed iframe with scripts allowed and can
 inline local assets: preview trusted HTML only, not arbitrary active content.
 
-The recommended activation order in `dependencies.json` records **eight** plugins:
-six local plugins plus Extended MathJax and Better Pandoc Reference List. Local
+The recommended activation order in `dependencies.json` records **nine** plugins:
+seven local plugins plus Extended MathJax and Better Pandoc Reference List. Local
 heading numbers replaces Heading Decorator. Loupe is optional and omitted; if
 chosen, load it after Local source editor. Installation
 alone does not change the existing live activation list. A saved ID is not proof that a plugin
@@ -646,6 +647,33 @@ After installation, review/trust plugins in Settings → Community plugins and
 enable deliberately. Reopen a note after presentation changes; reload/reopen
 the vault after preamble or plugin-code changes. Do not use automatic reloads
 against a working vault. Obsidian's runtime CLI is disabled here and not needed.
+
+### Reading selection handoff
+
+The human enables **Reading selection handoff**, then **closes and reopens the
+note** (or opens a new note). Cached sections without captured source/TeX are not
+reverse-engineered. Select in Reading and use native **Cmd/Ctrl+E** or the mode
+button in the **same Markdown pane**; no replacement shortcut is installed.
+
+Supported prose maps exactly to source characters, including repeated text only
+when the full source/DOM interval agrees. Endpoints inside math expand to whole
+`$…$` or `$$…$$`, **including delimiters**; prose endpoints stay exact. Forward/
+backward direction is preserved, with one selection and one reveal request.
+Ambiguity, stale rendering or unsupported generated output fails closed, leaving
+the native switch alone, with no fuzzy/global-search fallback. This supports a
+conservative prose subset, not arbitrary Markdown: embeds, citations, tables,
+raw HTML and other unsupported content anywhere in the interval can prevent
+handoff. Generated heading-number endpoints and any selection crossing a callout
+title are unsupported. No note edits, focus calls, forced
+switches or native-handler patches. See the [plugin README](../preset/.obsidian/plugins/local-reading-selection/README.md)
+for supported syntax, cancellation and timing limits.
+
+Verify with `node local-reading-selection/build.cjs --check` and
+`node --test tests/test_reading_selection_*.cjs`; optionally run isolated Chrome
+`node tests/reading-selection-browser.cjs`. The fixture models native public APIs
+and MathJax-like DOM, **not** actual native GUI, CodeMirror, MathJax or native parser
+proof. Human actual-native timing/visibility acceptance remains **deferred**; use
+the runbook checklist, including both native switch gestures and partial math.
 
 ## Copying a file to Finder or another app
 
@@ -752,7 +780,7 @@ command and the exact starter deviations. The starter passed integrity checks
 and disposable installation/refusal tests;
 that is not actual app GUI verification. Inspect `--help` before use. It must never be
 used to merge into, overwrite or “repair” an existing real vault. The starter
-contains approved configuration, snippets, preamble and the five vetted local
+contains approved configuration, snippets, preamble and the seven vetted local
 plugins (including Fira assets/licenses), not research notes or bibliography
 entries. A configuration snapshot is not an instruction to force-enable plugins.
 

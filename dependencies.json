@@ -86,7 +86,8 @@
     "better-pandoc-reference-list",
     "local-math-paragraph-spacing",
     "local-math-delimiters",
-    "local-goblink"
+    "local-goblink",
+    "local-reading-selection"
   ],
   "desired_enabled_order_note": "Recommended fresh-setup order, not an instruction to rewrite an existing activation list. Loupe is optional and omitted; if requested, load it after Local source editor. Heading Decorator stays disabled.",
   "bundled_local_plugins": {
@@ -143,6 +144,15 @@
       "description": "Create note references, copy files on macOS, and copy full Markdown note source.",
       "author": "gobsidian contributors",
       "isDesktopOnly": false
+    },
+    "local-reading-selection": {
+      "id": "local-reading-selection",
+      "name": "Reading selection handoff",
+      "version": "0.1.0",
+      "minAppVersion": "1.8.7",
+      "description": "Transfer unambiguous Reading selections into Markdown source on normal mode switches.",
+      "author": "gobsidian contributors",
+      "isDesktopOnly": true
     }
   },
   "font": {

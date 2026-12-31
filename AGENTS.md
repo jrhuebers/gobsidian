@@ -36,14 +36,20 @@ component descriptions and a proposed future bundle are not installation plans.
 
 - Distinguish new/empty reconstruction, existing-vault transfer and installing
   features into an unrelated existing vault. The third requires a separate plan.
-- Loupe is optional; recommended setup is six local plugins, Extended MathJax,
-  Better Pandoc Reference List and Minimal. Do not install Heading Decorator as
-  an additional numbering provider.
+- Loupe is optional; recommended setup is seven local plugins plus Extended MathJax
+  and Better Pandoc Reference List (nine plugins total), with Minimal. Do not
+  install Heading Decorator as an additional numbering provider.
 - Preserve bootstrap-provided plugin data.json when adding runtime assets; compare
   recorded versions/hashes and treat differences as compatibility decisions.
 - Human handoffs include destination/installation approval, vault opening,
   community-code trust/activation, theme selection and any reload/native export.
   Do not infer permission for private runtime calls, CLI activation or sync pairing.
+- Reading selection handoff is independent and desktop-only: human enable, then
+  close/reopen the note. Same-pane native Cmd/Ctrl+E/mode button maps exact
+  supported prose and whole dollar-delimited math (including delimiters), retains
+  direction and reveals once; ambiguity/unsupported generated output fails closed.
+  No note edits, focus calls or native patches. Modeled browser fixtures are not
+  native GUI/CodeMirror/MathJax/parser proof; human timing/visibility is deferred.
 - Report versions, scope/deviations and acceptance results as pass/fail/deferred.
   Preset integrity is not application compatibility or actual native GUI proof.
 
