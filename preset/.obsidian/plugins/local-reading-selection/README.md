@@ -39,7 +39,8 @@ missing coordinates and mismatched/stale rendering leave the native switch
 alone. Unsupported content anywhere in the relevant interval can prevent the
 handoff even when both endpoint words look simple. Split-pane/modifier-click
 mode changes, arbitrary plugin-generated content and mobile are not supported.
-Limits are 64KiB per projected interval and 2MiB per source snapshot (UTF-16 units).
+Limits are 65,536 UTF-16 code units per projected interval and 2,097,152 per
+source snapshot.
 
 Renderer ownership and source snapshots are checked freshly. Literal TeX is
 captured before native MathJax typesets it; inline/display type, order and payload
