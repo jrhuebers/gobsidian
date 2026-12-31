@@ -53,12 +53,30 @@ class NeutralAppearanceTests(unittest.TestCase):
         self.assertIn('body .mod-root .workspace-tab-header:not(.is-active):hover', css)
         self.assertNotIn('!important', block)
 
-    def test_h2_h3_gain_eight_pixels_without_changing_h1_or_run_ins(self):
+    def test_base_h2_h3_cadence_preserves_h1_and_run_ins(self):
         css = (SNIPPETS / 'heading-spacing-reading.css').read_text()
         block = re.search(r'\.markdown-preview-view :is\(h2, h3\)\s*\{([^}]+)\}', css)[1]
         self.assertIn('margin-block-start: calc(var(--p-spacing) + 8px);', block)
         self.assertIn('--heading-spacing: calc(2em + 8px);', block)
         self.assertNotIn('margin-block-end:', block)
+        self.assertIn('p:not([data-math-edge-start])', css)
+
+    def test_screen_h3_boundary_is_smaller_without_changing_pdf_or_editor(self):
+        css = (SNIPPETS / 'heading-spacing-reading.css').read_text()
+        screen = re.search(r'@media screen\s*\{\s*(\.markdown-preview-view h3\s*\{([^}]+)\})\s*\}', css)
+        self.assertIsNotNone(screen)
+        self.assertIn('margin-block-start: var(--p-spacing);', screen[2])
+        self.assertIn('--heading-spacing: var(--p-spacing);', screen[2])
+        self.assertNotIn('margin-block-end:', screen[2])
+        self.assertNotIn('!important', screen[2])
+        self.assertNotRegex(screen[1], r'h[12456]|source|cm-')
+        self.assertEqual(css.count('@media screen'), 1)
+
+    def test_tighter_h3_boundary_preserves_below_title_and_predecessor_gaps(self):
+        css = (SNIPPETS / 'heading-spacing-reading.css').read_text()
+        for level, gap in ((1, 16), (2, 10), (3, 6), (4, 4), (5, 2), (6, 2)):
+            self.assertIn('.markdown-preview-view h%d { margin-block-end: %dpx; }' % (level, gap), css)
+        self.assertRegex(css, r'p:not\(\[data-math-edge-end\]\)\s*\{\s*margin-block-end: 2rem;')
         self.assertIn('p:not([data-math-edge-start])', css)
 
     def test_heading_numbers_match_heading_ink_with_a_scoped_extra_gap(self):

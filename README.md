@@ -133,6 +133,10 @@ It maps supported prose exactly and expands math endpoints to whole `$…$` /
 Ambiguity or unsupported generated output fails closed to native behaviour; no
 note edits, focus calls or native patches. See its [scope and activation limits](preset/.obsidian/plugins/local-reading-selection/README.md).
 
+Reading-view heading rhythm distinguishes H2 subsections from tighter H3
+subsubsection boundaries; H1 retains its separate ruled section geometry.
+Source and PDF retain their existing heading spacing.
+
 ## Verify without touching research
 
 ```sh

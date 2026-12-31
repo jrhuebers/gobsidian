@@ -1,11 +1,22 @@
-/* Reading view only: smaller gaps below lower-level headings.
-   Match the next text block's top margin so margin collapsing does not
-   preserve Minimal's larger default gap. H2/H3 get an extra 8px above;
+/* Smaller gaps below lower-level headings. Match the next text block's top
+   margin so collapsing does not preserve Minimal's larger default gap.
+   Preserve the base/print H2/H3 cadence; screen H3 boundaries are tighter below.
    H1 geometry and the run-in H4–H6 treatment stay unchanged. */
 .markdown-preview-view :is(h2, h3) {
   margin-block-start: calc(var(--p-spacing) + 8px);
   /* Native prose/list/table transitions use this instead of the base margin. */
   --heading-spacing: calc(2em + 8px);
+}
+/* A boundary before H3 closes only a subsubsection, not its parent subsection.
+   Use the structural paragraph gap (32px at the default root size), rather than
+   H2's enlarged boundary. Set both paths: native prose/list/table transitions
+   consume --heading-spacing. The next H2 still keeps the larger parent break.
+   Screen only: do not change native PDF heading margins. */
+@media screen {
+  .markdown-preview-view h3 {
+    margin-block-start: var(--p-spacing);
+    --heading-spacing: var(--p-spacing);
+  }
 }
 .markdown-preview-view h1 { margin-block-end: 16px; }
 .markdown-preview-view h2 { margin-block-end: 10px; }
