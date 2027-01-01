@@ -9,13 +9,16 @@ Command palette: **Local math delimiters: Format math (whole active note)**.
 
 - Pair `\(…\)`, `\[…\]`, `$…$` and `$$…$$`; convert the first two to dollars.
 - Inline math becomes `$expression$`, without delimiter-edge whitespace.
-- A single logical display row becomes `$$ expression $$`, even if its source
+- A plain single logical display row becomes `$$ expression $$`, even if its source
   was unnecessarily wrapped across lines.
 - Explicit `\\` / `\cr` rows and supported structured environments keep a
   multiline display with `$$` on its own opening/closing lines. Each explicit
-  row ends a source line; existing environment lines are retained. Row-spacing
-  syntax such as `\\[2pt]` and `\\*` stays intact. The small environment allowlist
-  is aligned/gathered/split, cases and the standard matrix variants; unfamiliar
+  row ends a source line; each supported `\begin{…}` and `\end{…}` goes on its
+  **own line**, separate from the equation content, even for one-row `aligned`.
+  Simple `[t]`, `[b]` or `[c]` positions stay with `aligned`/`gathered` opening
+  headers. Row-spacing syntax such as `\\[2pt]` and `\\*` stays intact. The small
+  environment allowlist is aligned/gathered/split, cases and the standard matrix
+  variants; unfamiliar
   environments are left alone.
 - Normalize ordinary whitespace, space `=`, `<`, `>`, common ASCII relation
   pairs, selected relation commands (`\leq`, `\geq`, `\approx`, `\in`, etc.) and
@@ -50,6 +53,16 @@ becomes:
 $$
 a = b \\
 c = d
+$$
+```
+
+For example, `$$\begin{aligned}a&=b\end{aligned}$$` becomes:
+
+```tex
+$$
+\begin{aligned}
+a &= b
+\end{aligned}
 $$
 ```
 

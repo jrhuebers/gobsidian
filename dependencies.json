@@ -112,7 +112,7 @@
     "local-math-delimiters": {
       "id": "local-math-delimiters",
       "name": "Local math delimiters",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "minAppVersion": "1.5.0",
       "description": "Basic math formatting and delimiter conversion in the active Markdown editor with Cmd/Ctrl+S.",
       "author": "Local",

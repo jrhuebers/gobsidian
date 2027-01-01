@@ -26,9 +26,15 @@ const fixtures=[
  ['row spacing',String.raw`$$a=b\\[2pt]c=d$$`,'$$\na = b \\\\[2pt]\nc = d\n$$'],
  ['star row',String.raw`$$a=b\\*c=d$$`,'$$\na = b \\\\*\nc = d\n$$'],
  ['row optional spacing',String.raw`$$a=b\\ [2pt]c=d$$`,'$$\na = b \\\\ [2pt]\nc = d\n$$'],
- ['aligned',String.raw`$$\begin{aligned} a&=b+c \\ d&=e \end{aligned}$$`,'$$\n\\begin{aligned} a &= b + c \\\\\nd &= e \\end{aligned}\n$$'],
+ ['aligned',String.raw`$$\begin{aligned} a&=b+c \\ d&=e \end{aligned}$$`,'$$\n\\begin{aligned}\na &= b + c \\\\\nd &= e\n\\end{aligned}\n$$'],
+ ['single-row aligned',String.raw`$$\begin{aligned}a&=b\end{aligned}$$`,'$$\n\\begin{aligned}\na &= b\n\\end{aligned}\n$$'],
+ ['opening and closing lines normalize', '$$\n\\begin{aligned} a&=b\n c&=d \\end{aligned}\n$$','$$\n\\begin{aligned}\na &= b\nc &= d\n\\end{aligned}\n$$'],
+ ['aligned position',String.raw`$$\begin{aligned}[t]a&=b\end{aligned}$$`,'$$\n\\begin{aligned}[t]\na &= b\n\\end{aligned}\n$$'],
+ ['wrapped gathered position','$$\\begin{gathered}\n[b]a=b\\end{gathered}$$','$$\n\\begin{gathered}[b]\na = b\n\\end{gathered}\n$$'],
+ ['leading unary plus in environment',String.raw`$$\begin{aligned}+a&=b+c\end{aligned}$$`,'$$\n\\begin{aligned}\n+a &= b + c\n\\end{aligned}\n$$'],
+ ['explicit environment spacing',String.raw`$$\begin{aligned}a\,b&=c\quad d\end{aligned}$$`,'$$\n\\begin{aligned}\na\\,b &= c\\quad d\n\\end{aligned}\n$$'],
  ['existing multiline','$$\n\\begin{aligned}\na &= b \\\\\nc &= d\n\\end{aligned}\n$$','$$\n\\begin{aligned}\na &= b \\\\\nc &= d\n\\end{aligned}\n$$'],
- ['matrix',String.raw`$$\begin{pmatrix}a&b\\c&d\end{pmatrix}$$`,'$$\n\\begin{pmatrix}a&b \\\\\nc&d\\end{pmatrix}\n$$'],
+ ['matrix',String.raw`$$\begin{pmatrix}a&b\\c&d\end{pmatrix}$$`,'$$\n\\begin{pmatrix}\na&b \\\\\nc&d\n\\end{pmatrix}\n$$'],
  ['text literal',String.raw`$\text{a  b + c = d}+x=y$`,String.raw`$\text{a  b + c = d} + x = y$`],
  ['nested text',String.raw`$x=\text{keep {a = b}  intact}$`,String.raw`$x = \text{keep {a = b}  intact}$`],
  ['operator literal',String.raw`$\operatorname{a=b}+x=y$`,String.raw`$\operatorname{a=b} + x = y$`],
@@ -154,6 +160,42 @@ for(const [name,input]of skippedCases)test('leave unchanged: '+name,()=>{
  const result=edits(input);assert.equal(apply(input,result.changes),input);assert(result.warnings.length>0);
 });
 
+for (const env of ['aligned','gathered','split','cases','matrix','pmatrix','bmatrix','Bmatrix','vmatrix','Vmatrix','smallmatrix']) test('environment boundaries: '+env,()=>{
+ const input='$$\\begin{'+env+'}a=b\\end{'+env+'}$$';
+ const expected=['$$','\\begin{'+env+'}','a = b','\\end{'+env+'}','$$'].join('\n');
+ assert.equal(format(input),expected);assert.equal(format(expected),expected);
+});
+test('nested environment boundaries and following explicit row remain structurally intact',()=>{
+ const input=String.raw`$$\begin{aligned}A&=\begin{pmatrix}a&b\\c&d\end{pmatrix}\\B&=C\end{aligned}$$`;
+ const expected=['$$',String.raw`\begin{aligned}`,'A &=',String.raw`\begin{pmatrix}`,String.raw`a&b \\`,'c&d',String.raw`\end{pmatrix}`,String.raw`\\`,'B &= C',String.raw`\end{aligned}`,'$$'].join('\n');
+ assert.equal(format(input),expected);assert.equal(format(expected),expected);
+});
+test('environment in a known math argument keeps surrounding braces',()=>{
+ const input=String.raw`$$\frac{\begin{matrix}a&b\\c&d\end{matrix}}{2}$$`;
+ const expected=['$$',String.raw`\frac{`,String.raw`\begin{matrix}`,String.raw`a&b \\`,'c&d',String.raw`\end{matrix}`,'}{2}','$$'].join('\n');
+ assert.equal(format(input),expected);assert.equal(format(expected),expected);
+});
+test('binary plus after an environment keeps its existing formatting rule',()=>{
+ assert.equal(format(String.raw`$$\begin{matrix}a\end{matrix}+B$$`),'$$\n\\begin{matrix}\na\n\\end{matrix}\n+ B\n$$');
+});
+test('environment lines preserve list/quote prefixes and original paragraph breaks',()=>{
+ for(const prefix of ['> ','- ','- > ']){
+  const continuation=prefix==='> '?'> ':prefix==='- '?'  ':'  > ';
+  const input='Before\n\n'+prefix+String.raw`$$\begin{aligned}a&=b\end{aligned}$$`+'\n\nAfter';
+  const expected='Before\n\n'+prefix+'$$\n'+['\\begin{aligned}','a &= b','\\end{aligned}','$$'].map(s=>continuation+s).join('\n')+'\n\nAfter';
+  assert.equal(format(input),expected);assert.equal(format(expected),expected);
+ }
+});
+test('environment line insertions respect CRLF and preserve surrounding Unicode',()=>{
+ const input='😀\r\n\r\n'+String.raw`$$\begin{aligned}a&=b\end{aligned}$$`+'\r\n';
+ const expected='😀\r\n\r\n$$\r\n\\begin{aligned}\r\na &= b\r\n\\end{aligned}\r\n$$\r\n';
+ assert.equal(format(input),expected);assert.equal(format(expected),expected);
+});
+test('inline or prose-adjacent environments still warn instead of restructuring Markdown',()=>{
+ for(const input of [String.raw`$\begin{aligned}a&=b\end{aligned}$`,String.raw`Before $$\begin{aligned}a&=b\end{aligned}$$ after.`]){
+  assert.equal(format(input),input);assert(edits(input).warnings.length);
+ }
+});
 test('earlier independent edits survive a later pairing warning; later text is not guessed',()=>{
  const input='$a=b$ then $broken\n\nprose$ and $c=d$';
  const result=edits(input);assert.equal(apply(input,result.changes),'$a = b$ then $broken\n\nprose$ and $c=d$');
@@ -209,6 +251,18 @@ test('command retains its hotkey ID and uses one undoable native transaction',()
  const original=text;command.editorCallback(editor);assert.equal(text,'😀 $a = b$ and $$ c = d $$ and $z_j d_j$');assert.equal(transactions,1);
  command.editorCallback(editor);assert.equal(transactions,1,'already formatted is a no-op');
  text=undo.pop();assert.equal(text,original,'one undo restores exact original bytes');
+});
+test('environment newlines and later inline edits share one original-document transaction',()=>{
+ new Formatter().onload();const original='😀 $a=b$\n\n'+String.raw`$$\begin{aligned}x&=y\end{aligned}$$`+'\n\n$c=d$';
+ let text=original,transactions=0;const undo=[];
+ const toOffset=pos=>{let offset=0;const lines=text.split('\n');for(let i=0;i<pos.line;i++)offset+=lines[i].length+1;return offset+pos.ch;};
+ const editor={getValue:()=>text,offsetToPos(offset){const before=text.slice(0,offset);return{line:before.split('\n').length-1,ch:offset-(before.lastIndexOf('\n')+1)};},transaction(spec,event){
+  assert.equal(event,'math-delimiters');assert.equal(spec.changes.length,3);transactions++;undo.push(text);
+  text=apply(text,spec.changes.map(c=>({from:toOffset(c.from),to:toOffset(c.to),text:c.text})));
+ }};
+ command.editorCallback(editor);
+ assert.equal(text,'😀 $a = b$\n\n$$\n\\begin{aligned}\nx &= y\n\\end{aligned}\n$$\n\n$c = d$');
+ command.editorCallback(editor);assert.equal(transactions,1);assert.equal(undo.pop(),original);
 });
 test('warnings do not create an empty transaction',()=>{
  new Formatter().onload();notices.length=0;

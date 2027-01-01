@@ -49,13 +49,19 @@ function mathTokens(body) {
       if (name === "begin" || name === "end") {
         const at = end + (body.slice(end).match(/^[ \t]*/)[0].length);
         if (body[at] !== "{") return { reason: "missing environment name" };
-        const to = groupEnd(body, at);
+        let to = groupEnd(body, at);
         if (to < 0) return { reason: "unclosed environment name" };
         const env = body.slice(at + 1, to - 1);
         if (!ENVIRONMENTS.has(env)) return { reason: "environment outside the basic formatter" };
         if (name === "begin") environments.push(env);
         else if (environments.pop() !== env) return { reason: "mismatched environments" };
-        tokens.push({ type: "atom", text: body.slice(i, to) }); multiline = true; i = to; continue;
+        let header = body.slice(i, to);
+        // These two environments accept a simple optional vertical position.
+        // Keep it on the opening line, not as apparent equation content.
+        const position = name === "begin" && ["aligned", "gathered"].includes(env)
+          ? body.slice(to).match(/^[ \t\r\n]*(\[[tbc]\])/) : null;
+        if (position) { header += position[1]; to += position[0].length; }
+        tokens.push({ type: "environment", boundary: name, text: header }); multiline = true; i = to; continue;
       }
       if (RELATIONS.has(name)) {
         tokens.push({ type: "operator", text: match[0] }); i = end; continue;
@@ -122,6 +128,10 @@ function formatBody(body) {
   const { tokens, multiline } = parsed, out = [], scriptGaps = scriptedSymbolGaps(tokens);
   const trimSpace = () => { while (out.at(-1)?.type === "space" && !out.at(-1).text.includes("\n")) out.pop(); };
   const space = () => { if (out.length && out.at(-1).type !== "space") out.push({ type: "space", text: " " }); };
+  const newline = () => {
+    trimSpace();
+    if (out.length && !(out.at(-1).type === "space" && out.at(-1).text.includes("\n"))) out.push({ type: "space", text: "\n" });
+  };
   let previous = null;
   for (const [at, token] of tokens.entries()) {
     if (scriptGaps.has(at)) space();
@@ -136,8 +146,10 @@ function formatBody(body) {
       trimSpace(); space(); out.push(token); out.push({ type: "space", text: " " });
     } else if (token.type === "row") {
       trimSpace(); space(); out.push(token); out.push({ type: "space", text: "\n" });
+    } else if (token.type === "environment") {
+      newline(); out.push(token); newline();
     } else out.push(token);
-    previous = token;
+    previous = token.type === "environment" && token.boundary === "begin" ? null : token;
   }
   while (out[0]?.type === "space") out.shift();
   while (out.at(-1)?.type === "space") out.pop();

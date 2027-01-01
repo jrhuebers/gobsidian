@@ -174,7 +174,7 @@ in Community plugins to load it; subsequent spacing edits need no restart.
 ### Cmd+S formats math; it does not mean “save now”
 
 **Local math delimiters: Format math (whole active note)** is bound to **Cmd+S**
-on macOS (**Ctrl+S** elsewhere) in Source mode or Live Preview. Version 0.2.1
+on macOS (**Ctrl+S** elsewhere) in Source mode or Live Preview. Version 0.2.2
 extends delimiter conversion with small, conservative formatting rules:
 
 - Pair `\(…\)`, `\[…\]`, `$…$` and `$$…$$`, converting the first two to dollars.
@@ -183,8 +183,11 @@ extends delimiter conversion with small, conservative formatting rules:
 - Separate plain adjacent subscripted letters (`z_jd_j` → `z_j d_j`) without a
   rendering change. This narrow rule leaves grouped expressions and macro-led
   remainders alone rather than guessing arguments or script grouping.
-- Single logical display rows use `$$ expression $$`; explicit rows and supported
-  structured environments use opening/closing `$$` on separate lines.
+- Plain single logical display rows use `$$ expression $$`; explicit rows and
+  supported structured environments use opening/closing `$$` on separate lines.
+  Each supported `\begin{…}` / `\end{…}` also gets its own line, separate from
+  content, even in one-row `aligned`. Simple `[t]`, `[b]`, `[c]` positions remain
+  attached to `aligned`/`gathered` opening headers.
 - Preserve explicit TeX spacing, row commands/spacing, literal text and unknown
   macro arguments. Source blank lines outside math keep their existing meaning.
 - **Skip code examples, initial YAML and Markdown comments.** This deliberately
@@ -624,7 +627,7 @@ Preview, and only for the supported adjacent paragraph structure.
 | `obsidian-latex` | 0.5.0 | Extended MathJax shared preamble. |
 | `better-pandoc-reference-list` | 3.1.4 | Desktop citation UI using Pandoc and bibliography. |
 | `local-math-paragraph-spacing` | 0.1.4 | Source-aware math gaps and text-aware terminal-list markers; updates reused sections without a scroll-disrupting DOM rebuild. |
-| `local-math-delimiters` | 0.2.1 | Explicit active-note delimiter conversion/basic math formatting; code protected, one undo step. |
+| `local-math-delimiters` | 0.2.2 | Explicit active-note delimiter conversion/basic math formatting; code protected, one undo step. |
 | `local-goblink` | 0.4.0 | Small `.goblink` note references, macOS **Copy file**, and **Copy note source** as full Markdown text. |
 | `local-reading-selection` | 0.1.0 | Independent desktop-only, conservative Reading → editing selection handoff on same-pane native switches. |
 | `local-source-editor` | 0.1.1 | Literal 14px monospace in-pane editing and file-browser registration for `.csl`, `.sty`, `.tex`, `.bib`; load before Loupe. |
